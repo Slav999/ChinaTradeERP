@@ -1,3 +1,4 @@
+from supplier_orders.currency import product_purchase_amount, amount_in_cny
 import io
 from collections import defaultdict
 from decimal import Decimal
@@ -193,7 +194,7 @@ def warehouse_report_rows(company, filters):
         product = item.product
         quantity = item.quantity or Decimal('0.00')
         unit_price = item.unit_price_cny or Decimal('0.00')
-        total_cny = quantity * unit_price
+        total_cny = amount_in_cny(quantity * unit_price, order)
         rate = order.cny_to_local_rate or Decimal('1.00')
         is_received = movement.movement_type == StockMovement.TYPE_PURCHASE_RECEIVED
         receipt_date = None
@@ -213,7 +214,8 @@ def warehouse_report_rows(company, filters):
             'warehouse_status': 'Received' if is_received else 'Expected',
             'quantity': quantity,
             'unit': item.unit or (product.unit.name if product.unit else ''),
-            'unit_price_cny': unit_price,
+            'purchase_currency': order.currency_code,
+            'unit_price_cny': amount_in_cny(unit_price, order),
             'total_cny': total_cny,
             'cny_to_local_rate': rate,
             'total_local': total_cny * rate,
@@ -396,6 +398,11 @@ def build_warehouse_report_workbook(company, filters, *, include_financial=True)
 
     finish_sheet(sheet, header_row, last_data_row, order_keys)
     style_totals(sheet, totals_title_row, sheet.max_row)
+    if any(row['purchase_currency'] != 'CNY' for row in rows):
+        for cells in sheet.iter_rows():
+            for cell in cells:
+                if cell.value == 'Total, CNY': cell.value = 'Итого в эквиваленте CNY' if company.language_code == 'ru' else 'Total, CNY equivalent'
+                elif cell.value == 'Unit price, CNY': cell.value = 'Цена в эквиваленте CNY' if company.language_code == 'ru' else 'Unit price, CNY equivalent'
     localize_workbook(workbook, company)
 
     buffer = io.BytesIO()

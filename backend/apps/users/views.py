@@ -258,7 +258,11 @@ class DismissEmployeeView(APIView):
         if membership.user_id == request.user.id:
             return Response({"detail": "You cannot dismiss yourself."}, status=status.HTTP_400_BAD_REQUEST)
 
-        if membership.is_company_admin and membership.company.created_by_id != request.user.id:
+        if (
+            membership.is_company_admin
+            and membership.user_id != request.user.id
+            and membership.company.created_by_id != request.user.id
+        ):
             return Response(
                 {"detail": "Only the company creator can dismiss company admins."},
                 status=status.HTTP_403_FORBIDDEN,
@@ -322,6 +326,12 @@ class EmployeeAccessRoleUpdateView(APIView):
         access_role = serializer.validated_data['access_role']
         legacy_role, is_company_admin = access_role_account_flags(access_role)
 
+        if membership.is_company_admin and membership.company.created_by_id != request.user.id:
+            return Response(
+                {'detail': 'Only the company creator can change company administrator access.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         if membership.company.created_by_id == membership.user_id and not is_company_admin:
             return Response(
                 {'detail': 'The company creator must remain a company administrator.'},
@@ -375,13 +385,34 @@ class LoginView(TokenObtainPairView):
         response = super().post(request, *args, **kwargs)
         access_token = response.data.get('access')
         refresh_token = response.data.get('refresh')
+        available = response.data.get('available_companies')
         response.data = {'detail': 'Login successful.'}
+        if available is not None:
+            response.data['available_companies'] = available
         set_auth_cookies(response, access_token, refresh_token, request=request)
         return response
 
 
+class SessionRefreshSerializer(TokenRefreshSerializer):
+    def validate(self, attrs):
+        from core.models import AppSession
+        from datetime import datetime, timezone as dt_timezone
+        token = self.token_class(attrs['refresh'])
+        session = token.get('app_session')
+        if session is None:
+            return super().validate(attrs)
+        active = AppSession.objects.filter(pk=session, user_id=token['user_id'], revoked=False)
+        if not active.exists():
+            raise InvalidToken('Session ended.')
+        data = super().validate(attrs)
+        if 'refresh' in data:
+            expires = self.token_class(data['refresh'])['exp']
+            active.update(expires=datetime.fromtimestamp(expires, dt_timezone.utc))
+        return data
+
+
 class CookieTokenRefreshView(TokenRefreshView):
-    serializer_class = TokenRefreshSerializer
+    serializer_class = SessionRefreshSerializer
     permission_classes = [permissions.AllowAny]
 
     def post(self, request, *args, **kwargs):
@@ -430,6 +461,9 @@ class LogoutView(APIView):
             try:
                 token = RefreshToken(refresh_token)
                 token.blacklist()
+                if token.get('app_session'):
+                    from core.models import AppSession
+                    AppSession.objects.filter(pk=token['app_session'], user_id=token['user_id']).update(revoked=True)
             except Exception:
                 pass
 

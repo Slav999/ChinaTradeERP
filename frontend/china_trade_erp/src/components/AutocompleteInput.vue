@@ -160,9 +160,11 @@ export default {
 .autocomplete-option {
   display: flex;
   width: 100%;
-  min-height: 38px;
+  min-height: 30px;
   align-items: center;
-  padding: 0.45rem 0.6rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
   color: #212529;
   text-align: left;
   background: transparent;
@@ -185,6 +187,6 @@ export default {
 .autocomplete-empty {
   padding: 0.7rem 0.6rem;
   color: #6c757d;
-  font-size: 0.9rem;
+  font-size: 0.8125rem;
 }
 </style>

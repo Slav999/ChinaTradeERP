@@ -1,4 +1,4 @@
-<template><button v-if="hasDiscussions" data-chat-ui type="button" class="btn btn-outline-secondary" title="Доступные вам обсуждения" @click.stop="open"><i class="bi bi-chat-dots me-1"></i>Обсуждения</button></template>
+<template><button v-if="hasDiscussions" data-chat-ui type="button" class="btn btn-outline-secondary" :title="$chatT('Доступные вам обсуждения')" @click.stop="open"><i class="bi bi-chat-dots me-1"></i>{{ $chatT('Обсуждения') }}</button></template>
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import axios from '../axios'

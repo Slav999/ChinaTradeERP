@@ -7,7 +7,7 @@
       </div>
     </transition>
 
-    <h1 class="mb-4">Counterparties</h1>
+    <h1 class="mb-4">{{ $t('Counterparties') }}</h1>
 
     <!-- Search & Filters -->
     <div class="row mb-3 g-2">
@@ -17,83 +17,89 @@
             @input="onSearchInput"
             type="text"
             class="form-control"
-            placeholder="Search by name/code/email..."
+            :placeholder="$t('Search by name/code/email...')"
         />
       </div>
       <div class="col-md-2">
         <select v-model="filters.type" class="form-select" @change="onFiltersChanged">
-          <option disabled selected hidden value="">Select region...</option>
-          <option value="china">Chinese</option>
-          <option value="local">Local</option>
+          <option disabled selected hidden value="">{{ $t('Select region...') }}</option>
+          <option value="china">{{ $t('Chinese') }}</option>
+          <option value="local">{{ $t('Local') }}</option>
         </select>
       </div>
       <div class="col-md-2">
         <select v-model="filters.role" class="form-select" @change="onFiltersChanged">
-          <option disabled selected hidden value="">Select role...</option>
-          <option value="supplier">Supplier</option>
-          <option value="customer">Customer</option>
+          <option disabled selected hidden value="">{{ $t('Select role...') }}</option>
+          <option value="supplier">{{ $t('Supplier') }}</option>
+          <option value="customer">{{ $t('Customer') }}</option>
         </select>
       </div>
       <div class="col-md-2">
-        <StatusSelect
+        <StatusSelect kind="counterparty"
             v-model="filters.status"
             :statuses="statuses"
-            placeholder="Select status..."
+            :placeholder="$t('Select status...')"
             clearable
             @change="onFiltersChanged"
         />
       </div>
       <div class="col-md-2 d-flex align-items-end">
-        <button class="btn btn-secondary w-100" @click="resetFilters">Reset</button>
+        <button class="btn btn-secondary w-100" @click="resetFilters">{{ $t('Reset') }}</button>
       </div>
     </div>
 
     <!-- Add Button -->
-    <button v-if="canManageCounterparties" class="btn btn-primary mb-3 d-block mx-auto" @click="openModal">
-      + Add Counterparty
-    </button>
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
+      <DirectoryExportButton kind="counterparties" :params="counterpartyQueryParams()" />
+      <ImportPreviewButton @imported="fetchCounterparties()" v-if="canManageCounterparties" kind="counterparties" />
+      <button v-if="canManageCounterparties" class="btn btn-primary" @click="openModal">{{ $t('+ Add Counterparty') }}</button>
+      <span id="counterparties-columns" class="d-inline-flex"></span>
+    </div>
 
     <!-- Table -->
-    <div class="table-responsive">
+    <TableLayout table-key="counterparties" :definitions="tableColumnDefinitions" toolbar-id="counterparties-columns">
+      <template #default="{columns, desktop, columnsReady, shiftColumn, dragStart, drop, dragEnd}">
       <table class="table table-hover table-bordered align-middle counterparties-table">
         <thead class="table-light">
-        <tr>
-          <th class="counterparty-name-col">Name</th>
-          <th>Region</th>
-          <th>Roles</th>
-          <th class="d-none d-md-table-cell">Phone</th>
-          <th class="d-none d-md-table-cell">Email</th>
-          <th class="d-none d-lg-table-cell">Source</th>
-          <th>Code</th>
-          <th class="d-none d-md-table-cell">Address</th>
-          <th>Status</th>
-          <th class="actions-col">Actions</th>
-        </tr>
+        <tr><template v-for="column in columns" :key="column.key">
+<template v-if="column.key === 'name'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="counterparty-name-col"><div class="column-heading"><span class="column-heading-label">{{ $t('Name') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'region'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Region') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'roles'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Roles') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'phone'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="d-none d-md-table-cell"><div class="column-heading"><span class="column-heading-label">{{ $t('Phone') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'email'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="d-none d-md-table-cell"><div class="column-heading"><span class="column-heading-label">{{ $t('Email') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'source'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="d-none d-lg-table-cell"><div class="column-heading"><span class="column-heading-label">{{ $t('Source') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'code'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Code') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'address'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="d-none d-md-table-cell"><div class="column-heading"><span class="column-heading-label">{{ $t('Address') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'status'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Status') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'actions'"><th data-column="actions" :draggable="false" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="actions-col">{{ $t('Actions') }}</th></template>
+</template></tr>
         </thead>
         <tbody>
         <tr
             v-for="item in counterparties"
+            :class="{'last-opened-record': isLastOpened(item.id)}"
             :key="item.id"
             @click="canManageCounterparties && editCounterparty(item)"
             :style="canManageCounterparties ? 'cursor: pointer;' : ''"
         >
-          <td>{{ item.name }}</td>
-          <td>
+          <template v-for="column in columns" :key="column.key">
+<template v-if="column.key === 'name'"><td>{{ item.name }}</td></template>
+<template v-if="column.key === 'region'"><td>
               <span :class="['badge', item.type === 'china' ? 'bg-success' : 'bg-secondary']">
-                {{ item.type === 'china' ? 'Chinese' : 'Local' }}
+                {{ item.type === 'china' ? $t('Chinese') : $t('Local') }}
               </span>
-          </td>
-          <td>
-            <span v-if="item.is_supplier" class="badge bg-primary me-1">Supplier</span>
-            <span v-if="item.is_customer" class="badge bg-info text-dark">Customer</span>
+          </td></template>
+<template v-if="column.key === 'roles'"><td>
+            <span v-if="item.is_supplier" class="badge bg-primary me-1">{{ $t('Supplier') }}</span>
+            <span v-if="item.is_customer" class="badge bg-info text-dark">{{ $t('Customer') }}</span>
             <span v-if="!item.is_supplier && !item.is_customer" class="text-muted">—</span>
-          </td>
-          <td class="d-none d-md-table-cell">{{ item.phone || '—' }}</td>
-          <td class="d-none d-md-table-cell">{{ item.email || '—' }}</td>
-          <td class="d-none d-lg-table-cell">{{ item.source || '—' }}</td>
-          <td>{{ item.unique_code }}</td>
-          <td class="d-none d-md-table-cell">{{ item.address || '—' }}</td>
-          <td>
+          </td></template>
+<template v-if="column.key === 'phone'"><td class="d-none d-md-table-cell">{{ item.phone || '—' }}</td></template>
+<template v-if="column.key === 'email'"><td class="d-none d-md-table-cell">{{ item.email || '—' }}</td></template>
+<template v-if="column.key === 'source'"><td class="d-none d-lg-table-cell">{{ item.source || '—' }}</td></template>
+<template v-if="column.key === 'code'"><td>{{ item.unique_code }}</td></template>
+<template v-if="column.key === 'address'"><td class="d-none d-md-table-cell">{{ item.address || '—' }}</td></template>
+<template v-if="column.key === 'status'"><td>
               <span
                   v-if="item.status && (item.status.display_name || item.status.name)"
                   class="badge rounded-pill"
@@ -102,31 +108,45 @@
                 {{ item.status.display_name || item.status.name }}
               </span>
             <span v-else class="text-muted">—</span>
-          </td>
-          <td class="actions-cell" @click.stop>
+          </td></template>
+<template v-if="column.key === 'actions'"><td data-column="actions" class="actions-cell" @click.stop>
             <div class="actions-group">
               <ChatShareButton type="counterparty" :record-id="item.id" :title="item.name" compact />
               <button
                   v-if="item.qr_code_image"
                   class="btn btn-sm btn-secondary"
                   @click="showQr(item.qr_code_image)"
-              >QR
-              </button>
-              <button v-if="canManageCounterparties" class="btn btn-sm btn-danger" @click="deleteCounterparty(item.id)">
-                Delete
-              </button>
+              >{{ $t('QR') }} </button>
+              <button v-if="canManageCounterparties" class="btn btn-sm btn-danger" @click="deleteCounterparty(item.id)"> {{ $t('Delete') }} </button>
             </div>
-          </td>
-        </tr>
+          </td></template>
+</template>
+</tr>
         <tr v-if="isLoading">
-          <td colspan="10" class="text-center text-muted">Loading...</td>
+          <td :colspan="columns.length" class="text-center text-muted">{{ $t('Loading...') }}</td>
         </tr>
         <tr v-else-if="!counterparties.length">
-          <td colspan="10" class="text-center text-muted">No counterparties yet.</td>
+          <td :colspan="columns.length" class="text-center text-muted">{{ $t('No counterparties yet.') }} <HelpNextStep v-if="canManageCounterparties" topic="counterparties" /></td>
         </tr>
         </tbody>
       </table>
-    </div>
+
+      </template>
+      <template #mobile>
+        <MobileRecordCard :class="{'last-opened-record': isLastOpened(item.id)}" v-for="item in counterparties" :key="item.id" :title="item.name" :subtitle="item.phone || item.email" :status="item.status" :openable="canManageCounterparties" @open="editCounterparty(item)">
+          <span class="record-facts"><span v-if="item.is_supplier">{{ $t('Supplier') }}</span><span v-if="item.is_customer">{{ $t('Customer') }}</span><span>{{ $t('Code') }}: {{ item.unique_code || '—' }}</span></span>
+          <template #actions><ChatShareButton type="counterparty" :record-id="item.id" :title="item.name" compact />
+              <button
+                  v-if="item.qr_code_image"
+                  class="btn btn-sm btn-secondary"
+                  @click="showQr(item.qr_code_image)"
+              >{{ $t('QR') }} </button>
+              <button v-if="canManageCounterparties" class="btn btn-sm btn-danger" @click="deleteCounterparty(item.id)"> {{ $t('Delete') }} </button></template>
+        </MobileRecordCard>
+        <div v-if="isLoading" class="text-center text-muted py-3" role="status">{{ $t('Loading...') }}</div>
+        <div v-else-if="!counterparties.length" class="text-center text-muted py-3">{{ $t('No counterparties yet.') }} <HelpNextStep v-if="canManageCounterparties" topic="counterparties" /></div>
+      </template>
+    </TableLayout>
 
     <div class="d-flex justify-content-between align-items-center mt-3 mb-4" v-if="totalCount">
       <div class="text-muted small">
@@ -156,7 +176,7 @@
         <transition name="modal-fade">
           <div class="modal-content" v-if="showEditContent">
             <div class="modal-header">
-              <h5 class="modal-title">{{ isEdit ? 'Edit' : 'Add' }} Counterparty</h5>
+              <h5 class="modal-title">{{ isEdit ? $t('Edit') : $t('Add') }} {{ $t('Counterparty') }}</h5>
               <button type="button" class="btn-close" @click="closeModal"></button>
             </div>
             <div class="modal-body">
@@ -169,18 +189,18 @@
               >
                 <div class="row">
                   <div class="col text-muted small">
-                    <strong>Created At:</strong> {{ formatDate(counterpartyForm.created_at) }}
+                    <strong>{{ $t('Created At:') }}</strong> {{ formatDate(counterpartyForm.created_at) }}
                   </div>
                   <div class="col text-muted small">
-                    <strong>Updated At:</strong> {{ formatDate(counterpartyForm.updated_at) }}
+                    <strong>{{ $t('Updated At:') }}</strong> {{ formatDate(counterpartyForm.updated_at) }}
                   </div>
                 </div>
                 <div class="row mt-2">
                   <div class="col text-muted small">
-                    <strong>Created By:</strong> {{ counterpartyForm.created_by || '—' }}
+                    <strong>{{ $t('Created By:') }}</strong> {{ $auditActor(counterpartyForm.created_by) }}
                   </div>
                   <div class="col text-muted small">
-                    <strong>Updated By:</strong> {{ counterpartyForm.updated_by || '—' }}
+                    <strong>{{ $t('Updated By:') }}</strong> {{ $auditActor(counterpartyForm.updated_by) }}
                   </div>
                 </div>
               </div>
@@ -188,18 +208,18 @@
               <form @submit.prevent="saveCounterparty">
                 <div class="row gy-3">
                   <div class="col-md-6">
-                    <label class="form-label">Name</label>
+                    <label class="form-label">{{ $t('Name') }}<span class="required-marker" aria-hidden="true">*</span></label>
                     <input v-model="counterpartyForm.name" type="text" class="form-control" required/>
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">Region</label>
+                    <label class="form-label">{{ $t('Region') }} <HelpHint hint="supplier-region" /></label>
                     <select v-model="counterpartyForm.type" class="form-select">
-                      <option value="china">Chinese</option>
-                      <option value="local">Local</option>
+                      <option value="china">{{ $t('Chinese') }}</option>
+                      <option value="local">{{ $t('Local') }}</option>
                     </select>
                   </div>
                   <div class="col-12">
-                    <label class="form-label">Roles</label>
+                    <label class="form-label">{{ $t('Roles') }}</label>
                     <div class="d-flex flex-wrap gap-3">
                       <div class="form-check">
                         <input
@@ -208,7 +228,7 @@
                             class="form-check-input"
                             type="checkbox"
                         />
-                        <label class="form-check-label" for="counterpartyIsSupplier">Supplier</label>
+                        <label class="form-check-label" for="counterpartyIsSupplier">{{ $t('Supplier') }}</label>
                       </div>
                       <div class="form-check">
                         <input
@@ -217,41 +237,41 @@
                             class="form-check-input"
                             type="checkbox"
                         />
-                        <label class="form-check-label" for="counterpartyIsCustomer">Customer</label>
+                        <label class="form-check-label" for="counterpartyIsCustomer">{{ $t('Customer') }}</label>
                       </div>
                     </div>
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">Unique Code</label>
+                    <label class="form-label">{{ $t('Unique Code') }}</label>
                     <input v-model="counterpartyForm.unique_code" class="form-control"/>
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">Status</label>
-                    <StatusSelect v-model="counterpartyForm.status_id" :statuses="statuses" />
+                    <label class="form-label">{{ $t('Status') }}</label>
+                    <StatusSelect kind="counterparty" v-model="counterpartyForm.status_id" :statuses="statuses" />
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">Phone</label>
+                    <label class="form-label">{{ $t('Phone') }}</label>
                     <input v-model="counterpartyForm.phone" class="form-control"/>
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">Email</label>
+                    <label class="form-label">{{ $t('Email') }}</label>
                     <input type="email" v-model="counterpartyForm.email" class="form-control"/>
                   </div>
                   <div class="col-12">
-                    <label class="form-label">Address</label>
+                    <label class="form-label">{{ $t('Address') }}</label>
                     <input v-model="counterpartyForm.address" class="form-control"/>
                   </div>
                   <div class="col-12">
-                    <label class="form-label">Source</label>
+                    <label class="form-label">{{ $t('Source') }}</label>
                     <input v-model="counterpartyForm.source" class="form-control"/>
                   </div>
                   <div class="col-12">
-                    <label class="form-label">QR Code Image</label>
+                    <label class="form-label">{{ $t('QR Code Image') }}</label>
                     <input ref="qrInput" type="file" class="form-control" @change="handleQrUpload"/>
                     <div
                         v-if="qrPreview"
-                        class="qr-preview-box mt-2"
-                        title="Open QR"
+                        class="qr-preview-box mt-2 mb-2"
+                        :title="$t('Open QR')"
                         @click="showQr(qrPreview)"
                     >
                       <img :src="qrPreview" class="qr-preview-image" alt="QR preview"/>
@@ -259,15 +279,16 @@
                   </div>
                 </div>
               </form>
+              <CounterpartyResources ref="counterpartyResources" v-if="showModal" :key="selectedId || 'new'" :counterparty-id="selectedId ? Number(selectedId) : null" :is-supplier="counterpartyForm.is_supplier" :is-customer="counterpartyForm.is_customer" :can-manage="canManageCounterparties" @changed="refreshCounterpartyAudit" />
             </div>
             <div class="modal-footer">
               <div v-if="isEdit && selectedId" class="me-auto d-flex flex-wrap gap-2">
                 <ChatShareButton type="counterparty" :record-id="Number(selectedId)" :title="counterpartyForm.name" @shared="closeModal" />
                 <RelatedChatsButton v-if="showModal" type="counterparty" :record-id="Number(selectedId)" :title="counterpartyForm.name" @opened="closeModal" />
               </div>
-              <button class="btn btn-secondary" @click="closeModal">Cancel</button>
+              <button class="btn btn-secondary" @click="closeModal">{{ $t('Cancel') }}</button>
               <button v-if="canManageCounterparties" class="btn btn-primary" @click="saveCounterparty">
-                {{ isEdit ? 'Save' : 'Create' }}
+                {{ isEdit ? $t('Save') : 'Create' }}
               </button>
             </div>
           </div>
@@ -287,24 +308,24 @@
         <transition name="modal-fade">
           <div class="modal-content" v-if="showHistoryContent">
             <div class="modal-header">
-              <h5 class="modal-title">Change History</h5>
+              <h5 class="modal-title">{{ $t('Change History') }}</h5>
               <button type="button" class="btn-close" @click="closeHistory"></button>
             </div>
             <div class="modal-body history-modal-body">
               <table v-if="historyLogs.length" class="table table-striped">
                 <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>User</th>
-                  <th>Field</th>
-                  <th>From</th>
-                  <th>To</th>
+                  <th>{{ $t('Date') }}</th>
+                  <th>{{ $t('User') }}</th>
+                  <th>{{ $t('Field') }}</th>
+                  <th>{{ $t('From') }}</th>
+                  <th>{{ $t('To') }}</th>
                 </tr>
                 </thead>
                 <tbody>
-                <tr v-for="(log, idx) in historyLogs" :key="idx">
+                <tr v-for="(log, idx) in historyLogs" :key="idx" data-i18n-skip>
                   <td>{{ log.changed_at }}</td>
-                  <td>{{ log.changed_by }}</td>
+                  <td>{{ $auditActor(log.changed_by) }}</td>
                   <td>{{ fieldLabel(log.field_name) }}</td>
                   <td>{{ formatValue(log.field_name, log.old_value) }}</td>
                   <td>{{ formatValue(log.field_name, log.new_value) }}</td>
@@ -312,11 +333,11 @@
                 </tbody>
               </table>
               <div v-else class="text-center text-muted py-4">
-                No changes found.
+                {{ $t('No changes found.') }}
               </div>
             </div>
             <div class="modal-footer">
-              <button class="btn btn-secondary" @click="closeHistory">Close</button>
+              <button class="btn btn-secondary" @click="closeHistory">{{ $t('Close') }}</button>
             </div>
           </div>
         </transition>
@@ -335,7 +356,7 @@
         <transition name="modal-fade">
           <div class="modal-content" v-if="showQrContent && qrModalUrl">
             <div class="modal-header">
-              <h6 class="modal-title">QR Code</h6>
+              <h6 class="modal-title">{{ $t('QR Code') }}</h6>
               <button type="button" class="btn-close" @click="qrModalUrl = null"></button>
             </div>
             <div class="modal-body text-center">
@@ -352,6 +373,12 @@
 </template>
 
 <script>
+import { showNotice } from '../utils/confirmDelete';
+import {useLastOpenedRecord} from '../composables/useLastOpenedRecord';
+import ColumnMoveControls from '../components/ColumnMoveControls.vue';
+import MobileRecordCard from '../components/MobileRecordCard.vue';
+import TableLayout from '../components/TableLayout.vue';
+import { confirmDelete } from '../utils/confirmDelete';
 import axios from '../axios';
 import ChatRecordPreview from '../components/ChatRecordPreview.vue';
 import ChatShareButton from '../components/ChatShareButton.vue';
@@ -371,12 +398,14 @@ import {
 } from '../utils/tablePage';
 import { accessState, hasPermission, PERMISSIONS } from '../access';
 import StatusSelect from '../components/StatusSelect.vue';
+import CounterpartyResources from '../components/CounterpartyResources.vue';
 
 const TABLE_STATE_KEY = 'counterparties-table-state';
 
 export default {
+  setup() { return useLastOpenedRecord('counterparties'); },
   name: 'CounterpartyView',
-  components: { ChatShareButton, RelatedChatsButton, ChatRecordPreview, StatusSelect },
+  components: { ColumnMoveControls, MobileRecordCard, TableLayout, ChatShareButton, RelatedChatsButton, ChatRecordPreview, StatusSelect, CounterpartyResources },
   data() {
     return {
       showEditContent: true,
@@ -427,6 +456,18 @@ export default {
     this.fetchStatuses();
   },
   computed: {
+    tableColumnDefinitions() { return [
+      {key:'name',label:'Name'},
+      {key:'region',label:'Region'},
+      {key:'roles',label:'Roles'},
+      {key:'phone',label:'Phone'},
+      {key:'email',label:'Email'},
+      {key:'source',label:'Source'},
+      {key:'code',label:'Code'},
+      {key:'address',label:'Address'},
+      {key:'status',label:'Status'},
+      {key:'actions',label:'Actions'}
+    ]; },
     canManageCounterparties() {
       return hasPermission(PERMISSIONS.COUNTERPARTIES_MANAGE, accessState.user);
     },
@@ -441,6 +482,16 @@ export default {
     }
   },
   methods: {
+    async refreshCounterpartyAudit() {
+      const id = this.selectedId;
+      if (!id) return;
+      try {
+        const {data} = await axios.get(`/api/counterparties/${id}/`);
+        if (id !== this.selectedId) return;
+        for (const field of ['created_at', 'created_by', 'updated_at', 'updated_by']) this.counterpartyForm[field] = data[field];
+        clearCacheByPrefix('counterparties:');
+      } catch { /* Keep unsaved card fields on temporary network failure. */ }
+    },
     onSearchInput: debounce(function () {
       this.onFiltersChanged();
     }, 300),
@@ -536,10 +587,12 @@ export default {
       this.resetQrInput();
     },
     closeModal() {
+      if (this.$refs.counterpartyResources && !this.$refs.counterpartyResources.canClose()) return;
       this.showModal = false;
       this.resetQrInput();
     },
     editCounterparty(item) {
+      this.markOpened(item.id);
       this.counterpartyForm = {
         ...this.defaultForm,
         ...item,
@@ -553,6 +606,7 @@ export default {
       this.resetQrInput();
     },
     async saveCounterparty() {
+      if (this.$refs.counterpartyResources && !await this.$refs.counterpartyResources.savePendingDeposit()) return;
       try {
         const formData = new FormData();
         Object.entries(this.counterpartyForm).forEach(([k, v]) => {
@@ -596,7 +650,7 @@ export default {
       }, 1800);
     },
     async deleteCounterparty(id) {
-      if (confirm('Delete this counterparty?')) {
+      if (await confirmDelete('Delete this counterparty?')) {
         try {
           await axios.delete(`/api/counterparties/${id}/`);
           clearCacheByPrefix('counterparties:');
@@ -605,7 +659,7 @@ export default {
           this.totalCount = Math.max(0, this.totalCount - 1);
         } catch (error) {
           const detail = error.response?.data?.detail || 'Unable to delete counterparty.';
-          alert(detail);
+          showNotice(detail);
         }
       }
     },
@@ -656,19 +710,21 @@ export default {
         email: 'Email',
         source: 'Source',
         status_id: 'Status',
-        qr_code_image: 'QR Image'
+        qr_code_image: 'QR Image',
+        deposit_supplier: 'Supplier deposit', deposit_customer: 'Customer deposit',
+        document_added: 'Document added', document_removed: 'Document removed'
       };
-      return map[key] || key;
+      return this.$t(map[key] || { is_archived: 'Archived', is_stock_item: 'Warehouse item', minimum_stock: 'Minimum stock', average_monthly_consumption: 'Average monthly consumption' }[key] || key);
     },
     formatValue(field, val) {
       if (field === 'status_id') {
         const s = this.statuses.find(x => String(x.id) === String(val));
-        return s ? s.name : '—';
+        return this.$auditDirectory(s, 'counterpartyStatus');
       }
       if (field === 'qr_code_image') {
         return val ? val.split('/').pop() : '—';
       }
-      return val || '—';
+      return this.$auditBoolean(field, val);
     },
     formatDate(value) {
       return value

@@ -1,4 +1,5 @@
 from django.urls import path
+from .table_preferences import TABLE_KEYS, TablePreferencesView
 
 from .views import (
     AcceptInvitationView,
@@ -27,6 +28,7 @@ from .views import (
 )
 
 urlpatterns = [
+    *[path(f'table-preferences/{table}/', TablePreferencesView.as_view(), {'table': table}, name=f'table_preferences_{table}') for table in TABLE_KEYS],
     path('business-countries/', BusinessCountryListView.as_view(), name='business_countries'),
     path('register/', RegisterView.as_view(), name='register'),
     path('invite/', InviteUserView.as_view(), name='invite_user'),

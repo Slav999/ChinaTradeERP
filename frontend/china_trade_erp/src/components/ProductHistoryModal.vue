@@ -26,9 +26,9 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(log, idx) in logs" :key="idx">
+                <tr v-for="(log, idx) in logs" :key="idx" data-i18n-skip>
                   <td>{{ log.changed_at }}</td>
-                  <td>{{ log.changed_by }}</td>
+                  <td>{{ $auditActor(log.changed_by) }}</td>
                   <td>{{ fieldLabel(log) }}</td>
                   <td>{{ oldValue(log) }}</td>
                   <td>{{ newValue(log) }}</td>
@@ -111,10 +111,11 @@ export default {
     formatValue(field, value) {
       const collections = { category_id: this.categories, unit_id: this.units, supplier_id: this.suppliers };
       if (collections[field]) {
-        return collections[field].find(item => String(item.id) === String(value))?.name || '—';
+        const item = collections[field].find(item => String(item.id) === String(value));
+        return field === 'supplier_id' ? (item?.name || '—') : this.$auditDirectory(item, field === 'unit_id' ? 'unit' : 'category');
       }
       if (field === 'image') return value ? value.split('/').pop() : '—';
-      return value != null && value !== '' ? value : '—';
+      return this.$auditBoolean(field, value);
     },
   },
 };

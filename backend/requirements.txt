@@ -22,3 +22,7 @@ six==1.17.0
 sqlparse==0.5.3
 typing_extensions==4.16.0
 tzdata==2025.2
+
+uvicorn==0.34.3
+django-otp==1.6.1
+qrcode==8.2

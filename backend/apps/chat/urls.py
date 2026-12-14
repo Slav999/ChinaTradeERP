@@ -2,9 +2,12 @@ from django.urls import path
 from .views import AttachmentView, ClearView, ConversationDetailView, ConversationsView, EmployeesView, MessagesView, ReadView, ReferencesView
 from .features import LeaveView, MessageDetailView, PinView, PreferencesView, ReactionView, RelatedView, StorageView, TransferView
 from .read_status import ReadStatusView
+from .views import AvailabilityView, DirectContactView
 
 urlpatterns = [
+    path('availability/', AvailabilityView.as_view()),
     path('employees/', EmployeesView.as_view()),
+    path('contacts/<int:user_id>/', DirectContactView.as_view()),
     path('conversations/', ConversationsView.as_view()),
     path('references/', ReferencesView.as_view()),
     path('related/', RelatedView.as_view()),

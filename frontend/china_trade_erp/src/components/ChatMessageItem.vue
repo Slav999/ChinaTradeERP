@@ -1,26 +1,26 @@
 <template>
   <article class="chat-message" :class="{ own: message.sender_id === userId, deleted: message.deleted_at, mentioned: message.mentions?.some(person => person.id === userId), focused }" :data-message-id="message.id">
-    <div class="message-heading"><small v-if="group" class="fw-semibold" data-i18n-skip>{{ message.sender_name }}</small><i v-if="message.is_pinned" class="bi bi-pin-angle-fill ms-1 text-primary" title="Закреплено"></i>
-      <details v-if="!message.deleted_at" ref="menu" class="message-menu"><summary aria-label="Действия с сообщением" title="Действия"><i class="bi bi-three-dots"></i></summary><div class="message-menu-body shadow">
-        <button @click="action('reply')"><i class="bi bi-reply"></i>Ответить</button>
-        <button v-if="message.sender_id === userId" @click="action('edit')"><i class="bi bi-pencil"></i>Редактировать</button>
-        <button v-if="canPin" @click="action('pin')"><i class="bi bi-pin-angle"></i>{{ message.is_pinned ? 'Открепить' : 'Закрепить' }}</button>
-        <button v-if="message.sender_id === userId" class="text-danger" @click="action('delete')"><i class="bi bi-trash3"></i>Удалить у всех</button>
+    <div class="message-heading"><small v-if="group" class="fw-semibold" data-i18n-skip>{{ message.sender_name }}</small><i v-if="message.is_pinned" class="bi bi-pin-angle-fill ms-1 text-primary" :title="$chatT('Закреплено')"></i>
+      <details v-if="!message.deleted_at" ref="menu" class="message-menu"><summary :aria-label="$chatT('Действия с сообщением')" :title="$t('Actions')"><i class="bi bi-three-dots"></i></summary><div class="message-menu-body shadow">
+        <button @click="action('reply')"><i class="bi bi-reply"></i>{{ $chatT('Ответить') }}</button>
+        <button v-if="message.sender_id === userId" @click="action('edit')"><i class="bi bi-pencil"></i>{{ $chatT('Редактировать') }}</button>
+        <button v-if="canPin" @click="action('pin')"><i class="bi bi-pin-angle"></i>{{ message.is_pinned ? $chatT('Открепить') : $chatT('Закрепить') }}</button>
+        <button v-if="message.sender_id === userId" class="text-danger" @click="action('delete')"><i class="bi bi-trash3"></i>{{ $chatT('Удалить у всех') }}</button>
         <div class="reaction-options"><button v-for="emoji in reactionOptions" :key="emoji" :aria-label="`Реакция ${emoji}`" @click="react(emoji)">{{ emoji }}</button></div>
       </div></details>
     </div>
-    <button v-if="message.reply" class="reply-quote" :disabled="!message.reply.id" @click="$emit('jump', message.reply.id)"><strong data-i18n-skip>{{ message.reply.sender_name }}</strong><span v-if="!message.reply.id">Сообщение недоступно</span><span v-else-if="message.reply.deleted">Сообщение удалено</span><span v-else-if="message.reply.is_placeholder">Вложение или объект</span><span v-else data-i18n-skip>{{ message.reply.text }}</span></button>
-    <div v-if="message.deleted_at" class="chat-text text-muted fst-italic"><i class="bi bi-slash-circle me-1"></i>Сообщение удалено</div>
+    <button v-if="message.reply" class="reply-quote" :disabled="!message.reply.id" @click="$emit('jump', message.reply.id)"><strong data-i18n-skip>{{ message.reply.sender_name }}</strong><span v-if="!message.reply.id">{{ $chatT('Сообщение недоступно') }}</span><span v-else-if="message.reply.deleted">{{ $chatT('Сообщение удалено') }}</span><span v-else-if="message.reply.is_placeholder">{{ $chatT('Вложение или объект') }}</span><span v-else data-i18n-skip>{{ message.reply.text }}</span></button>
+    <div v-if="message.deleted_at" class="chat-text text-muted fst-italic"><i class="bi bi-slash-circle me-1"></i>{{ $chatT('Сообщение удалено') }}</div>
     <template v-else>
       <div v-if="message.text" class="chat-text" data-i18n-skip><template v-for="(part, index) in mentionSegments(message)" :key="index"><mark v-if="part.person" class="chat-mention" :title="part.person.name">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></div>
       <button v-if="message.reference" class="record-card" :disabled="message.reference.unavailable" @click="$emit('reference', message.reference)"><i class="bi" :class="referenceIcon(message.reference.type)"></i><span><small>{{ message.reference.label || 'Нет доступа' }}</small><strong data-i18n-skip>{{ chatReferenceTitle(message.reference, languageState.locale) }}</strong></span><i v-if="!message.reference.unavailable" class="bi bi-box-arrow-up-right"></i></button>
       <ChatAttachment v-for="attachment in message.attachments" :key="attachment.id" :attachment="attachment" :room-id="roomId" :company-id="companyId" @loaded="$emit('loaded')" />
       <div v-if="message.reactions?.length" class="message-reactions"><button v-for="reaction in message.reactions" :key="reaction.emoji" :class="{ mine: reaction.mine }" :aria-label="`${reaction.emoji}: ${reaction.count}`" @click="react(reaction.emoji)">{{ reaction.emoji }} {{ reaction.count }}</button></div>
     </template>
-    <small class="message-time"><span v-if="message.edited_at && !message.deleted_at">изменено · </span>{{ formatTime(message.created_at) }}</small>
+    <small class="message-time"><span v-if="message.edited_at && !message.deleted_at">{{ $chatT('изменено ·') }} </span>{{ formatTime(message.created_at) }}</small>
     <template v-if="message.sender_id === userId && !message.deleted_at && readStatus?.total">
-      <details v-if="group" class="message-read-status"><summary>Прочитали {{ readStatus.count }} из {{ readStatus.total }}</summary><div class="read-people"><span v-for="person in readStatus.readers" :key="person.id"><i class="bi bi-check2-all"></i> <span data-i18n-skip>{{ person.name }}</span><small>{{ person.read_at ? formatTime(person.read_at) : 'Время неизвестно' }}</small></span><span v-for="person in readStatus.unread" :key="person.id" class="text-muted"><span data-i18n-skip>{{ person.name }}</span><small>Ещё не прочитано</small></span></div></details>
-      <small v-else class="message-read-status d-block" :title="readStatus.count ? (readStatus.readers[0].read_at ? `Прочитано ${formatTime(readStatus.readers[0].read_at)}` : 'Время прочтения неизвестно') : 'Сообщение отправлено'"><i class="bi" :class="readStatus.count ? 'bi-check2-all' : 'bi-check2'"></i> {{ readStatus.count ? 'Прочитано' : 'Отправлено' }}</small>
+      <details v-if="group" class="message-read-status"><summary>{{ $chatT('Прочитали') }} {{ readStatus.count }} {{ $t('of') }} {{ readStatus.total }}</summary><div class="read-people"><span v-for="person in readStatus.readers" :key="person.id"><i class="bi bi-check2-all"></i> <span data-i18n-skip>{{ person.name }}</span><small>{{ person.read_at ? formatTime(person.read_at) : $chatT('Время неизвестно') }}</small></span><span v-for="person in readStatus.unread" :key="person.id" class="text-muted"><span data-i18n-skip>{{ person.name }}</span><small>{{ $chatT('Ещё не прочитано') }}</small></span></div></details>
+      <small v-else class="message-read-status d-block" :title="readStatus.count ? (readStatus.readers[0].read_at ? `Прочитано ${formatTime(readStatus.readers[0].read_at)}` : $chatT('Время прочтения неизвестно')) : $chatT('Сообщение отправлено')"><i class="bi" :class="readStatus.count ? 'bi-check2-all' : 'bi-check2'"></i> {{ readStatus.count ? 'Прочитано' : $t('Sent') }}</small>
     </template>
   </article>
 </template>

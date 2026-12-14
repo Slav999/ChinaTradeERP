@@ -17,15 +17,26 @@ from rest_framework.response import Response
 from django.db import transaction
 from django.db.models import Q
 from users.permissions import HasCompanyAccessPermission
+from .resources import CounterpartyResourcesMixin
+from .offsets import DepositOffsetsMixin
 
 
-class CounterpartyViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
+class CounterpartyViewSet(DepositOffsetsMixin, CounterpartyResourcesMixin, BaseAuditViewSet, ChangeLogHistoryMixin):
     queryset = Counterparty.objects.all()
     serializer_class = CounterpartySerializer
     pagination_class = StandardResultsSetPagination
     permission_classes = [IsAuthenticated, HasCompanyAccessPermission]
     access_view_permission = 'counterparties.view'
     access_manage_permission = 'counterparties.manage'
+
+    @action(detail=False, methods=['get'])
+    def export(self, request):
+        from core.directory_exports import directory_export
+        return directory_export(request, self.filter_queryset(self.get_queryset()), "counterparties")
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
 
     def get_queryset(self):
         queryset = Counterparty.objects.filter(
@@ -54,6 +65,8 @@ class CounterpartyViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
         if status_id:
             queryset = queryset.filter(status_id=status_id)
 
+        if self.action in {'update', 'partial_update', 'destroy'}:
+            queryset = queryset.select_for_update(of=('self',))
         return queryset.order_by('-created_at', '-id')
 
     def get_serializer_class(self):
@@ -73,6 +86,9 @@ class CounterpartyViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
     @transaction.atomic
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
+
+        if instance.deposit_entries.exists():
+            return Response({'detail': 'Counterparty has deposit history and cannot be deleted.'}, status=400)
 
         from customer_orders.models import CustomerOrder, CustomerOrderItem
         from products.models import Product
@@ -112,6 +128,17 @@ class CounterpartyViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
 
         archived_products.delete()
         return super().destroy(request, *args, **kwargs)
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        old = self.get_queryset().select_for_update(of=('self',)).get(pk=serializer.instance.pk)
+        serializer.instance = old
+        serializer.validate(serializer.validated_data)
+        # Keep the old values separate: ModelSerializer mutates its instance.
+        from copy import copy
+        previous = copy(old)
+        updated = serializer.save(updated_by=self.request.user)
+        self.log_changes(previous, updated)
 
     def log_changes(self, old, new):
         fields = ['name', 'type', 'is_supplier', 'is_customer', 'address', 'phone', 'email', 'source', 'status_id', 'qr_code_image']

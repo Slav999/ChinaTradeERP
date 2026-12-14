@@ -1,0 +1,5 @@
+{% load i18n %}<details open><summary>{{ title }}</summary>
+<form method="get" style="padding:8px 12px">
+{% for key,val in choices.0.params %}<input type="hidden" name="{{ key }}" value="{{ val }}">{% endfor %}
+<input type="search" name="{{ spec.parameter_name }}" value="{{ spec.value|default:'' }}" aria-label="{{ title }}" style="box-sizing:border-box;width:100%;margin-bottom:6px">
+<button type="submit">{% translate "Search" %}</button></form></details>

@@ -1,0 +1,91 @@
+{% extends "admin/base_site.html" %}
+{% load platform_stats %}{% block content %}
+<style>
+.desk{display:grid;grid-template-columns:minmax(180px,28%) 1fr;gap:18px;max-width:1120px}
+.desk aside a{display:block;padding:10px;border-bottom:1px solid var(--hairline-color)}
+.desk section{min-width:0}.log{max-height:48vh;overflow:auto;padding:12px;background:var(--darkened-bg);border-radius:12px}
+.msg{max-width:76%;background:var(--body-bg);padding:12px;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}
+.closed{text-align:center;color:var(--body-quiet-color);font-size:.85em}.msg.mine{margin-left:auto;border-left:3px solid var(--primary)}.msg div{white-space:pre-wrap}
+.desk textarea{box-sizing:border-box;width:100%;margin:10px 0}.desk button{margin:3px}
+@media(max-width:720px){.desk{display:block}.desk aside{max-height:115px;overflow:auto}}
+</style>
+{% include 'admin/support_updates.html' %}
+<div class="desk">
+<aside>{% if user.is_superuser %}<a href="{% url 'admin:users_company_change' thread.company_id %}">{{ thread.company.name }}</a>{% endif %}<a href="{% url 'admin:core_supportthread_changelist' %}">{% choose 'Все диалоги' 'All conversations' %}</a>
+{% for item in queue %}<a href="{% url 'admin:support_dialog' item.pk %}">{{ item.company.name }} {% if item.pending %}({{ item.pending }}){% endif %}</a>{% endfor %}</aside>
+<section>
+<p>{{ thread.company.name }} · {% choose 'Доступ к ERP' 'ERP access' %} — {{ access_state }}</p>
+{% if perms.core.diagnose_company and thread.assigned_id == user.pk %}<a href="{% url 'ask_owner' thread.company_id %}">{% choose 'Запросить доступ' 'Request access' %}</a>{% endif %}
+<details><summary>{% choose 'История обращений' 'Request history' %} ({{ tickets|length }})</summary>
+{% for ticket in tickets %}<p>№{{ ticket.number }} · {{ ticket.start|date:"d.m.Y H:i" }} — {{ ticket.end|date:"d.m.Y H:i"|default:"…" }} {% if ticket.minutes != None %}· {% choose 'Первый ответ' 'First reply' %} {{ ticket.minutes }}{% choose ' мин' ' min' %}{% endif %}</p>{% endfor %}</details>
+<p><span id="state">{{ thread.get_state_display|translated }}</span> · {{ thread.assigned|default:"—" }} · <a href="{{ request.path }}">{% choose 'Обновить' 'Refresh' %}</a></p>
+<div class="log" id="history">
+{% if older %}<a href="?before={{ older }}">{% choose 'Ранее' 'Earlier' %}</a>{% endif %}
+{% for m in rows %}{% if m.closed_request %}
+<p style="text-align:center;color:var(--body-quiet-color)"><small>{% if request.LANGUAGE_CODE == 'en' %}Request #{{ m.closed_request }} closed{% else %}{{ m.body }}{% endif %} · {{ m.created_at|date:"d.m H:i" }}</small></p>
+{% else %}<article class="msg {% if m.is_reply %}mine{% endif %}">
+<small>{% if m.is_reply %}{% choose 'Поддержка' 'Support' %}{% else %}{{ m.author.username|default:"—" }}{% endif %} · {{ m.created_at|date:"d.m.Y H:i" }}</small>
+<div>{{ m.body }}</div>
+{% if m.has_image %}<a target="_blank" rel="noopener" href="{% url 'admin:support_image' thread.pk m.pk %}">{% choose 'Открыть скриншот' 'View screenshot' %}</a>{% endif %}</article>{% endif %}{% endfor %}</div>
+{% if previous %}<a href="{{ request.path }}">{% choose 'К последним сообщениям' 'Latest messages' %}</a>{% else %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="seen" value="{{ seen }}">
+<label for="template">{% choose 'Готовый ответ' 'Quick reply' %}</label>
+<select id="template"><option value="">{% choose 'Выберите статью' 'Choose article' %}</option>{% for a in responses %}
+<option value="{{ a.published.short }}">{{ a.published.title }}</option><option value="{{ a.published.short_en }}">{{ a.published.title_en }}</option>
+{% endfor %}</select>
+<input type="file" accept="image/png,image/jpeg" name="screenshot" title="PNG / JPEG ≤ 3 MB">
+<textarea id="body" name="body" rows="4" maxlength="4000" placeholder="{% choose 'Ответ для' 'Reply to' %} {{ thread.company.name }}">{{ draft }}</textarea>
+<button class="button default" name="action" value="reply">{% choose 'Отправить' 'Send' %}</button>
+<button class="button" name="action" value="take">{% choose 'Взять в работу' 'Assign to me' %}</button>
+<button class="button" name="action" value="read">{% choose 'Прочитано' 'Mark read' %}</button>
+<button class="button" name="action" value="close">{% choose 'Закрыть' 'Close' %}</button>
+</form>
+<details {% if note %}open{% endif %}><summary>{% choose 'Заметки операторов · клиент не видит' 'Staff notes · hidden from customers' %} ({{ notes|length }})</summary>
+<form method="post">{% csrf_token %}<input type="hidden" name="seen" value="{{ seen }}">
+<textarea name="note" rows="2" maxlength="4000" required placeholder="{% choose 'Внутренняя заметка' 'Internal note' %}">{{ note }}</textarea>
+<button class="button" name="action" value="note">{% choose 'Добавить заметку' 'Add note' %}</button></form>
+{% for n in notes %}<p>{{ n.created|date:"d.m H:i" }} · {{ n.author.username }} · {{ n.body }}</p>{% endfor %}
+</details>
+<script>
+const log = document.getElementById('history'), body = document.getElementById('body')
+log.scrollTop = log.scrollHeight
+let cursor = Number('{{ seen }}')
+async function refreshConversation() {
+  try {
+    if (document.hidden) return
+    const response = await fetch("{% url 'admin:support_live' thread.pk %}?after="+cursor,{cache:'no-store'})
+    if (!response.ok || response.redirected) return
+    const data = await response.json()
+    document.getElementById('state').textContent = data.state
+    const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 60
+    for (const row of data.rows) {
+      const el = document.createElement('article')
+      el.className = row.closed ? 'closed' : row.reply ? 'msg mine' : 'msg'
+      const text = document.createElement('div')
+      text.textContent = row.body
+      el.append(text)
+      const time = document.createElement('small')
+      time.textContent = row.time
+      el.append(time)
+      if (row.image) {
+        const link = document.createElement('a')
+        link.href = row.image; link.target='_blank'; link.rel='noopener'; link.textContent=' · '+ '{% if request.LANGUAGE_CODE == 'en' %}Screenshot{% else %}Скриншот{% endif %}'
+        el.append(link)
+      }
+      log.append(el)
+      cursor = row.id
+    }
+    if (follow) log.scrollTop = log.scrollHeight
+    if (!body.value.trim()) document.querySelectorAll('input[name=seen]').forEach(input=>input.value=cursor)
+  } catch { /* retry on reconnect */ }
+  finally { setTimeout(refreshConversation, 4000) }
+}
+setTimeout(refreshConversation, 4000)
+document.getElementById('template').onchange = e => { if(e.target.value) body.setRangeText(e.target.value,body.selectionStart,body.selectionEnd,'end'); body.focus() }
+body.form.onsubmit = event => {
+ if (body.value.trim() && event.submitter?.value !== 'reply') { event.preventDefault(); body.focus() }
+}
+</script>
+{% endif %}
+</section></div>
+{% endblock %}

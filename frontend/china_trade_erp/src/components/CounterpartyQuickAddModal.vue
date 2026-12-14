@@ -16,60 +16,60 @@
             <form @submit.prevent="save">
               <div class="row gy-3">
                 <div class="col-md-6">
-                  <label class="form-label">Name</label>
+                  <label class="form-label">{{ $t('Name') }}<span class="required-marker" aria-hidden="true">*</span></label>
                   <input v-model.trim="form.name" type="text" class="form-control" required/>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Region</label>
+                  <label class="form-label">{{ $t('Region') }} <HelpHint hint="supplier-region" /></label>
                   <select v-model="form.type" class="form-select">
-                    <option value="china">Chinese</option>
-                    <option value="local">Local</option>
+                    <option value="china">{{ $t('Chinese') }}</option>
+                    <option value="local">{{ $t('Local') }}</option>
                   </select>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">Roles</label>
+                  <label class="form-label">{{ $t('Roles') }}</label>
                   <div class="d-flex flex-wrap gap-3">
                     <div class="form-check">
                       <input :id="`${uid}-supplier`" v-model="form.is_supplier" class="form-check-input" type="checkbox"/>
-                      <label class="form-check-label" :for="`${uid}-supplier`">Supplier</label>
+                      <label class="form-check-label" :for="`${uid}-supplier`">{{ $t('Supplier') }}</label>
                     </div>
                     <div class="form-check">
                       <input :id="`${uid}-customer`" v-model="form.is_customer" class="form-check-input" type="checkbox"/>
-                      <label class="form-check-label" :for="`${uid}-customer`">Customer</label>
+                      <label class="form-check-label" :for="`${uid}-customer`">{{ $t('Customer') }}</label>
                     </div>
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Unique Code</label>
+                  <label class="form-label">{{ $t('Unique Code') }}</label>
                   <input v-model.trim="form.unique_code" class="form-control"/>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Status</label>
+                  <label class="form-label">{{ $t('Status') }}</label>
                   <select v-model="form.status_id" class="form-select">
-                    <option value="">No status</option>
+                    <option value="">{{ $t('No status') }}</option>
                     <option v-for="status in statuses" :key="status.id" :value="status.id">
                       {{ status.display_name || status.name }}
                     </option>
                   </select>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Phone</label>
+                  <label class="form-label">{{ $t('Phone') }}</label>
                   <input v-model.trim="form.phone" class="form-control"/>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Email</label>
+                  <label class="form-label">{{ $t('Email') }}</label>
                   <input v-model.trim="form.email" type="email" class="form-control"/>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">Address</label>
+                  <label class="form-label">{{ $t('Address') }}</label>
                   <input v-model.trim="form.address" class="form-control"/>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">Source</label>
+                  <label class="form-label">{{ $t('Source') }}</label>
                   <input v-model.trim="form.source" class="form-control"/>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">QR Code Image</label>
+                  <label class="form-label">{{ $t('QR Code Image') }}</label>
                   <input type="file" class="form-control" accept="image/*" @change="handleQrUpload"/>
                   <div v-if="qrPreview" class="qr-preview-box mt-2">
                     <img :src="qrPreview" class="qr-preview-image" alt="QR preview"/>
@@ -79,9 +79,9 @@
             </form>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-secondary" @click="$emit('close')">Cancel</button>
+            <button class="btn btn-secondary" @click="$emit('close')">{{ $t('Cancel') }}</button>
             <button class="btn btn-primary" :disabled="isSaving" @click="save">
-              {{ isSaving ? 'Creating...' : 'Create' }}
+              {{ isSaving ? $t('Creating...') : 'Create' }}
             </button>
           </div>
         </div>
@@ -92,6 +92,7 @@
 </template>
 
 <script>
+import { showNotice } from '../utils/confirmDelete';
 import axios from '../axios';
 
 const emptyForm = role => ({
@@ -157,11 +158,11 @@ export default {
     },
     async save() {
       if (!this.form.name.trim()) {
-        alert('Please enter counterparty name');
+        showNotice('Please enter counterparty name');
         return;
       }
       if (!this.form.is_supplier && !this.form.is_customer) {
-        alert('Select at least one role: supplier or customer.');
+        showNotice('Select at least one role: supplier or customer.');
         return;
       }
 
@@ -178,7 +179,7 @@ export default {
         });
         this.$emit('saved', data);
       } catch (error) {
-        alert(this.formatApiError(error));
+        showNotice(this.formatApiError(error));
       } finally {
         this.isSaving = false;
       }

@@ -2,6 +2,9 @@ from decimal import Decimal
 from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import Mock
+import base64
+import re
+import zlib
 
 from django.test import SimpleTestCase
 from PIL import Image as PILImage
@@ -29,6 +32,37 @@ def sample_order():
 
 
 class OrderDocumentPhotoTests(SimpleTestCase):
+    def test_supplier_pdf_has_clickable_copyable_form_url(self):
+        target = 'https://erp.example.com/supplier-upload#token=' + 'A' * 43
+        pdf = build_supplier_order_pdf(sample_order(), supplier_url=target)
+        self.assertIn(target.encode(), pdf)
+        self.assertIn(b'/Subtype /Link', pdf)
+        self.assertIn(b'/URI', pdf)
+
+    def test_recipient_comments_are_in_generated_pdfs_as_plain_text(self):
+        order = sample_order()
+        order.supplier_comment = 'COMMENT_FOR_SUPPLIER_123 <fragile> & thanks'
+        order.customer_comment = 'COMMENT_FOR_CUSTOMER_456 <fragile> & thanks'
+        for builder, marker in [(build_supplier_order_pdf, b'COMMENT_FOR_SUPPLIER_123'),
+                                (build_customer_order_pdf, b'COMMENT_FOR_CUSTOMER_456')]:
+            with self.subTest(builder=builder.__name__):
+                pdf = builder(order)
+                streams = []
+                for match in re.finditer(rb'stream\r?\n(.*?)endstream', pdf, re.S):
+                    data = match.group(1).strip()
+                    try:
+                        if data.endswith(b'~>'):
+                            data = base64.a85decode(data, adobe=True)
+                        data = zlib.decompress(data)
+                    except (ValueError, zlib.error):
+                        continue
+                    streams.append(data)
+                contents = b'\n'.join(stream for stream in streams if marker in stream)
+                # ReportLab can split escaped XML entities across separate PDF text operators.
+                text = b''.join(re.findall(rb'\(((?:\\.|[^\\)])*)\)\s*Tj', contents))
+                self.assertTrue(marker in text, 'The recipient comment must be present in the PDF text.')
+                self.assertTrue(b'<fragile> & thanks' in text, 'Comment markup must render as literal text.')
+
     def test_both_documents_embed_product_photo(self):
         for builder in (build_supplier_order_pdf, build_customer_order_pdf):
             with self.subTest(builder=builder.__name__):

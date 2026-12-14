@@ -1,0 +1,7 @@
+{% extends "admin/change_list.html" %}{% load platform_stats %}
+{% block search %}<p style="padding:0 12px">
+<a href="?category=attention">{% choose 'Требуют внимания' 'Needs attention' %}</a> ·
+<a href="?category=checks">{% choose 'Технические проверки' 'Health checks' %}</a> ·
+<a href="?category=backups">{% choose 'Резервные копии' 'Backups' %}</a> ·
+<a href="?category=all">{% choose 'Все события' 'All events' %}</a>
+</p>{{ block.super }}{% endblock %}

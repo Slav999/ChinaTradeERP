@@ -1,5 +1,17 @@
 // Standard interface text only. User content is excluded with data-i18n-skip.
 const en = {
+  'Новая группа': 'New group', 'Создать группу': 'Create group', 'Сотрудники': 'Colleagues',
+  'Пока нет переписок. Найдите сотрудника через поиск, чтобы написать ему.': 'No conversations yet. Find a colleague in search to message them.',
+  'Введите имя или фамилию': 'Enter first or last name',
+  'В отпуске': 'On leave', 'в отпуске.': 'is on leave.', 'Заместитель': 'Substitute',
+  'Выберите заместителя': 'Select a substitute', 'Закрепить чат': 'Pin conversation', 'Открепить чат': 'Unpin conversation',
+  'Написать заместителю:': 'Message substitute:',
+  'Заместитель недоступен. Свяжитесь с администратором.': 'The substitute is unavailable. Contact your administrator.',
+  'Личные сообщения будут перенаправлены заместителю. Уведомления чата отключены на время отпуска.': 'Personal messages will be redirected to your substitute. Chat notifications are muted while you are on leave.',
+  'Сотрудник в отпуске. Напишите заместителю.': 'This employee is on leave. Message their substitute.',
+  'Выберите другого действующего сотрудника вашей компании.': 'Select another active employee of your company.',
+  'Заместитель тоже в отпуске. Выберите другого сотрудника.': 'This substitute is also on leave. Select another employee.',
+  'Вы сейчас замещаете коллегу. Сначала назначьте ему другого заместителя.': 'You are currently covering for a colleague. They must choose another substitute first.',
   'Чат': 'Chat', 'Чат компании': 'Company chat', 'Команда на связи': 'Stay connected',
   'участников': 'members', 'Прочитали': 'Read by', 'КБ': 'KB', 'МБ': 'MB', 'ГБ': 'GB',
   'Напишите первое сообщение.': 'Write the first message.',

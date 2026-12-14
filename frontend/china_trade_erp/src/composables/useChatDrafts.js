@@ -1,5 +1,6 @@
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 import { draftKey, readDraft, removeDraft, writeDraft } from '../utils/chatDrafts.js'
+import { contactRoom, roomDraftId } from '../utils/chatContacts.js'
 
 export function useChatDrafts({ api, userId, companyId, rooms, selected, hasSession, isCurrent, reportError,
   formatText = value => value, formatReference = record => record.title }) {
@@ -12,14 +13,21 @@ export function useChatDrafts({ api, userId, companyId, rooms, selected, hasSess
   function cached(key) { return memory.get(key) || readDraft(key) }
   function forget(key = activeDraftKey.value) { memory.delete(key); removeDraft(key) }
   const draftPreviews = computed(() => Object.fromEntries(rooms.value.map(room => {
-    const snapshot = cached(draftKey(userId.value, companyId.value, room.id))
+    const snapshot = cached(draftKey(userId.value, companyId.value, roomDraftId(room, userId.value))) || cached(draftKey(userId.value, companyId.value, room.id))
     const text = snapshot?.text?.trim().replace(/\s+/g, ' ')
     return [room.id, text || (snapshot?.reference ? formatReference(snapshot.reference) : '') ||
       formatText(snapshot?.fileCount ? `Файлы (${snapshot.fileCount})` : snapshot?.replyId ? 'Ответ на сообщение' : '')]
   })))
+  const contactDrafts = computed(() => {
+    const prefix = draftKey(userId.value, companyId.value, '-'), keys = new Set(memory.keys())
+    try { for (let index=0; index<localStorage.length; index++) { const key=localStorage.key(index); if (key?.startsWith(prefix)) keys.add(key) } } catch { /* Optional browser storage. */ }
+    return [...keys].filter(key => key.startsWith(prefix)).map(key => cached(key)).filter(value => value?.contact &&
+      (value.text?.trim() || value.reference || value.fileCount)).map(value => contactRoom(value.contact, userId.value))
+  })
 
   function snapshot() {
-    return { text: draft.value, reference: pendingReference.value, reply: replyTarget.value, replyId: replyTarget.value?.id,
+    return { contact: selected.value?.is_contact ? selected.value.contact : null,
+      text: draft.value, reference: pendingReference.value, reply: replyTarget.value, replyId: replyTarget.value?.id,
       files: [...files.value], fileCount: missingDraftFiles.value ? missingFileCount : files.value.length,
       editId: editTarget.value?.id, editRestore, pendingClientId: pendingSend.value?.client_id,
       pendingSignature: pendingSend.value?.signature, pendingText: pendingSend.value?.text }
@@ -45,12 +53,17 @@ export function useChatDrafts({ api, userId, companyId, rooms, selected, hasSess
     const valid = () => current === sequence && key === activeDraftKey.value && isCurrent(token)
     restoring = true
     try {
-      const value = cached(key)
+      const legacyKey = draftKey(userId.value, companyId.value, roomId)
+      let value = cached(key)
+      if (!value && roomId > 0 && key !== legacyKey) {
+        value = cached(legacyKey)
+        if (value) { memory.set(key, value); writeDraft(key, value); memory.delete(legacyKey); removeDraft(legacyKey) }
+      }
       draft.value = value?.text || ''; files.value = value?.files || []; pendingReference.value = value?.reference || null
       missingFileCount = value?.fileCount || 0; missingDraftFiles.value = missingFileCount > files.value.length
       pendingSend.value = value?.pendingClientId ? { client_id: value.pendingClientId, signature: value.pendingSignature, text: value.pendingText } : null
       replyTarget.value = null; editTarget.value = null; editRestore = value?.editRestore || null
-      if (value?.replyId || value?.editId) {
+      if (roomId > 0 && (value?.replyId || value?.editId)) {
         try {
           const { data } = await api.get(`/api/chat/conversations/${roomId}/messages/${value.editId || value.replyId}/`, { params })
           if (!valid()) return
@@ -58,7 +71,7 @@ export function useChatDrafts({ api, userId, companyId, rooms, selected, hasSess
           else if (!value.editId) replyTarget.value = data
         } catch { if (valid()) reportError('Исходное сообщение недоступно. Текст черновика сохранён.') }
       }
-      if (pendingSend.value && valid()) {
+      if (pendingSend.value && valid() && roomId > 0) {
         try {
           const pending = pendingSend.value
           const { data } = await api.get(`/api/chat/conversations/${roomId}/messages/`, { params: { ...params, client_id: pending.client_id } })
@@ -108,6 +121,6 @@ export function useChatDrafts({ api, userId, companyId, rooms, selected, hasSess
     if (!restoring) { clearTimeout(timer); timer = setTimeout(save, 250) }
   })
   onScopeDispose(() => { clearTimeout(timer); sequence++ })
-  return { draft, files, pendingReference, replyTarget, editTarget, pendingSend, activeDraftKey, missingDraftFiles, draftPreviews,
+  return { draft, files, pendingReference, replyTarget, editTarget, pendingSend, activeDraftKey, missingDraftFiles, draftPreviews, contactDrafts,
     save, restore, resetContext, beginEdit, cancelContext, acknowledge, forget, storageChanged, filesAttached, clearMemory }
 }

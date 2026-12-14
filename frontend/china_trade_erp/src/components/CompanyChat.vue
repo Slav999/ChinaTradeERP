@@ -1,146 +1,175 @@
 <template>
   <div v-if="companyId" ref="chatRoot" class="company-chat" data-chat-ui>
     <button class="chat-launcher btn btn-light shadow-sm" type="button" :aria-expanded="isOpen" aria-controls="company-chat-panel" @click="toggle">
-      <span class="launcher-icon"><i class="bi" :class="isOpen ? 'bi-x-lg' : 'bi-chat-dots-fill'" aria-hidden="true"></i></span><span>Чат</span>
-      <span v-if="unread" class="badge rounded-pill bg-primary">{{ unread > 99 ? '99+' : unread }}</span>
+      <span class="launcher-icon"><i class="bi" :class="isOpen ? 'bi-x-lg' : 'bi-chat-dots-fill'" aria-hidden="true"></i></span><span>{{ $chatT('Чат') }}</span>
+      <span v-if="unread + supportInfo.unread" class="badge rounded-pill bg-primary">{{ unread + supportInfo.unread > 99 ? '99+' : unread + supportInfo.unread }}</span>
     </button>
 
-    <section v-if="isOpen" id="company-chat-panel" class="chat-panel shadow" aria-label="Чат компании" @keydown.esc="isOpen = false">
+    <section v-if="isOpen" id="company-chat-panel" class="chat-panel shadow" :aria-label="$chatT('Чат компании')" @keydown.esc="isOpen = false">
       <header class="d-flex align-items-center gap-2 border-bottom p-3">
-        <button v-if="selected || creating" class="chat-icon" type="button" title="Назад к диалогам" aria-label="Назад к диалогам" @click="back"><i class="bi bi-chevron-left"></i></button>
+        <button v-if="selected || creating || supportOpen" class="chat-icon" type="button" :title="$chatT('Назад к диалогам')" :aria-label="$chatT('Назад к диалогам')" @click="back"><i class="bi bi-chevron-left"></i></button>
         <span v-else class="chat-avatar company-avatar"><img v-if="companyLogo && !logoFailed" :src="companyLogo" :alt="companyName" @error="logoFailed = true"><i v-else class="bi bi-building"></i></span>
         <div class="flex-grow-1 overflow-hidden">
-          <strong class="d-block text-truncate"><span v-if="selected && !creating" data-i18n-skip>{{ selected.title }}</span><template v-else>{{ creating ? 'Новый чат' : 'Команда на связи' }}</template></strong>
-          <button v-if="selected?.is_group" class="participant-count" data-i18n-attributes-skip :title="participantTooltip" @click="openSettings">{{ selected.participants.length }} участников</button>
+          <strong class="d-block text-truncate"><span v-if="selected && !creating" data-i18n-skip>{{ selected.title }}</span><template v-else>{{ supportOpen ? $t('Support') : creating ? $chatT('Новая группа') : $chatT('Команда на связи') }}</template></strong>
+          <button v-if="selected?.is_group" class="participant-count" data-i18n-attributes-skip :title="participantTooltip" @click="openSettings">{{ selected.participants.length }} {{ $chatT('участников') }}</button>
           <small v-else class="text-muted" data-i18n-skip>{{ companyName }}</small>
         </div>
-        <button v-if="!selected && !creating" class="chat-icon accent" type="button" title="Новый чат" aria-label="Новый чат" @click="startCreate"><i class="bi bi-pencil-square"></i></button>
-        <button v-if="selected" class="chat-icon" type="button" title="Поиск и материалы" aria-label="Поиск и материалы" @click="openResources('search')"><i class="bi bi-search"></i></button>
-        <button v-if="selected" class="chat-icon" type="button" title="Настройки чата" aria-label="Настройки чата" @click="openSettings"><i class="bi bi-three-dots"></i></button>
-        <button class="chat-icon" type="button" aria-label="Закрыть чат" @click="isOpen = false"><i class="bi bi-x-lg"></i></button>
+        <button v-if="!selected && !creating && !supportOpen" class="chat-icon" :class="{ 'text-warning': myAvailability.on_leave }" type="button" :title="$chatT('В отпуске')" :aria-label="$chatT('В отпуске')" @click="openVacation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="15" rx="2"/><path d="M9 5V3h6v2M8 20v2m8-2v2M9 9v7m6-7v7"/></svg></button>
+        <button v-if="selected && !selected.is_contact" class="chat-icon" type="button" :title="$chatT('Поиск и материалы')" :aria-label="$chatT('Поиск и материалы')" @click="openResources('search')"><i class="bi bi-search"></i></button>
+        <button v-if="selected && !selected.is_contact" class="chat-icon" type="button" :title="$chatT('Настройки чата')" :aria-label="$chatT('Настройки чата')" @click="openSettings"><i class="bi bi-three-dots"></i></button>
+        <button class="chat-icon" type="button" :aria-label="$chatT('Закрыть чат')" @click="isOpen = false"><i class="bi bi-x-lg"></i></button>
       </header>
-      <div v-if="error" class="alert alert-warning m-2 py-2 small" role="alert">{{ error }} <button class="btn btn-sm btn-link p-0" @click="retry">Повторить</button></div>
+      <div v-if="error" class="alert alert-warning m-2 py-2 small" role="alert">{{ error }} <button class="btn btn-sm btn-link p-0" @click="retry">{{ $chatT('Повторить') }}</button></div>
+      <form v-if="vacationOpen" class="p-3 border-bottom small" @submit.prevent="saveVacation">
+        <label class="form-check"><input v-model="leaveEnabled" class="form-check-input" type="checkbox">{{ $chatT('В отпуске') }} <HelpHint hint="leave" /></label>
+        <template v-if="leaveEnabled">
+          <label class="d-block mt-2">{{ $chatT('Заместитель') }}<span class="required-marker" aria-hidden="true">*</span>
+            <AutocompleteInput v-model="deputySearch" class="mt-1" :options="deputies" :limit="5" :placeholder="$chatT('Введите имя или фамилию')" @input="searchDeputies" @select="chooseDeputy" />
+          </label>
 
-      <div v-if="shareChoosing" class="share-banner"><i class="bi bi-send"></i><span>Кому отправить: <strong data-i18n-skip>{{ referenceTitle(pendingReference) }}</strong></span><button class="chat-icon" title="Отменить" @click="cancelShare"><i class="bi bi-x"></i></button></div>
-      <div v-if="confirmAction" class="chat-confirm p-3 border-bottom">
-        <strong>{{ confirmAction === 'transfer' ? 'Передать управление выбранному участнику?' : confirmAction === 'leave' ? 'Выйти из группы?' : confirmAction === 'clear' ? 'Очистить историю у вас?' : selected?.is_group ? 'Удалить группу для всех участников?' : 'Удалить переписку у вас?' }}</strong>
-        <p class="small text-muted mt-1 mb-2">{{ confirmAction === 'delete' && selected?.is_group ? 'Участники потеряют доступ к сообщениям и вложениям этой группы.' : 'История у других участников сохранится.' }}</p>
-        <div class="d-flex gap-2"><button class="btn btn-sm btn-danger" :disabled="busy" @click="performAction">Подтвердить</button><button class="btn btn-sm btn-light" @click="confirmAction = ''">Отмена</button></div>
-      </div>
-      <ChatResources v-if="resourcesOpen && selected" :key="`${companyId}-${selected.id}-${resourceTab}`" :room-id="selected.id" :company-id="companyId" :revision="selected.revision" :initial-tab="resourceTab" @close="resourcesOpen = false" @jump="jumpToMessage" @reference="openReference" />
-      <form v-else-if="managing" class="chat-content p-3" @submit.prevent="saveGroup">
-        <div class="d-flex align-items-center justify-content-between mb-3"><strong>{{ selected.is_group ? 'Настройки группы' : 'Настройки переписки' }}</strong><button type="button" class="chat-icon" aria-label="Закрыть настройки" @click="managing = false"><i class="bi bi-x-lg"></i></button></div>
-        <template v-if="selected.is_group && isGroupAdmin">
-          <label class="d-block mb-3 small">Название группы<input v-model="editTitle" class="form-control mt-1" maxlength="120" required></label>
-          <strong class="small">Участники · {{ editMembers.length }}</strong>
-          <div class="group-member-list"><div v-for="person in groupMembers" :key="person.id" class="member-row"><span class="chat-avatar small-avatar" data-i18n-skip :style="avatarStyle(person.id)">{{ initials(person.name) }}</span><span class="flex-grow-1"><span data-i18n-skip>{{ person.name }}</span><small v-if="person.id === userId" class="d-block text-muted">Администратор группы</small></span><button v-if="person.id !== userId" type="button" class="chat-icon remove-member" :title="`Убрать ${person.name} из группы`" :aria-label="`Убрать ${person.name} из группы`" @click="removeMember(person.id)"><i class="bi bi-trash3"></i></button></div></div>
-          <label class="d-block small mt-3">Добавить сотрудника<input v-model="memberSearch" class="form-control my-2" placeholder="Введите имя или ник"></label>
-          <small v-if="memberSearch.trim() && !memberCandidates.length" class="text-muted">Подходящих сотрудников вне группы не найдено.</small>
-          <button v-for="person in memberCandidates" :key="person.id" type="button" class="member-result" :disabled="editMembers.length >= 100" @click="addMember(person)"><span class="chat-avatar small-avatar" data-i18n-skip :style="avatarStyle(person.id)">{{ initials(person.name) }}</span><span class="flex-grow-1 text-start"><span data-i18n-skip>{{ person.name }}</span></span><i class="bi bi-plus-lg"></i></button>
-          <small class="text-muted d-block my-2">Изменения применятся после сохранения. Добавленные участники видят всю историю группы.</small>
-          <button class="btn btn-primary w-100" :disabled="busy || !editTitle.trim() || editMembers.length > 100">Сохранить изменения</button>
         </template>
-        <div v-else-if="selected.is_group" class="mb-3"><p class="small text-muted">Составом группы управляет её администратор.</p><div v-for="person in selected.participants" :key="person.id" class="member-row"><span class="chat-avatar small-avatar" data-i18n-skip :style="avatarStyle(person.id)">{{ initials(person.name) }}</span><span data-i18n-skip>{{ person.name }}</span><small v-if="person.id === (selected.owner_id || selected.created_by_id)" class="text-muted">Администратор</small></div></div>
-        <label class="d-block small mt-3">Звук в этой переписке<select :value="selected.notification_mode || 'all'" class="form-select form-select-sm mt-1" :disabled="busy" @change="updatePreferences({ notification_mode: $event.target.value })"><option value="all">Все новые сообщения</option><option value="mentions">Только упоминания</option><option value="off">Без звука</option></select></label>
-        <button type="button" class="btn btn-sm btn-outline-primary mt-3" :disabled="busy || loadingMessages" @click="markUnread"><i class="bi bi-envelope me-2"></i>Пометить непрочитанным</button>
+        <div class="d-flex gap-2 mt-2"><button class="btn btn-sm btn-primary" :disabled="busy || (leaveEnabled && !deputyId)">{{ $chatT('Сохранить') }}</button><button type="button" class="btn btn-sm btn-light" @click="vacationOpen = false">{{ $chatT('Отмена') }}</button></div>
+      </form>
+      <div v-if="unavailablePerson" class="alert alert-info m-2 py-2 small" role="status"><span data-i18n-skip>{{ unavailablePerson.user?.name }}</span> <span>{{ $chatT('в отпуске.') }}</span> <button v-if="unavailablePerson.substitute" type="button" class="btn btn-sm btn-link p-0" @click="writeToSubstitute">{{ $chatT('Написать заместителю:') }} <span data-i18n-skip>{{ unavailablePerson.substitute.name }}</span></button><span v-else>{{ $chatT('Заместитель недоступен. Свяжитесь с администратором.') }}</span></div>
+
+      <div v-if="shareChoosing" class="share-banner"><i class="bi bi-send"></i><span>Кому отправить: <strong data-i18n-skip>{{ referenceTitle(pendingReference) }}</strong></span><button class="chat-icon" :title="$chatT('Отменить')" @click="cancelShare"><i class="bi bi-x"></i></button></div>
+      <div v-if="confirmAction" class="chat-confirm p-3 border-bottom">
+        <strong>{{ confirmAction === 'transfer' ? $chatT('Передать управление выбранному участнику?') : confirmAction === 'leave' ? $chatT('Выйти из группы?') : confirmAction === 'clear' ? $chatT('Очистить историю у вас?') : selected?.is_group ? $chatT('Удалить группу для всех участников?') : $chatT('Удалить переписку у вас?') }}</strong>
+        <p class="small text-muted mt-1 mb-2">{{ confirmAction === 'delete' && selected?.is_group ? $chatT('Участники потеряют доступ к сообщениям и вложениям этой группы.') : $chatT('История у других участников сохранится.') }}</p>
+        <div class="d-flex gap-2"><button class="btn btn-sm btn-danger" :disabled="busy" @click="performAction">{{ $chatT('Подтвердить') }}</button><button class="btn btn-sm btn-light" @click="confirmAction = ''">{{ $chatT('Отмена') }}</button></div>
+      </div>
+      <div v-if="supportOpen && canSupport" class="chat-content d-flex flex-column">
+        <SupportPanel ref="supportPanel" @updated="refreshSummary" />
+      </div>
+      <ChatResources v-else-if="resourcesOpen && selected" :key="`${companyId}-${selected.id}-${resourceTab}`" :room-id="selected.id" :company-id="companyId" :revision="selected.revision" :initial-tab="resourceTab" @close="resourcesOpen = false" @jump="jumpToMessage" @reference="openReference" />
+      <form v-else-if="managing" class="chat-content p-3" @submit.prevent="saveGroup">
+        <div class="d-flex align-items-center justify-content-between mb-3"><strong>{{ selected.is_group ? $chatT('Настройки группы') : $chatT('Настройки переписки') }}</strong><button type="button" class="chat-icon" :aria-label="$chatT('Закрыть настройки')" @click="managing = false"><i class="bi bi-x-lg"></i></button></div>
+        <template v-if="selected.is_group && isGroupAdmin">
+          <label class="d-block mb-3 small">{{ $chatT('Название группы') }}<span class="required-marker" aria-hidden="true">*</span><input v-model="editTitle" class="form-control mt-1" maxlength="120" required></label>
+          <strong class="small">{{ $chatT('Участники ·') }} <HelpHint :caption="$chatT('Участники')" :content="$chatT('Изменения применятся после сохранения. Добавленные участники видят всю историю группы.')" /> {{ editMembers.length }}</strong>
+          <div class="group-member-list"><div v-for="person in groupMembers" :key="person.id" class="member-row"><span class="chat-avatar small-avatar" data-i18n-skip :style="avatarStyle(person.id)">{{ initials(person.name) }}</span><span class="flex-grow-1"><span data-i18n-skip>{{ person.name }}</span><small v-if="person.id === userId" class="d-block text-muted">{{ $chatT('Администратор группы') }}</small></span><button v-if="person.id !== userId" type="button" class="chat-icon remove-member" :title="`Убрать ${person.name} из группы`" :aria-label="`Убрать ${person.name} из группы`" @click="removeMember(person.id)"><i class="bi bi-trash3"></i></button></div></div>
+          <label class="d-block small mt-3">{{ $chatT('Добавить сотрудника') }}<input v-model="memberSearch" class="form-control my-2" :placeholder="$chatT('Введите имя или ник')"></label>
+          <small v-if="memberSearch.trim() && !memberCandidates.length" class="text-muted">{{ $chatT('Подходящих сотрудников вне группы не найдено.') }}</small>
+          <button v-for="person in memberCandidates" :key="person.id" type="button" class="member-result" :disabled="editMembers.length >= 100" @click="addMember(person)"><span class="chat-avatar small-avatar" data-i18n-skip :style="avatarStyle(person.id)">{{ initials(person.name) }}</span><span class="flex-grow-1 text-start"><span data-i18n-skip>{{ person.name }}</span></span><i class="bi bi-plus-lg"></i></button>
+          <button class="btn btn-primary w-100" :disabled="busy || !editTitle.trim() || editMembers.length > 100">{{ $chatT('Сохранить изменения') }}</button>
+        </template>
+        <div v-else-if="selected.is_group" class="mb-3"><p class="small text-muted">{{ $chatT('Составом группы управляет её администратор.') }}</p><div v-for="person in selected.participants" :key="person.id" class="member-row"><span class="chat-avatar small-avatar" data-i18n-skip :style="avatarStyle(person.id)">{{ initials(person.name) }}</span><span data-i18n-skip>{{ person.name }}</span><small v-if="person.id === (selected.owner_id || selected.created_by_id)" class="text-muted">{{ $chatT('Администратор') }}</small></div></div>
+        <label class="d-block small mt-3">{{ $chatT('Звук в этой переписке') }}<span class="required-marker" aria-hidden="true">*</span><select :value="selected.notification_mode || 'all'" class="form-select form-select-sm mt-1" :disabled="busy" @change="updatePreferences({ notification_mode: $event.target.value })"><option value="all">{{ $chatT('Все новые сообщения') }}</option><option value="mentions">{{ $chatT('Только упоминания') }}</option><option value="off">{{ $chatT('Без звука') }}</option></select></label>
+        <button type="button" class="btn btn-sm btn-outline-primary mt-2" :disabled="busy" @click="updatePreferences({is_pinned: !selected.is_pinned})"><i class="bi bi-pin-angle me-1"></i>{{ selected.is_pinned ? $chatT('Открепить чат') : $chatT('Закрепить чат') }}</button>
+        <button type="button" class="btn btn-sm btn-outline-primary mt-3" :disabled="busy || loadingMessages" @click="markUnread"><i class="bi bi-envelope me-2"></i>{{ $chatT('Пометить непрочитанным') }}</button>
         <div v-if="selected.is_group && isGroupAdmin" class="mt-3">
-          <label for="chat-transfer-user" class="small d-block mb-1">Передать управление</label>
+          <label for="chat-transfer-user" class="small d-block mb-1">{{ $chatT('Передать управление') }}</label>
           <div class="d-flex align-items-center gap-2">
-            <select id="chat-transfer-user" v-model.number="transferUser" class="form-select form-select-sm flex-grow-1 w-auto" style="min-width: 0"><option :value="null">Выберите участника</option><option v-for="person in selected.participants.filter(p => p.id !== userId)" :key="person.id" :value="person.id" data-i18n-skip>{{ person.name }}</option></select>
-            <button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0 text-nowrap" :disabled="busy || !transferUser" @click="confirmAction = 'transfer'">Передать управление</button>
+            <select id="chat-transfer-user" v-model.number="transferUser" class="form-select form-select-sm flex-grow-1 w-auto" style="min-width: 0"><option :value="null">{{ $chatT('Выберите участника') }}</option><option v-for="person in selected.participants.filter(p => p.id !== userId)" :key="person.id" :value="person.id" data-i18n-skip>{{ person.name }}</option></select>
+            <button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0 text-nowrap" :disabled="busy || !transferUser" @click="confirmAction = 'transfer'">{{ $chatT('Передать управление') }}</button>
           </div>
         </div>
-        <button v-if="selected.can_take_over" type="button" class="btn btn-sm btn-outline-primary mt-3" :disabled="busy" @click="transferUser = userId; confirmAction = 'transfer'">Восстановить управление группой</button>
-        <div v-if="selected.is_group" class="mt-3"><button type="button" class="btn btn-sm btn-outline-secondary" @click="confirmAction = 'leave'">Выйти из группы</button></div>
-        <div class="d-grid gap-2 mt-4"><button type="button" class="btn btn-sm btn-outline-secondary" @click="confirmAction = 'clear'"><i class="bi bi-eraser me-2"></i>Очистить историю у меня</button><button v-if="!selected.is_group || isGroupAdmin" type="button" class="btn btn-sm btn-outline-danger" @click="confirmAction = 'delete'"><i class="bi bi-trash3 me-2"></i>{{ selected.is_group ? 'Удалить группу для всех' : 'Удалить переписку у меня' }}</button></div>
+        <button v-if="selected.can_take_over" type="button" class="btn btn-sm btn-outline-primary mt-3" :disabled="busy" @click="transferUser = userId; confirmAction = 'transfer'">{{ $chatT('Восстановить управление группой') }}</button>
+        <div v-if="selected.is_group" class="mt-3"><button type="button" class="btn btn-sm btn-outline-secondary" @click="confirmAction = 'leave'">{{ $chatT('Выйти из группы') }}</button></div>
+        <div class="d-grid gap-2 mt-4"><div class="d-flex align-items-center"><button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" @click="confirmAction = 'clear'"><i class="bi bi-eraser me-2"></i>{{ $chatT('Очистить историю у меня') }}</button><HelpHint hint="clear-chat" /></div><button v-if="!selected.is_group || isGroupAdmin" type="button" class="btn btn-sm btn-outline-danger" @click="requestConversationDeletion"><i class="bi bi-trash3 me-2"></i>{{ selected.is_group ? $chatT('Удалить группу для всех') : $chatT('Удалить переписку у меня') }}</button></div>
       </form>
       <form v-else-if="creating" class="chat-content p-3" @submit.prevent="createRoom">
-        <div class="d-flex gap-3 mb-3">
-          <label><input v-model="group" type="radio" :value="false" @change="chosen = []"> Личный</label>
-          <label><input v-model="group" type="radio" :value="true" @change="chosen = []"> Группа</label>
-        </div>
-        <label v-if="group" class="d-block mb-3">Название группы
-          <input v-model="title" class="form-control mt-1" maxlength="120" required placeholder="Например, продажи">
+        <label v-if="group" class="d-block mb-3">{{ $chatT('Название группы') }} <span class="required-marker" aria-hidden="true">*</span><input v-model="title" class="form-control mt-1" maxlength="120" required :placeholder="$chatT('Например, продажи')">
         </label>
-        <label class="d-block">Поиск сотрудника<input v-model="search" class="form-control mt-1 mb-2" placeholder="Имя сотрудника"></label>
-        <p v-if="loadingEmployees" class="text-muted">Загрузка сотрудников…</p>
-        <p v-else-if="!filteredEmployees.length" class="text-muted">Сотрудники не найдены.</p>
+        <label class="d-block">{{ $chatT('Поиск сотрудника') }}<input v-model="search" class="form-control mt-1 mb-2" :placeholder="$chatT('Имя сотрудника')"></label>
+        <p v-if="loadingEmployees" class="text-muted">{{ $chatT('Загрузка сотрудников…') }}</p>
+        <p v-else-if="!filteredEmployees.length" class="text-muted">{{ $chatT('Сотрудники не найдены.') }}</p>
         <label v-for="person in filteredEmployees" :key="person.id" class="member-row">
           <input v-if="group" v-model="chosen" type="checkbox" :value="person.id">
           <input v-else v-model="directPerson" type="radio" :value="person.id" name="chat-employee">
           <span class="chat-avatar small-avatar" data-i18n-skip :style="avatarStyle(person.id)">{{ initials(person.name) }}</span><span data-i18n-skip>{{ person.name }}</span>
         </label>
-        <small v-if="group" class="d-block text-muted my-2">Вы — администратор группы. Выбрано коллег: {{ chosen.length }}.</small>
-        <button class="btn btn-primary w-100 mt-3" :disabled="busy || loadingEmployees || (group ? !title.trim() || !chosen.length || chosen.length > 99 : !directPerson)">Открыть чат</button>
+        <small v-if="group" class="d-block text-muted my-2">{{ $chatT('Вы — администратор группы. Выбрано коллег:') }} {{ chosen.length }}.</small>
+        <button class="btn btn-primary w-100 mt-3" :disabled="busy || loadingEmployees || (group ? !title.trim() || !chosen.length || chosen.length > 99 : !directPerson)">{{ $chatT('Открыть чат') }}</button>
       </form>
 
       <template v-else-if="selected">
-        <button v-if="pinnedMessages.length" class="pinned-strip" @click="openResources('pins')"><i class="bi bi-pin-angle-fill"></i><span>Закреплено · {{ pinnedMessages.length }} — <span v-if="pinnedMessages[0].text" data-i18n-skip>{{ pinnedMessages[0].text }}</span><span v-else>Вложение или объект</span></span></button>
-        <button v-if="!canReadPage && firstUnreadId" class="btn btn-sm btn-light rounded-0" @click="jumpToUnread">Перейти к непрочитанным</button>
+        <button v-if="pinnedMessages.length" class="pinned-strip" @click="openResources('pins')"><i class="bi bi-pin-angle-fill"></i><span>{{ $chatT('Закреплено ·') }} {{ pinnedMessages.length }} — <span v-if="pinnedMessages[0].text" data-i18n-skip>{{ pinnedMessages[0].text }}</span><span v-else>{{ $chatT('Вложение или объект') }}</span></span></button>
+        <button v-if="!canReadPage && firstUnreadId" class="btn btn-sm btn-light rounded-0" @click="jumpToUnread">{{ $chatT('Перейти к непрочитанным') }}</button>
         <div ref="messageList" class="chat-content chat-messages p-3" @scroll="onScroll">
-          <button v-if="hasOlder" class="btn btn-sm btn-outline-secondary d-block mx-auto mb-3" :disabled="loadingOlder" @click="loadOlder">{{ loadingOlder ? 'Загрузка…' : 'Предыдущие сообщения' }}</button>
-          <p v-if="loadingMessages" class="text-muted text-center">Загрузка…</p>
-          <p v-else-if="!messages.length" class="text-muted text-center small">Напишите первое сообщение.</p>
-          <template v-for="item in timeline" :key="item.key"><div v-if="item.type === 'event'" class="system-event">{{ item.value.text }}</div><template v-else><div v-if="item.value.id === unreadBoundary" class="unread-divider">Новые сообщения</div><ChatMessageItem :message="item.value" :user-id="userId" :room-id="selected.id" :company-id="companyId" :group="selected.is_group" :can-pin="!selected.is_group || isGroupAdmin" :focused="focusedMessageId === item.value.id" :read-status="readStatuses[item.value.id]" @reply="startReply" @edit="startEdit" @delete="deleteMessage" @pin="pinMessage" @react="reactMessage" @jump="jumpToMessage" @reference="openReference" @loaded="onImageLoaded" /></template></template>
-          <div v-if="activeDelivery && (activeDelivery.status !== 'sent' || !messages.some(message => message.id === activeDelivery.messageId))" class="pending-message"><div v-if="activeDelivery.text" data-i18n-skip>{{ activeDelivery.text }}</div><div v-else>Вложение или объект</div><small v-if="activeDelivery.status === 'sending'">{{ activeDelivery.files.length ? `Загрузка ${activeDelivery.progress}%` : 'Отправляется…' }}</small><small v-else-if="activeDelivery.status === 'sent'">Отправлено</small><div v-else><small class="text-danger">Не отправлено</small><button class="btn btn-sm btn-link" @click="retryDelivery">Повторить</button></div><div v-if="activeDelivery.status === 'sending' && activeDelivery.files.length" class="progress mt-1" style="height: 3px"><div class="progress-bar" :style="{ width: `${activeDelivery.progress}%` }"></div></div></div>
-          <button v-if="hasNewer" class="btn btn-sm btn-outline-secondary mx-auto my-2" :disabled="loadingMessages" @click="loadNewer">Следующие сообщения</button>
+          <button v-if="hasOlder" class="btn btn-sm btn-outline-secondary d-block mx-auto mb-3" :disabled="loadingOlder" @click="loadOlder">{{ loadingOlder ? $chatT('Загрузка…') : $chatT('Предыдущие сообщения') }}</button>
+          <p v-if="loadingMessages" class="text-muted text-center">{{ $chatT('Загрузка…') }}</p>
+          <p v-else-if="!messages.length" class="text-muted text-center small">{{ $chatT('Напишите первое сообщение.') }}</p>
+          <template v-for="item in timeline" :key="item.key"><div v-if="item.type === 'event'" class="system-event">{{ item.value.text }}</div><template v-else><div v-if="item.value.id === unreadBoundary" class="unread-divider">{{ $chatT('Новые сообщения') }}</div><ChatMessageItem :message="item.value" :user-id="userId" :room-id="selected.id" :company-id="companyId" :group="selected.is_group" :can-pin="!selected.is_group || isGroupAdmin" :focused="focusedMessageId === item.value.id" :read-status="readStatuses[item.value.id]" @reply="startReply" @edit="startEdit" @delete="deleteMessage" @pin="pinMessage" @react="reactMessage" @jump="jumpToMessage" @reference="openReference" @loaded="onImageLoaded" /></template></template>
+          <div v-if="activeDelivery && (activeDelivery.status !== 'sent' || !messages.some(message => message.id === activeDelivery.messageId))" class="pending-message"><div v-if="activeDelivery.text" data-i18n-skip>{{ activeDelivery.text }}</div><div v-else>{{ $chatT('Вложение или объект') }}</div><small v-if="activeDelivery.status === 'sending'">{{ activeDelivery.files.length ? `Загрузка ${activeDelivery.progress}%` : $chatT('Отправляется…') }}</small><small v-else-if="activeDelivery.status === 'sent'">{{ $chatT('Отправлено') }}</small><div v-else><small class="text-danger">{{ $chatT('Не отправлено') }}</small><button class="btn btn-sm btn-link" @click="retryDelivery">{{ $chatT('Повторить') }}</button></div><div v-if="activeDelivery.status === 'sending' && activeDelivery.files.length" class="progress mt-1" style="height: 3px"><div class="progress-bar" :style="{ width: `${activeDelivery.progress}%` }"></div></div></div>
+          <button v-if="hasNewer" class="btn btn-sm btn-outline-secondary mx-auto my-2" :disabled="loadingMessages" @click="loadNewer">{{ $chatT('Следующие сообщения') }}</button>
         </div>
-        <button v-if="!atBottom || hasNewer" class="btn btn-sm btn-light border-top rounded-0" @click="jumpToLatest">К последним сообщениям <i class="bi bi-arrow-down-short"></i></button>
+        <button v-if="!atBottom || hasNewer" class="btn btn-sm btn-light border-top rounded-0" @click="jumpToLatest">{{ $chatT('К последним сообщениям') }} <i class="bi bi-arrow-down-short"></i></button>
         <div v-if="referencePicker" class="reference-picker border-top p-3">
-          <div class="d-flex gap-2"><select v-model="referenceKind" class="form-select form-select-sm" @change="scheduleReferenceSearch"><option v-for="kind in referenceKinds" :key="kind.type" :value="kind.type">{{ kind.label }}</option></select><button class="chat-icon" aria-label="Закрыть поиск" @click="closeReferencePicker"><i class="bi bi-x"></i></button></div>
-          <div class="input-group input-group-sm my-2"><span class="input-group-text"><i class="bi bi-search"></i></span><input v-model="referenceSearch" class="form-control" placeholder="Номер, артикул или контрагент" @input="scheduleReferenceSearch"></div>
-          <small v-if="searchingReferences" class="text-muted">Поиск…</small><small v-else-if="!referenceSearch.trim()" class="text-muted">Начните вводить номер, название, артикул или контрагента.</small><small v-else-if="!referenceResults.length" class="text-muted">Ничего не найдено</small>
+          <div class="d-flex gap-2"><select v-model="referenceKind" class="form-select form-select-sm" @change="scheduleReferenceSearch"><option v-for="kind in referenceKinds" :key="kind.type" :value="kind.type">{{ kind.label }}</option></select><button class="chat-icon" :aria-label="$chatT('Закрыть поиск')" @click="closeReferencePicker"><i class="bi bi-x"></i></button></div>
+          <div class="input-group input-group-sm my-2"><span class="input-group-text"><i class="bi bi-search"></i></span><input v-model="referenceSearch" class="form-control" :placeholder="$chatT('Номер, артикул или контрагент')" @input="scheduleReferenceSearch"></div>
+          <small v-if="searchingReferences" class="text-muted">{{ $chatT('Поиск…') }}</small><small v-else-if="!referenceSearch.trim()" class="text-muted">{{ $chatT('Начните вводить номер, название, артикул или контрагента.') }}</small><small v-else-if="!referenceResults.length" class="text-muted">{{ $chatT('Ничего не найдено') }}</small>
           <button v-for="record in referenceResults" :key="`${record.type}-${record.id}`" class="reference-result" @click="attachReference(record)"><i class="bi" :class="referenceIcon(record.type)"></i><span data-i18n-skip>{{ referenceTitle(record) }}</span></button>
         </div>
-        <form class="chat-composer border-top p-3" @submit.prevent="send">
-          <div v-if="editTarget || replyTarget" class="compose-context"><i class="bi" :class="editTarget ? 'bi-pencil' : 'bi-reply'"></i><span><strong>{{ editTarget ? 'Редактирование сообщения' : `Ответ: ${replyTarget.sender_name}` }}</strong><small v-if="(editTarget || replyTarget).text" data-i18n-skip>{{ (editTarget || replyTarget).text }}</small><small v-else>Вложение или объект</small></span><button type="button" class="chat-icon" aria-label="Отменить" @click="cancelComposeContext"><i class="bi bi-x"></i></button></div>
-          <small v-if="missingDraftFiles" class="text-warning d-block mb-2">Черновик восстановлен. Прикрепите файлы повторно.</small>
-          <div v-if="emojiOpen" ref="emojiPicker" class="emoji-picker" role="group" aria-label="Смайлики"><button v-for="emoji in emojis" :key="emoji.value" type="button" :title="emoji.label" :aria-label="emoji.label" @pointerdown.prevent @click="insertEmoji(emoji.value)">{{ emoji.value }}</button></div>
-          <div v-if="pendingReference && !shareChoosing" class="share-banner mb-2"><i class="bi" :class="referenceIcon(pendingReference.type)"></i><span data-i18n-skip>{{ referenceTitle(pendingReference) }}</span><button type="button" class="chat-icon" title="Убрать объект" :disabled="sending" @click="pendingReference = null"><i class="bi bi-x"></i></button></div>
+        <form v-if="!selected.unavailable" class="chat-composer border-top p-3" @submit.prevent="send">
+          <div v-if="editTarget || replyTarget" class="compose-context"><i class="bi" :class="editTarget ? 'bi-pencil' : 'bi-reply'"></i><span><strong>{{ editTarget ? $chatT('Редактирование сообщения') : `Ответ: ${replyTarget.sender_name}` }}</strong><small v-if="(editTarget || replyTarget).text" data-i18n-skip>{{ (editTarget || replyTarget).text }}</small><small v-else>{{ $chatT('Вложение или объект') }}</small></span><button type="button" class="chat-icon" :aria-label="$chatT('Отменить')" @click="cancelComposeContext"><i class="bi bi-x"></i></button></div>
+          <small v-if="missingDraftFiles" class="text-warning d-block mb-2">{{ $chatT('Черновик восстановлен. Прикрепите файлы повторно.') }}</small>
+          <div v-if="emojiOpen" ref="emojiPicker" class="emoji-picker" role="group" :aria-label="$chatT('Смайлики')"><button v-for="emoji in emojis" :key="emoji.value" type="button" :title="emoji.label" :aria-label="emoji.label" @pointerdown.prevent @click="insertEmoji(emoji.value)">{{ emoji.value }}</button></div>
+          <div v-if="pendingReference && !shareChoosing" class="share-banner mb-2"><i class="bi" :class="referenceIcon(pendingReference.type)"></i><span data-i18n-skip>{{ referenceTitle(pendingReference) }}</span><button type="button" class="chat-icon" :title="$chatT('Убрать объект')" :disabled="sending" @click="pendingReference = null"><i class="bi bi-x"></i></button></div>
           <div v-if="files.length" class="pending-files mb-2"><span v-for="(file, index) in files" :key="index"><i class="bi bi-paperclip"></i><span data-i18n-skip>{{ file.name }}</span><button type="button" :disabled="sending" :aria-label="`Убрать ${file.name}`" @click="files.splice(index, 1)"><i class="bi bi-x"></i></button></span></div>
-          <label for="chat-message-text" class="visually-hidden">Сообщение</label>
-          <div v-if="mentionCandidates.length" class="mention-picker" role="listbox" aria-label="Упомянуть сотрудника"><button v-for="(person, index) in mentionCandidates" :key="person.id" type="button" role="option" :aria-selected="index === mentionIndex" :class="{ active: index === mentionIndex }" @pointerdown.prevent @click="insertMention(person)"><strong data-i18n-skip>@{{ person.username }}</strong><small><span data-i18n-skip>{{ person.name }}</span></small></button></div>
-          <textarea id="chat-message-text" ref="composerText" v-model="draft" class="form-control" rows="2" maxlength="5000" placeholder="Напишите сообщение… @ — упомянуть" :disabled="sending" @paste="pasteFiles" @input="updateMentionQuery" @click="updateMentionQuery" @keyup.left="updateMentionQuery" @keyup.right="updateMentionQuery" @keydown="composerKeydown"></textarea>
+          <label for="chat-message-text" class="visually-hidden">{{ $chatT('Сообщение') }}</label>
+          <div v-if="mentionCandidates.length" class="mention-picker" role="listbox" :aria-label="$chatT('Упомянуть сотрудника')"><button v-for="(person, index) in mentionCandidates" :key="person.id" type="button" role="option" :aria-selected="index === mentionIndex" :class="{ active: index === mentionIndex }" @pointerdown.prevent @click="insertMention(person)"><strong data-i18n-skip>@{{ person.username }}</strong><small><span data-i18n-skip>{{ person.name }}</span></small></button></div>
+          <textarea id="chat-message-text" ref="composerText" v-model="draft" class="form-control" rows="2" maxlength="5000" :placeholder="$chatT('Напишите сообщение… @ — упомянуть')" :disabled="sending" @paste="pasteFiles" @input="updateMentionQuery" @click="updateMentionQuery" @keyup.left="updateMentionQuery" @keyup.right="updateMentionQuery" @keydown="composerKeydown"></textarea>
           <div class="d-flex align-items-center justify-content-between mt-2">
-            <div class="d-flex align-items-center gap-1"><button type="button" class="chat-icon" title="Прикрепить фото или документ" aria-label="Прикрепить файл" :disabled="sending || Boolean(editTarget)" @click="fileInput.click()"><i class="bi bi-paperclip"></i></button><button type="button" class="chat-icon" title="Прикрепить заказ, товар или контрагента" aria-label="Прикрепить объект" :disabled="sending || Boolean(editTarget)" @click="openReferencePicker"><i class="bi bi-box-seam"></i></button><button ref="emojiToggle" type="button" class="chat-icon" title="Смайлики" aria-label="Смайлики" :disabled="sending" :aria-expanded="emojiOpen" @click="emojiOpen = !emojiOpen"><i class="bi bi-emoji-smile"></i></button><small class="composer-hint">Shift+Enter — перенос строки</small></div>
+            <div class="d-flex align-items-center gap-1"><button type="button" class="chat-icon" :title="$chatT('Прикрепить фото или документ')" :aria-label="$chatT('Прикрепить файл')" :disabled="sending || Boolean(editTarget)" @click="fileInput.click()"><i class="bi bi-paperclip"></i></button><button type="button" class="chat-icon" :title="$chatT('Прикрепить заказ, товар или контрагента')" :aria-label="$chatT('Прикрепить объект')" :disabled="sending || Boolean(editTarget)" @click="openReferencePicker"><i class="bi bi-box-seam"></i></button><button ref="emojiToggle" type="button" class="chat-icon" :title="$chatT('Смайлики')" :aria-label="$chatT('Смайлики')" :disabled="sending" :aria-expanded="emojiOpen" @click="emojiOpen = !emojiOpen"><i class="bi bi-emoji-smile"></i></button><small class="composer-hint">{{ $chatT('Shift+Enter — перенос строки') }}</small></div>
             <input ref="fileInput" type="file" class="d-none" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" @change="chooseFiles">
-            <button class="chat-send" :title="editTarget ? 'Сохранить изменения' : 'Отправить'" :aria-label="editTarget ? 'Сохранить изменения' : 'Отправить сообщение'" :disabled="sending || loadingMessages || missingDraftFiles || (!draft.trim() && !files.length && !pendingReference)"><span v-if="sending" class="spinner-border spinner-border-sm"></span><i v-else class="bi" :class="editTarget ? 'bi-check-lg' : 'bi-send-fill'"></i></button>
+            <button class="chat-send" :title="editTarget ? $chatT('Сохранить изменения') : $chatT('Отправить')" :aria-label="editTarget ? $chatT('Сохранить изменения') : $chatT('Отправить сообщение')" :disabled="sending || loadingMessages || missingDraftFiles || (!draft.trim() && !files.length && !pendingReference)"><span v-if="sending" class="spinner-border spinner-border-sm"></span><i v-else class="bi" :class="editTarget ? 'bi-check-lg' : 'bi-send-fill'"></i></button>
           </div>
         </form>
       </template>
 
       <div v-else class="chat-content">
-        <div class="chat-list-tools p-3 border-bottom"><div class="d-flex gap-2"><div class="chat-search-field position-relative flex-grow-1"><input ref="roomSearchInput" v-model="roomSearch" class="form-control form-control-sm" :class="{ 'pe-5': roomSearch }" placeholder="Чат, сотрудник, артикул…" aria-label="Поиск чатов" @input="scheduleRoomSearch"><button v-if="roomSearch" type="button" class="chat-icon search-clear" title="Очистить поиск" aria-label="Очистить поиск" @click="clearRoomSearch"><i class="bi bi-x-lg"></i></button></div><button class="chat-icon" :class="{ accent: archivedView }" title="Архив" aria-label="Архив" @click="toggleArchive"><i class="bi bi-archive"></i></button></div><div v-if="relatedFilter" class="small text-primary mt-2">Обсуждения: <span data-i18n-skip>{{ referenceTitle(relatedFilter) }}</span> <button class="btn btn-sm btn-link p-0" @click="clearRelated">Сбросить</button></div></div>
-        <p v-if="!rooms.length" class="text-muted text-center p-4">{{ relatedFilter ? 'Доступных вам обсуждений этого объекта пока нет.' : roomSearch || archivedView ? 'Переписки не найдены.' : 'Пока нет переписок. Нажмите кнопку с карандашом, чтобы написать коллеге или создать группу.' }}</p>
-        <div v-for="room in rooms" :key="room.id" class="chat-room-row position-relative">
-        <button class="chat-room w-100 text-start border-0 border-bottom p-3" type="button" @click="selectRoom(room, { mention: Boolean(room.unread_mention_count) })">
-          <span class="chat-avatar" data-i18n-skip :style="avatarStyle(room.id)"><i v-if="room.is_group" class="bi bi-people-fill"></i><template v-else>{{ initials(room.title) }}</template></span>
-          <span class="room-copy"><span class="d-flex justify-content-between gap-2"><strong class="text-truncate" data-i18n-skip>{{ room.title }}</strong><span v-if="room.unread_count" class="badge rounded-pill bg-primary">{{ room.unread_count }}</span></span><small v-if="room.unread_mention_count" class="mention-label">@ Вас упомянули<span v-if="room.unread_mention_count > 1"> · {{ room.unread_mention_count }}</span></small><small v-if="draftPreviews[room.id]" class="d-block text-truncate draft-preview"><strong>Черновик:</strong> <span data-i18n-skip>{{ draftPreviews[room.id] }}</span></small><small v-else class="d-block text-muted text-truncate"><span v-if="room.last_text && !room.last_message_deleted" data-i18n-skip>{{ room.last_text }}</span><template v-else>{{ room.last_text || (room.last_time ? 'Вложение или объект' : 'Начните переписку') }}</template></small></span><i class="bi bi-chevron-right text-muted small"></i>
+        <div class="chat-list-tools p-3 border-bottom"><button type="button" class="btn btn-link btn-sm text-secondary p-0 mb-2 ms-3" @click="startCreate"><i class="bi bi-people me-1" aria-hidden="true"></i>{{ $chatT('Создать группу') }}</button><div class="d-flex gap-2"><div class="chat-search-field position-relative flex-grow-1"><input ref="roomSearchInput" v-model="roomSearch" class="form-control form-control-sm" :class="{ 'pe-5': roomSearch }" :placeholder="$chatT('Чат, сотрудник, артикул…')" :aria-label="$chatT('Поиск чатов')" @input="scheduleRoomSearch"><button v-if="roomSearch" type="button" class="chat-icon search-clear" :title="$chatT('Очистить поиск')" :aria-label="$chatT('Очистить поиск')" @click="clearRoomSearch"><i class="bi bi-x-lg"></i></button></div><button class="chat-icon" :class="{ accent: archivedView }" :title="$chatT('Архив')" :aria-label="$chatT('Архив')" @click="toggleArchive"><i class="bi bi-archive"></i></button></div><div v-if="relatedFilter" class="small text-primary mt-2">Обсуждения: <span data-i18n-skip>{{ referenceTitle(relatedFilter) }}</span> <button class="btn btn-sm btn-link p-0" @click="clearRelated">{{ $chatT('Сбросить') }}</button></div></div>
+        <button v-if="showSupport" type="button" class="chat-room w-100 text-start border-0 border-bottom p-3" @click="openSupport">
+          <span class="rounded-circle bg-primary text-white p-2"><i class="bi bi-headset mx-1"></i></span>
+          <span class="room-copy overflow-hidden"><strong>{{ $t('Support') }}</strong>
+            <small class="d-block text-truncate text-muted" data-i18n-skip>{{ supportInfo.closed_request && languageState.locale === 'en' ? 'Request #' + supportInfo.closed_request + ' closed' : supportInfo.preview || $t('Contact support') }}</small>
+          </span>
+          <span v-if="supportInfo.unread" class="badge rounded-pill bg-primary ms-auto">{{ supportInfo.unread }}</span>
         </button>
-        <button type="button" class="chat-icon room-archive" :disabled="archivingRoom !== null" :title="room.is_archived ? 'Вернуть из архива' : 'В архив'" :aria-label="`${room.is_archived ? 'Вернуть из архива' : 'В архив'}: ${room.title}`" @click.stop="archiveRoom(room)"><span v-if="archivingRoom === room.id" class="spinner-border spinner-border-sm"></span><i v-else class="bi" :class="room.is_archived ? 'bi-arrow-up-square' : 'bi-archive'"></i></button>
+        <div v-if="contactSearchLoading"  class="small text-muted px-3 py-2" role="status">{{ $chatT('Загрузка сотрудников…') }}</div>
+        <div v-if="contactMatches.length" class="border-bottom">
+          <small class="d-block text-muted px-3 pt-2">{{ $chatT('Сотрудники') }}</small>
+          <button v-for="person in contactMatches" :key="person.id" type="button" class="chat-room w-100 text-start border-0 p-3" :disabled="busy" @click="openContact(person)"><span class="chat-avatar" data-i18n-skip :style="avatarStyle(person.id)">{{ initials(person.name) }}</span><span class="room-copy"><strong data-i18n-skip>{{ person.name }}</strong><small v-if="person.on_leave" class="d-block text-muted">{{ $chatT('в отпуске.') }}</small></span><i class="bi bi-chevron-right text-muted small" aria-hidden="true"></i></button>
         </div>
-        <button v-if="hasMoreRooms" class="btn btn-sm btn-outline-secondary d-block mx-auto my-3" :disabled="roomsLoading" @click="loadMoreRooms">Показать ещё</button>
+        <p v-if="!showSupport && !displayRooms.length && !contactMatches.length && !contactSearchLoading" class="text-muted text-center p-4">{{ relatedFilter ? $chatT('Доступных вам обсуждений этого объекта пока нет.') : roomSearch || archivedView ? $chatT('Переписки не найдены.') : $chatT('Пока нет переписок. Найдите сотрудника через поиск, чтобы написать ему.') }}</p>
+        <div v-for="room in displayRooms" :key="room.id" class="chat-room-row position-relative">
+        <button class="chat-room w-100 text-start border-0 border-bottom p-3" type="button" @click="room.is_contact ? openContact(room.contact) : selectRoom(room, { mention: Boolean(room.unread_mention_count) })">
+          <span class="chat-avatar" data-i18n-skip :style="avatarStyle(room.id)"><i v-if="room.is_group" class="bi bi-people-fill"></i><template v-else>{{ initials(room.title) }}</template></span>
+          <span class="room-copy"><span class="d-flex justify-content-between gap-2"><strong class="text-truncate" data-i18n-skip>{{ room.title }}</strong><span v-if="room.unread_count" class="badge rounded-pill bg-primary">{{ room.unread_count }}</span></span><small v-if="room.unread_mention_count" class="mention-label">{{ $chatT('@ Вас упомянули') }}<span v-if="room.unread_mention_count > 1"> · {{ room.unread_mention_count }}</span></small><small v-if="draftPreviews[room.id]" class="d-block text-truncate draft-preview"><strong>{{ $chatT('Черновик:') }}</strong> <span data-i18n-skip>{{ draftPreviews[room.id] }}</span></small><small v-else class="d-block text-muted text-truncate"><span v-if="room.last_text && !room.last_message_deleted" data-i18n-skip>{{ room.last_text }}</span><template v-else>{{ room.last_text || (room.last_time ? $chatT('Вложение или объект') : $chatT('Начните переписку')) }}</template></small></span><i class="bi bi-chevron-right text-muted small"></i>
+        </button>
+        <button type="button" v-if="!room.is_contact" class="chat-icon room-pin" :class="{'text-primary':room.is_pinned}" :title="room.is_pinned ? $chatT('Открепить чат') : $chatT('Закрепить чат')" @click.stop="pinRoom(room)"><i class="bi" :class="room.is_pinned ? 'bi-pin-angle-fill' : 'bi-pin-angle'"></i></button>
+        <button type="button" v-if="!room.is_contact" class="chat-icon room-archive" :disabled="archivingRoom !== null" :title="room.is_archived ? $chatT('Вернуть из архива') : $chatT('В архив')" :aria-label="`${room.is_archived ? $chatT('Вернуть из архива') : $chatT('В архив')}: ${room.title}`" @click.stop="archiveRoom(room)"><span v-if="archivingRoom === room.id" class="spinner-border spinner-border-sm"></span><i v-else class="bi" :class="room.is_archived ? 'bi-arrow-up-square' : 'bi-archive'"></i></button>
+        </div>
+        <button v-if="hasMoreRooms" class="btn btn-sm btn-outline-secondary d-block mx-auto my-3" :disabled="roomsLoading" @click="loadMoreRooms">{{ $chatT('Показать ещё') }}</button>
       </div>
     </section>
   </div>
 </template>
 
 <script setup>
+import { confirmDelete } from '../utils/confirmDelete';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import axios, { AUTH_SESSION_KEY } from '../axios'
 import { accessState, loadCurrentUser, setCurrentUser } from '../access'
 import { useRouter } from 'vue-router'
-import { languageState } from '../i18n'
+import { languageState, t } from '../i18n'
 import { chatReferenceTitle, translateChatText } from '../utils/chatTranslations'
 import ChatMessageItem from './ChatMessageItem.vue'
 import ChatResources from './ChatResources.vue'
+import SupportPanel from './SupportPanel.vue'
 import { playNotificationSound } from '../utils/notificationSound'
 import { createIncomingTracker } from '../utils/chatUpdates'
 import { draftKey } from '../utils/chatDrafts'
+import { roomDraftId } from '../utils/chatContacts'
 import { useChatDrafts } from '../composables/useChatDrafts'
 import { useChatDelivery } from '../composables/useChatDelivery'
 import { mergeMessages, readStatusRows, visibleMessageIds } from '../utils/chatThread'
+import AutocompleteInput from './AutocompleteInput.vue'
 
+const supportOpen = ref(false)
+const canSupport = computed(() => Boolean(accessState.user?.is_company_admin || accessState.user?.is_company_owner))
+watch(canSupport, allowed => { if (!allowed) supportOpen.value = false })
 const router = useRouter()
 
 const companyId = computed(() => accessState.user?.company_id)
@@ -150,6 +179,13 @@ const logoFailed = ref(false)
 watch(companyLogo, () => { logoFailed.value = false })
 const userId = computed(() => accessState.user?.id)
 const isOpen = ref(false), rooms = ref([]), unread = ref(0), selected = ref(null)
+const vacationOpen = ref(false), leaveEnabled = ref(false), deputyId = ref(null), deputySearch = ref(''), deputies = ref([])
+let deputySequence = 0, deputySearchTimer
+const myAvailability = ref({on_leave:false}), awayRedirect = ref(null)
+const unavailablePerson = computed(() => selected.value?.unavailable || awayRedirect.value ||
+  (creating.value && !group.value ? employees.value.find(person=>person.id===directPerson.value && person.on_leave) : null))
+const contactResults = ref([]), contactSearchLoading = ref(false)
+let contactSearchSequence = 0, contactOpenSequence = 0
 const roomSearch = ref(''), archivedView = ref(false), relatedFilter = ref(null), hasMoreRooms = ref(false), roomsLoading = ref(false)
 const roomOffset = ref(0), resourcesOpen = ref(false), resourceTab = ref('search')
 const events = ref([]), pinnedMessages = ref([]), hasNewer = ref(false), syncRevision = ref(0), readCursor = ref(0)
@@ -222,11 +258,44 @@ const memberCandidates = computed(() => {
     `${person.name} ${person.username || ''}`.toLocaleLowerCase().includes(query)).slice(0, 5)
 })
 const filteredEmployees = computed(() => employees.value.filter(p => `${p.name} ${p.username || ''}`.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase())))
+const contactMatches = computed(() => contactResults.value.filter(person => !displayRooms.value.some(room => !room.is_group && room.participants?.some(peer => peer.id === person.id))))
+const displayRooms = computed(() => {
+  if (archivedView.value || relatedFilter.value) return rooms.value
+  const query = roomSearch.value.trim().toLocaleLowerCase()
+  const local = drafts.contactDrafts.value.filter(room => (!query || room.title.toLocaleLowerCase().includes(query)) && !rooms.value.some(existing => roomDraftId(existing,userId.value) === room.id))
+  return [...local, ...rooms.value]
+})
+const supportPanel = ref(null)
+const supportInfo = ref({unread:0})
+const showSupport = computed(() => canSupport.value && !shareChoosing.value && !archivedView.value && !relatedFilter.value &&
+  (!roomSearch.value || t('Support').toLocaleLowerCase().includes(roomSearch.value.trim().toLowerCase())))
+let summaryVersion = 0
+async function refreshSummary() {
+  const version = ++summaryVersion
+  if (!canSupport.value || !companyId.value) return
+  try {
+    const {data} = await axios.get('/api/help/summary/')
+    if (version !== summaryVersion) return
+    if (supportInfo.value.loaded && data.unread > supportInfo.value.unread)
+      playNotificationSound('support:'+userId.value+':'+companyId.value+':'+data.latest)
+    supportInfo.value = {...data,loaded:true}
+  } catch (e) {
+    if (version === summaryVersion && e.response?.status === 403) supportInfo.value = {unread:0}
+  }
+}
+function refreshSupport() { refreshSummary(); supportPanel.value?.refresh() }
+watch([canSupport,companyId,userId], () => {
+  supportInfo.value = {unread:0}
+  refreshSummary()
+}, {immediate:true})
+watch(isOpen, open => { if (open) refreshSummary() })
+let supportTimer
+let realtimeConnected = false
 let epoch = 0, timer, polling = false, disposed = false, marking = false, readRequest
 let discussionSignature = ''
 function notifyDiscussionsChanged() { window.dispatchEvent(new Event('chat-discussions-changed')) }
 const drafts = useChatDrafts({
-  api: axios, userId, companyId, rooms, selected,
+  api: axios, userId, companyId, rooms:displayRooms, selected,
   formatText: value => translateChatText(value, languageState.locale), formatReference: referenceTitle,
   hasSession: () => Boolean(localStorage.getItem(AUTH_SESSION_KEY)),
   isCurrent: token => token === epoch && !disposed,
@@ -238,6 +307,9 @@ const delivery = useChatDelivery({
   api: axios, drafts, selected, companyId, loadingMessages, error, getEpoch: () => epoch, onFailure: failure,
   onAccepted: async (message, entry, cleared) => {
     if (cleared) mentionQuery.value = null
+    if (entry.peerId && selected.value?.is_contact && selected.value.peer_id === entry.peerId) {
+      selected.value = {...selected.value,id:message.conversation_id,is_contact:false}
+    }
     if (selected.value?.is_archived) {
       archivedView.value = false; rooms.value = []; roomOffset.value = 0
     }
@@ -262,6 +334,10 @@ function clearThreadState() {
   syncRevision.value = 0; canReadPage.value = true; missingDraftFiles.value = false; transferUser.value = null
 }
 function reset() {
+  contactOpenSequence++; contactSearchSequence++; contactResults.value = []; contactSearchLoading.value = false
+  supportOpen.value = false
+  clearTimeout(deputySearchTimer); deputySequence++
+  vacationOpen.value = false; awayRedirect.value = null; myAvailability.value = {on_leave:false}; deputies.value = []
   saveCurrentDraft(); activeDraftKey.value = ''; clearThreadState()
   epoch++
   rooms.value = []; unread.value = 0; selected.value = null; messages.value = []
@@ -277,6 +353,12 @@ function reset() {
 }
 async function failure(err, token) {
   if (token !== epoch || disposed) return
+  if (err.response?.data?.code === 'employee_on_leave') {
+    awayRedirect.value = err.response.data
+    if (selected.value) selected.value = {...selected.value, unavailable:err.response.data}
+    error.value = ''
+    return
+  }
   if ([401, 403, 409].includes(err.response?.status)) {
     reset()
     error.value = 'Доступ или компания изменились. Обновляем чат…'
@@ -290,11 +372,12 @@ async function fetchRooms(token = epoch, { more = false, compact = false } = {})
   const filterSignature = () => JSON.stringify([roomSearch.value, archivedView.value, relatedFilter.value?.type, relatedFilter.value?.id])
   const signature = filterSignature()
   const query = { ...config().params, q: roomSearch.value, archived: archivedView.value ? 1 : undefined,
-    offset: more ? roomOffset.value : 0, selected_id: selected.value?.id, compact: compact ? 1 : undefined }
+    offset: more ? roomOffset.value : 0, selected_id: selected.value?.is_contact ? undefined : selected.value?.id, compact: compact ? 1 : undefined }
   const endpoint = relatedFilter.value && !compact ? '/api/chat/related/' : '/api/chat/conversations/'
   if (relatedFilter.value && !compact) { query.reference_type = relatedFilter.value.type; query.reference_id = relatedFilter.value.id }
   const { data } = await axios.get(endpoint, { params: query })
   if (token !== epoch || disposed || (!compact && signature !== filterSignature())) return
+  myAvailability.value = data.availability || {on_leave:false}
   const incoming = incomingTracker.update(data.notifications || data.results)
   const nextDiscussionSignature = `${userId.value}:${companyId.value}:` + (data.notifications || data.results)
     .map(room => `${room.id}:${room.revision}`).sort().join(',')
@@ -310,6 +393,11 @@ async function fetchRooms(token = epoch, { more = false, compact = false } = {})
   rooms.value = more ? [...merged.values()] : [...data.results, ...[...merged.values()].filter(room => !data.results.some(row => row.id === room.id))]
   roomOffset.value = more ? data.next_offset : Math.max(roomOffset.value, data.next_offset || 0)
   hasMoreRooms.value = data.total_count === undefined ? data.has_more : rooms.value.length < data.total_count
+  if (selected.value?.is_contact) {
+    const existing = rooms.value.find(room => !room.is_group && roomDraftId(room,userId.value) === selected.value.id)
+    if (existing) selected.value = existing
+    return
+  }
   if (selected.value) {
     const room = data.selected || rooms.value.find(r => r.id === selected.value.id)
     if (room) {
@@ -321,6 +409,7 @@ async function fetchRooms(token = epoch, { more = false, compact = false } = {})
       readCursor.value = Math.max(readCursor.value, room.last_read_id || 0)
       if (!room.unread_count) { firstUnreadId.value = null; canReadPage.value = true }
       selected.value = room
+      if (!room.unavailable) awayRedirect.value = null
     }
     else { drafts.forget(); activeDraftKey.value = ''; back() }
   }
@@ -331,14 +420,22 @@ async function poll() {
   const token = epoch
   try {
     await fetchRooms(token, { compact: !isOpen.value || document.hidden })
-    if (token === epoch && isOpen.value && selected.value && !loadingMessages.value && !document.hidden) {
+    if (token === epoch && isOpen.value && selected.value && !selected.value.is_contact && !loadingMessages.value && !document.hidden) {
       await fetchNew(token)
       await fetchReadStatuses(token)
     }
   } catch (err) { await failure(err, token) }
   finally { polling = false }
 }
+function openSupport() {
+  if (!canSupport.value || !companyId.value) return
+  back(); vacationOpen.value = false; supportOpen.value = true; isOpen.value = true
+  window.dispatchEvent(new CustomEvent('company-chat-open'))
+}
 function back() {
+  contactOpenSequence++; contactSearchSequence++; contactResults.value = []; contactSearchLoading.value = false
+  supportOpen.value = false
+  awayRedirect.value = null; vacationOpen.value = false
   saveCurrentDraft(); activeDraftKey.value = ''; clearThreadState()
   epoch++; selected.value = null; creating.value = false; messages.value = []; draft.value = ''; error.value = ''; pendingSend.value = null
   loadingMessages.value = false; busy.value = false; managing.value = false; confirmAction.value = ''; files.value = []; referencePicker.value = false
@@ -350,10 +447,15 @@ async function toggle() {
   isOpen.value = !isOpen.value
   if (!isOpen.value) { saveCurrentDraft(); return }
   await poll()
-  if (selected.value) await openThread(relatedFilter.value
+  if (selected.value && !selected.value.is_contact) await openThread(relatedFilter.value
     ? { reference_type: relatedFilter.value.type, reference_id: relatedFilter.value.id } : { initial: 1 })
 }
+function notebookOpened() { if (isOpen.value) saveCurrentDraft(); isOpen.value = false }
+watch(isOpen, value => { if (value) window.dispatchEvent(new Event('company-chat-open')) })
 async function selectRoom(room, { mention = false } = {}) {
+  contactSearchSequence++; contactResults.value = []; contactSearchLoading.value = false
+  supportOpen.value = false
+  awayRedirect.value = null; vacationOpen.value = false
   saveCurrentDraft()
   const shared = shareChoosing.value ? pendingReference.value : null
   epoch++; const token = epoch
@@ -364,9 +466,16 @@ async function selectRoom(room, { mention = false } = {}) {
   managing.value = false; confirmAction.value = ''; files.value = []; referencePicker.value = false
   if (!shareChoosing.value) pendingReference.value = null
   shareChoosing.value = false
-  activeDraftKey.value = draftKey(userId.value, companyId.value, room.id)
+  activeDraftKey.value = draftKey(userId.value, companyId.value, roomDraftId(room,userId.value))
   pendingSend.value = null; loadingMessages.value = true; atBottom.value = true
   try {
+    if (room.is_contact) {
+      await restoreCurrentDraft(token)
+      if (token !== epoch || disposed) return
+      if (shared) pendingReference.value = shared
+      await nextTick(); composerText.value?.focus()
+      return
+    }
     const context = relatedFilter.value
       ? { reference_type: relatedFilter.value.type, reference_id: relatedFilter.value.id }
       : { initial: 1, unread_mention: mention ? 1 : undefined }
@@ -410,6 +519,7 @@ async function focusHistory(id) {
   } else await scrollBottom()
 }
 async function openThread(params) {
+  if (selected.value?.is_contact) return
   if (!selected.value) return
   const token = epoch, roomId = selected.value.id
   resourcesOpen.value = false; managing.value = false; loadingMessages.value = true
@@ -425,7 +535,7 @@ function jumpToMessage(id) { return openThread({ around: id }) }
 function jumpToUnread() { return openThread({ initial: 1 }) }
 function jumpToLatest() { return openThread({}) }
 async function fetchNew(token) {
-  if (!selected.value || syncRevision.value >= selected.value.revision) return
+  if (!selected.value || selected.value.is_contact || syncRevision.value >= selected.value.revision) return
   const roomId = selected.value.id, follow = atBottom.value && !hasNewer.value
   for (let page = 0; page < 3; page++) {
     const { data } = await axios.get(`/api/chat/conversations/${roomId}/messages/`, { params: { ...config().params, since_revision: syncRevision.value } })
@@ -476,7 +586,7 @@ async function loadNewer() {
 }
 async function markRead() {
   const root = messageList.value
-  if (!root || marking || !isOpen.value || !selected.value || document.hidden) return
+  if (!root || marking || !isOpen.value || !selected.value || selected.value.is_contact || document.hidden) return
   const ids = visibleMessageIds([...root.querySelectorAll('[data-message-id]')], root.getBoundingClientRect())
     .filter(id => !locallyRead.has(id) && messages.value.some(message => message.id === id && message.sender_id !== userId.value && !message.deleted_at)).slice(0, 100)
   if (!ids.length && !selected.value.is_marked_unread) return
@@ -501,7 +611,7 @@ async function scrollBottom() {
 }
 async function fetchReadStatuses(token = epoch) {
   const root = messageList.value
-  if (token !== epoch || disposed || !root || !selected.value || document.hidden || !isOpen.value) return
+  if (token !== epoch || disposed || !root || !selected.value || selected.value.is_contact || document.hidden || !isOpen.value) return
   const ids = visibleMessageIds([...root.querySelectorAll('[data-message-id]')], root.getBoundingClientRect())
     .filter(id => messages.value.some(message => message.id === id && message.sender_id === userId.value && !message.deleted_at)).slice(0, 100)
   if (!ids.length) return
@@ -518,7 +628,8 @@ function onScroll() {
   clearTimeout(readTimer); readTimer = setTimeout(markRead, 1000)
 }
 async function startCreate() {
-  back(); creating.value = true; group.value = false; chosen.value = []; directPerson.value = null; title.value = ''; search.value = ''
+  vacationOpen.value = false; awayRedirect.value = null
+  back(); creating.value = true; group.value = true; chosen.value = []; directPerson.value = null; title.value = ''; search.value = ''
   const token = epoch
   loadingEmployees.value = true
   try {
@@ -526,6 +637,27 @@ async function startCreate() {
     if (token === epoch && !disposed) employees.value = data
   } catch (err) { await failure(err, token) }
   finally { if (token === epoch) loadingEmployees.value = false }
+}
+async function openContact(person) {
+  const token = epoch, sequence = ++contactSearchSequence, opening = ++contactOpenSequence
+  busy.value = true; error.value = ''
+  try {
+    const {data} = await axios.get(`/api/chat/contacts/${person.id}/`, config())
+    if (token !== epoch || sequence !== contactSearchSequence || disposed) return
+    await selectRoom(data)
+  } catch (err) { if (token === epoch && opening === contactOpenSequence) await failure(err, token) }
+  finally { if (opening === contactOpenSequence && !disposed) busy.value = false }
+}
+async function searchContacts() {
+  const token = epoch, sequence = ++contactSearchSequence, query = roomSearch.value.trim()
+  contactResults.value = []
+  if (!query || archivedView.value || relatedFilter.value || selected.value || creating.value) { contactSearchLoading.value = false; return }
+  contactSearchLoading.value = true
+  try {
+    const {data} = await axios.get('/api/chat/employees/',{params:{...config().params,q:query,limit:5}})
+    if (token === epoch && sequence === contactSearchSequence && roomSearch.value.trim() === query && !disposed) contactResults.value = data
+  } catch (err) { if (sequence === contactSearchSequence) await failure(err,token) }
+  finally { if (token === epoch && sequence === contactSearchSequence) contactSearchLoading.value = false }
 }
 async function createRoom() {
   if (busy.value) return
@@ -547,8 +679,49 @@ async function createRoom() {
   finally { busy.value = false }
 }
 async function send() {
+  if (selected.value?.unavailable) return
   if (editTarget.value) await saveEditedMessage()
   else await delivery.send()
+}
+async function pinRoom(room) {
+  const token = epoch
+  try { await axios.patch(`/api/chat/conversations/${room.id}/preferences/`, {is_pinned:!room.is_pinned}, config()); await fetchRooms(token) }
+  catch (err) { await failure(err, token) }
+}
+async function fetchDeputies() {
+  const token = epoch, sequence = ++deputySequence
+  try { const {data} = await axios.get('/api/chat/employees/', {params:{...config().params, q:deputySearch.value.trim(), limit:5, available_for_substitution:1}}); if (token === epoch && sequence === deputySequence && vacationOpen.value && !disposed) deputies.value = data }
+  catch (err) { await failure(err, token) }
+}
+function searchDeputies() {
+  deputyId.value = null; deputies.value = []; deputySequence++
+  clearTimeout(deputySearchTimer)
+  deputySearchTimer = setTimeout(fetchDeputies, 250)
+}
+function chooseDeputy(person) {
+  clearTimeout(deputySearchTimer); deputySequence++
+  deputyId.value = person.id; deputySearch.value = person.name
+}
+async function openVacation() {
+  vacationOpen.value = !vacationOpen.value
+  leaveEnabled.value = myAvailability.value.on_leave
+  deputyId.value = myAvailability.value.substitute?.id || null
+  clearTimeout(deputySearchTimer); deputySequence++
+  deputySearch.value = myAvailability.value.substitute?.name || ''
+  deputies.value = myAvailability.value.substitute ? [myAvailability.value.substitute] : []
+  if (vacationOpen.value && !deputyId.value) await fetchDeputies()
+}
+async function saveVacation() {
+  const token = epoch
+  busy.value = true
+  try { const {data} = await axios.patch('/api/chat/availability/', {on_leave:leaveEnabled.value, substitute_id:deputyId.value}, config()); if (token !== epoch) return; myAvailability.value = data; vacationOpen.value = false; await fetchRooms(token) }
+  catch (err) { await failure(err, token) }
+  finally { busy.value = false }
+}
+async function writeToSubstitute() {
+  const person = unavailablePerson.value?.substitute
+  if (!person) return
+  await openContact(person)
 }
 function applyChangedMessage(message) {
   const current = messages.value.find(row => row.id === message.id) || pinnedMessages.value.find(row => row.id === message.id)
@@ -591,6 +764,8 @@ async function saveEditedMessage() {
 }
 async function deleteMessage(target) {
   if (!target || busy.value) return
+  const token = epoch
+  if (!await confirmDelete('Delete this message?') || token !== epoch || disposed) return
   const changed = await mutateMessage(target, 'delete')
   if (changed && editTarget.value?.id === target.id) cancelComposeContext()
 }
@@ -662,6 +837,16 @@ async function saveGroup() {
     managing.value = false; await fetchRooms(token)
   } catch (err) { await failure(err, token) }
   finally { if (token === epoch) busy.value = false }
+}
+async function requestConversationDeletion() {
+  if (busy.value || !selected.value) return
+  const token = epoch, roomId = selected.value.id
+  const message = selected.value.is_group
+    ? 'Delete this group for everyone?\nMembers will lose access to its messages and attachments.'
+    : 'Delete this conversation for you?\nOther participants will keep their history.'
+  if (!await confirmDelete(message) || token !== epoch || disposed || selected.value?.id !== roomId) return
+  confirmAction.value = 'delete'
+  await performAction()
 }
 async function performAction() {
   if (busy.value || !selected.value) return
@@ -778,10 +963,12 @@ async function shareRecord(event) {
 }
 function scheduleRoomSearch() {
   clearTimeout(roomSearchTimer)
-  roomSearchTimer = setTimeout(async () => { rooms.value = []; roomOffset.value = 0; await refreshRooms() }, 300)
+  contactSearchSequence++; contactResults.value = []; contactSearchLoading.value = false
+  roomSearchTimer = setTimeout(async () => { rooms.value = []; roomOffset.value = 0; await Promise.all([refreshRooms(),searchContacts()]) }, 300)
 }
 function clearRoomSearch() {
   clearTimeout(roomSearchTimer)
+  contactSearchSequence++; contactResults.value = []; contactSearchLoading.value = false
   roomSearch.value = ''; rooms.value = []; roomOffset.value = 0
   refreshRooms(); roomSearchInput.value?.focus()
 }
@@ -802,7 +989,7 @@ async function refreshRooms() {
   const token = epoch
   try { await fetchRooms(token) } catch (err) { await failure(err, token) }
 }
-function toggleArchive() { archivedView.value = !archivedView.value; rooms.value = []; roomOffset.value = 0; refreshRooms() }
+function toggleArchive() { contactSearchSequence++; contactResults.value = []; contactSearchLoading.value = false; archivedView.value = !archivedView.value; rooms.value = []; roomOffset.value = 0; refreshRooms() }
 function clearRelated() { relatedFilter.value = null; rooms.value = []; roomOffset.value = 0; refreshRooms() }
 async function loadMoreRooms() {
   if (roomsLoading.value) return
@@ -837,7 +1024,7 @@ watch(memberSearch, value => {
   if (!value.trim()) { employees.value = []; return }
   employeeSearchTimer = setTimeout(() => searchEmployees(value, 5), 300)
 })
-function retry() { error.value = ''; if (activeDelivery.value?.status === 'failed') retryDelivery(); else if (creating.value) startCreate(); else if (selected.value && loadingMessages.value === false && !messages.value.length) selectRoom(selected.value); else poll() }
+function retry() { error.value = ''; if (activeDelivery.value?.status === 'failed') retryDelivery(); else if (creating.value) startCreate(); else if (selected.value?.is_contact) openContact(selected.value.contact); else if (selected.value && loadingMessages.value === false && !messages.value.length) selectRoom(selected.value); else poll() }
 function profileChanged(event) { setCurrentUser(event.detail?.id ? event.detail : null) }
 async function storageChanged(event) {
   if (event.key === AUTH_SESSION_KEY && !event.newValue) {
@@ -853,17 +1040,36 @@ watch(() => [companyId.value, userId.value], (current, previous) => {
   }
   poll()
 })
+function realtimeRefresh(event) {
+  if (!event.detail?.topics || event.detail.topics.includes('support')) refreshSupport()
+  if (!event.detail?.topics || event.detail.topics.includes('chat')) poll() }
+function realtimeStatus(event) {
+  const connected = Boolean(event.detail?.connected)
+  if (connected && !realtimeConnected) refreshSupport()
+  realtimeConnected = connected
+}
 onMounted(async () => {
+  supportTimer = setInterval(() => { if (!realtimeConnected && canSupport.value) refreshSupport() }, 30000)
+  window.addEventListener('realtime-status', realtimeStatus)
+  window.addEventListener('realtime-refresh', realtimeRefresh)
+  window.addEventListener('work-notebook-open', notebookOpened)
   window.addEventListener('profile-updated', profileChanged)
   window.addEventListener('storage', storageChanged)
   window.addEventListener('chat-share-record', shareRecord)
   window.addEventListener('chat-open-related', openRelated)
+  window.addEventListener('chat-open-support', openSupport)
   document.addEventListener('visibilitychange', poll)
   document.addEventListener('pointerdown', handleOutsideClick)
   await loadCurrentUser()
-  poll(); timer = window.setInterval(poll, 5000)
+  poll(); timer = window.setInterval(() => { if (!realtimeConnected) poll() }, 5000)
 })
 onBeforeUnmount(() => {
+  clearInterval(supportTimer); summaryVersion++
+  window.removeEventListener('realtime-status', realtimeStatus)
+  window.removeEventListener('realtime-refresh', realtimeRefresh)
+  contactOpenSequence++; contactSearchSequence++
+  window.removeEventListener('work-notebook-open', notebookOpened)
+  clearTimeout(deputySearchTimer); deputySequence++
   saveCurrentDraft()
   disposed = true; epoch++; window.clearInterval(timer)
   cancelReferenceSearch()
@@ -872,6 +1078,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('storage', storageChanged)
   window.removeEventListener('chat-share-record', shareRecord)
   window.removeEventListener('chat-open-related', openRelated)
+  window.removeEventListener('chat-open-support', openSupport)
   document.removeEventListener('visibilitychange', poll)
   document.removeEventListener('pointerdown', handleOutsideClick)
 })
@@ -881,7 +1088,9 @@ onBeforeUnmount(() => {
 .company-chat { position: fixed; right: 28px; bottom: 32px; z-index: 1040; }
 .chat-search-field { min-width: 0; align-self: center; }.chat-icon.search-clear { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; }
 .chat-icon.search-clear { padding: 0; line-height: 1; }.search-clear > .bi { display: flex; line-height: 1; }.search-clear > .bi::before { display: block; vertical-align: 0; line-height: 1; }
-.chat-icon.room-archive { position: absolute; right: 38px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; }.chat-room .room-copy { margin-right: 32px; }
+.chat-icon.room-archive { position: absolute; right: 38px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; }
+.chat-icon.room-pin { position: absolute; right: 70px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; }
+.chat-room .room-copy { margin-right: 64px; }
 .chat-launcher { display: flex; align-items: center; gap: 9px; border: 1px solid #dbe6f4; border-radius: 28px; color: #35547e; padding: 7px 16px 7px 7px; background: #fff; font-weight: 600; transition: transform .18s, box-shadow .18s; }
 .chat-launcher:hover { transform: translateY(-2px); box-shadow: 0 6px 20px #2964b51c !important; }
 .launcher-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: white; background: linear-gradient(135deg, #4387e5, #2163bd); }

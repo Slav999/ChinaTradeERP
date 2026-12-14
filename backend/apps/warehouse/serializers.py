@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from rest_framework import serializers
+from core.serializers import AuditActorField
 
 from products.serializers import ProductListSerializer
 from .models import StockAlert, StockControlSnapshot, StockMovement, WarehouseStock
@@ -45,7 +46,7 @@ class WarehouseStockSerializer(serializers.ModelSerializer):
 class StockMovementSerializer(serializers.ModelSerializer):
     product = ProductListSerializer(read_only=True)
     movement_type_display = serializers.CharField(source='get_movement_type_display', read_only=True)
-    created_by = serializers.StringRelatedField(read_only=True)
+    created_by = AuditActorField(read_only=True)
 
     class Meta:
         model = StockMovement

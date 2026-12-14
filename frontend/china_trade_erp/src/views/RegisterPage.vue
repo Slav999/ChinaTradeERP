@@ -1,10 +1,10 @@
 <template>
   <div class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
     <div class="card p-4 shadow-sm" style="width: 400px;">
-      <h2 class="text-center mb-4">Register</h2>
+      <h2 class="text-center mb-4">{{ $t('Register') }}</h2>
       <form @submit.prevent="register">
         <div class="mb-3">
-          <label for="company_name" class="form-label">Company Name</label>
+          <label for="company_name" class="form-label">{{ $t('Company Name') }}<span class="required-marker" aria-hidden="true">*</span></label>
           <input
             v-model="form.company_name"
             type="text"
@@ -12,20 +12,18 @@
             id="company_name"
             :class="{ 'is-invalid': errors.company_name }"
           >
-          <div class="invalid-feedback" v-if="errors.company_name">
-            Company name is required and must be unique.
-          </div>
+          <div class="invalid-feedback" v-if="errors.company_name"> {{ $t('Company name is required and must be unique.') }} </div>
         </div>
 
         <div class="mb-3 country-picker">
-          <label for="business_country" class="form-label">Country of business</label>
+          <label for="business_country" class="form-label">{{ $t('Country of business') }} <HelpHint :caption="$t('Country of business')" :content="$t('We use this to set the default currency, tax rate, and exchange rates.')" /><span class="required-marker" aria-hidden="true">*</span></label>
           <input
             v-model="countrySearch"
             type="text"
             class="form-control"
             id="business_country"
             :class="{ 'is-invalid': errors.business_country }"
-            placeholder="Start typing a country..."
+            :placeholder="$t('Start typing a country...')"
             autocomplete="off"
             @focus="showCountrySuggestions = true"
             @input="onCountrySearchInput"
@@ -51,24 +49,19 @@
               <span class="text-muted small ms-2">{{ country.code }}</span>
             </button>
           </div>
-          <div class="form-text">
-            We use this to set the default currency, tax rate, and exchange rates.
-          </div>
-          <div class="invalid-feedback" v-if="errors.business_country">
-            Country of business is required.
-          </div>
+          <div class="invalid-feedback" v-if="errors.business_country"> {{ $t('Country of business is required.') }} </div>
         </div>
 
         <div class="mb-3">
-          <label for="language_code" class="form-label">Company language</label>
+          <label for="language_code" class="form-label">{{ $t('Company language') }}</label>
           <select v-model="form.language_code" id="language_code" class="form-select">
-            <option value="ru">Russian</option>
-            <option value="en">English</option>
+            <option value="ru">{{ $t('Russian') }}</option>
+            <option value="en">{{ $t('English') }}</option>
           </select>
         </div>
 
         <div class="mb-3">
-          <label for="username" class="form-label">Username</label>
+          <label for="username" class="form-label">{{ $t('Username') }}<span class="required-marker" aria-hidden="true">*</span></label>
           <input
             v-model="form.username"
             type="text"
@@ -76,13 +69,11 @@
             id="username"
             :class="{ 'is-invalid': errors.username }"
           >
-          <div class="invalid-feedback" v-if="errors.username">
-            Username is required.
-          </div>
+          <div class="invalid-feedback" v-if="errors.username"> {{ $t('Username is required.') }} </div>
         </div>
 
         <div class="mb-3">
-          <label for="email" class="form-label">Email</label>
+          <label for="email" class="form-label">{{ $t('Email') }}<span class="required-marker" aria-hidden="true">*</span></label>
           <input
             v-model="form.email"
             type="email"
@@ -90,13 +81,11 @@
             id="email"
             :class="{ 'is-invalid': errors.email }"
           >
-          <div class="invalid-feedback" v-if="errors.email">
-            Valid email is required.
-          </div>
+          <div class="invalid-feedback" v-if="errors.email"> {{ $t('Valid email is required.') }} </div>
         </div>
 
         <div class="mb-3 position-relative">
-          <label for="password" class="form-label">Password</label>
+          <label for="password" class="form-label">{{ $t('Password') }}<span class="required-marker" aria-hidden="true">*</span></label>
           <div class="input-group">
             <input
               :type="showPassword ? 'text' : 'password'"
@@ -116,7 +105,7 @@
         </div>
 
         <div class="mb-3">
-          <label for="password2" class="form-label">Confirm Password</label>
+          <label for="password2" class="form-label">{{ $t('Confirm Password') }}<span class="required-marker" aria-hidden="true">*</span></label>
           <input
             v-model="form.password2"
             type="password"
@@ -124,12 +113,10 @@
             id="password2"
             :class="{ 'is-invalid': errors.password2 }"
           >
-          <div class="invalid-feedback" v-if="errors.password2">
-            Passwords do not match.
-          </div>
+          <div class="invalid-feedback" v-if="errors.password2"> {{ $t('Passwords do not match.') }} </div>
         </div>
 
-        <button type="submit" class="btn btn-primary w-100">Register</button>
+        <button type="submit" class="btn btn-primary w-100">{{ $t('Register') }}</button>
       </form>
 
       <p v-if="serverError" class="text-danger text-center mt-3">{{ serverError }}</p>

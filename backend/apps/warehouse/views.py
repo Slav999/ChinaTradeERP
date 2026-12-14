@@ -1,3 +1,6 @@
+from core.notification_retention import visible_event
+from core.order_assignments import assignment_items, assignment_notices_for, update_assignment_notice
+from core.order_deadlines import order_deadline_items, update_deadline_notice, deadline_notices_for
 from django.http import FileResponse
 from datetime import timedelta
 from types import SimpleNamespace
@@ -5,7 +8,7 @@ from uuid import uuid4
 from django.db import transaction
 from django.utils.dateparse import parse_date
 from django.utils import timezone
-from rest_framework import status, viewsets
+from rest_framework import status, viewsets, serializers
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.decorators import action
 from rest_framework.views import APIView
@@ -41,6 +44,10 @@ from .stock_control import (
     live_stock_control_data,
     stock_control_rows,
 )
+from supplier_orders.notifications import (supplier_notification_items, update_supplier_notice, notices_for,
+                                           payment_notification_items, payment_notices_for,
+                                           logistics_notification_items, logistics_notices_for)
+from core.notebook import note_notification_items, update_note_notice, reminders_for
 from users.access import user_has_permission
 
 
@@ -405,16 +412,33 @@ class NotificationFeedView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        _require_warehouse_permission(request.user)
+        items = supplier_notification_items(request.user) + payment_notification_items(request.user) + logistics_notification_items(request.user, request)
+        items.extend(note_notification_items(request.user))
+        items.extend(order_deadline_items(request.user))
+        items.extend(assignment_items(request.user))
+        if user_has_permission(request.user, 'warehouse.view'):
+            items.extend(self.stock_items(request))
+        items.sort(key=lambda item: item['created_at'], reverse=True)
+        offset = serializers.IntegerField(min_value=0).run_validation(request.query_params.get('offset', 0))
+        limit = serializers.IntegerField(min_value=1, max_value=100).run_validation(request.query_params.get('limit', 50))
+        unread_count = sum(1 for item in items if not item['is_read'])
+        unread_only = serializers.BooleanField().run_validation(request.query_params.get('unread_only', False))
+        if unread_only:
+            items = [item for item in items if not item['is_read']]
+        end = offset + limit
+        return Response({'unread_count': unread_count,
+            'results': items[offset:end], 'has_more': end < len(items), 'next_offset': min(end, len(items)), 'total_count': len(items)})
+
+    def stock_items(self, request):
         company = request.user.company
         language = company.language_code or 'ru'
-        history_cutoff = timezone.now() - timedelta(days=30)
+        now = timezone.now()
         ensure_due_stock_control_snapshot(company, request.user)
         items = []
 
-        alerts = StockAlert.objects.filter(company=company, created_at__gte=history_cutoff).select_related(
+        alerts = StockAlert.objects.filter(company=company, resolved_at__isnull=True).select_related(
             'product', 'product__unit'
-        ).prefetch_related('dismissals')[:40]
+        ).prefetch_related('dismissals')
         for alert in alerts:
             user_dismissal = next(
                 (dismissal for dismissal in alert.dismissals.all() if dismissal.user_id == request.user.id),
@@ -450,14 +474,15 @@ class NotificationFeedView(APIView):
         snapshots = StockControlSnapshot.objects.filter(
             company=company,
             source=StockControlSnapshot.SOURCE_SCHEDULED,
-            generated_at__gte=history_cutoff,
-        ).prefetch_related('dismissals')[:20]
+        ).prefetch_related('dismissals')
         for snapshot in snapshots:
             user_dismissal = next(
                 (dismissal for dismissal in snapshot.dismissals.all() if dismissal.user_id == request.user.id),
                 None,
             )
             if user_dismissal and user_dismissal.hidden_at:
+                continue
+            if not visible_event(snapshot.generated_at, user_dismissal.dismissed_at if user_dismissal else None, now):
                 continue
             summary = snapshot.summary or {}
             if not summary.get('attention_count', 0):
@@ -487,17 +512,25 @@ class NotificationFeedView(APIView):
             })
 
         items.sort(key=lambda item: item['created_at'], reverse=True)
-        items = items[:50]
-        return Response({
-            'unread_count': sum(1 for item in items if not item['is_read']),
-            'results': items,
-        })
+        return items
 
 
 class NotificationReadView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        if request.data.get('kind') == 'order_assignment':
+            update_assignment_notice(request.user, request.data.get('source_id'), hide=False)
+            return Response({'read': True})
+        if request.data.get('kind') == 'order_deadline':
+            update_deadline_notice(request.user, request.data.get('source_id'), hide=False)
+            return Response({'read': True})
+        if request.data.get('kind') == 'note_reminder':
+            update_note_notice(request.user, request.data.get('source_id'))
+            return Response({'read':True})
+        if request.data.get('kind') in {'supplier_submission', 'payment_receipt', 'logistics_upload'}:
+            update_supplier_notice(request.user, request.data.get('source_id'), hide=False, kind=request.data.get('kind'))
+            return Response({'read': True})
         _require_warehouse_permission(request.user)
         kind = request.data.get('kind')
         source_id = request.data.get('source_id')
@@ -520,16 +553,22 @@ class NotificationReadAllView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        _require_warehouse_permission(request.user)
+        assignment_notices_for(request.user).filter(read_at__isnull=True).update(read_at=timezone.now())
+        deadline_notices_for(request.user).filter(read_at__isnull=True).update(read_at=timezone.now())
+        reminders_for(request.user).filter(read_at__isnull=True).update(read_at=timezone.now())
+        notices_for(request.user).filter(read_at__isnull=True).update(read_at=timezone.now())
+        payment_notices_for(request.user).filter(read_at__isnull=True).update(read_at=timezone.now())
+        logistics_notices_for(request.user).filter(read_at__isnull=True).update(read_at=timezone.now())
+        if not user_has_permission(request.user, 'warehouse.view'):
+            return Response({'read': True})
         alerts = StockAlert.objects.filter(company=request.user.company, resolved_at__isnull=True)
         StockAlertDismissal.objects.bulk_create(
             [StockAlertDismissal(alert=alert, user=request.user) for alert in alerts],
             ignore_conflicts=True,
         )
-        snapshots = StockControlSnapshot.objects.filter(
-            company=request.user.company,
-            source=StockControlSnapshot.SOURCE_SCHEDULED,
-        )[:20]
+        visible_snapshot_ids = [item['source_id'] for item in NotificationFeedView().stock_items(request)
+                                if item['kind'] == 'stock_weekly']
+        snapshots = StockControlSnapshot.objects.filter(pk__in=visible_snapshot_ids, company=request.user.company)
         StockControlDismissal.objects.bulk_create(
             [StockControlDismissal(snapshot=snapshot, user=request.user) for snapshot in snapshots],
             ignore_conflicts=True,
@@ -541,6 +580,18 @@ class NotificationHideView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        if request.data.get('kind') == 'order_assignment':
+            update_assignment_notice(request.user, request.data.get('source_id'), hide=True)
+            return Response({'read': True})
+        if request.data.get('kind') == 'order_deadline':
+            update_deadline_notice(request.user, request.data.get('source_id'), hide=True)
+            return Response({'read': True})
+        if request.data.get('kind') == 'note_reminder':
+            update_note_notice(request.user, request.data.get('source_id'), hide=True)
+            return Response({'hidden':True})
+        if request.data.get('kind') in {'supplier_submission', 'payment_receipt', 'logistics_upload'}:
+            update_supplier_notice(request.user, request.data.get('source_id'), hide=True, kind=request.data.get('kind'))
+            return Response({'hidden': True})
         _require_warehouse_permission(request.user)
         kind = request.data.get('kind')
         source_id = request.data.get('source_id')

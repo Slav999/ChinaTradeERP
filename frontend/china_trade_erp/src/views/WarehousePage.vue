@@ -63,7 +63,7 @@
         <span class="input-group-text">{{ $t('To') }}</span>
         <input v-model="reportFilters.dateTo" type="date" class="form-control" :aria-label="$t('Supplier order date to')" @change="onReportFiltersChanged" />
       </div>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Quick report periods">
+      <div class="btn-group btn-group-sm" role="group" :aria-label="$t('Quick report periods')">
         <button type="button" class="btn btn-outline-secondary" @click="setQuickPeriod(7)">{{ $t('7 days') }}</button>
         <button type="button" class="btn btn-outline-secondary" @click="setQuickPeriod(30)">{{ $t('30 days') }}</button>
         <button type="button" class="btn btn-outline-secondary" @click="setCurrentMonth">{{ $t('This month') }}</button>
@@ -105,8 +105,8 @@
       </div>
     </div>
 
-    <div v-if="showMetricControls || selectionWarning" class="d-flex flex-wrap align-items-center gap-2 mb-3">
-      <div v-if="showMetricControls" class="btn-group btn-group-sm" role="group" aria-label="Warehouse analytics metric">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <div v-if="showMetricControls" class="btn-group btn-group-sm" role="group" :aria-label="$t('Warehouse analytics metric')">
         <button
             v-for="option in availableChartMetricOptions"
             :key="option.value"
@@ -118,6 +118,7 @@
           {{ $t(option.label) }}
         </button>
       </div>
+      <span id="warehouse-columns" class="d-inline-flex"></span>
       <div v-if="selectionWarning" class="selection-warning">
         {{ $t(selectionWarning) }}
       </div>
@@ -133,11 +134,12 @@
         @select-unit="setChartUnit"
     />
 
-    <div class="table-responsive">
+    <TableLayout compact table-key="warehouse" :definitions="tableColumnDefinitions" toolbar-id="warehouse-columns">
+      <template #default="{columns, desktop, columnsReady, shiftColumn, dragStart, drop, dragEnd}">
       <table class="table table-hover table-bordered align-middle warehouse-table">
         <thead class="table-light">
-        <tr>
-          <th class="select-col text-center">
+        <tr><template v-for="column in columns" :key="column.key">
+<template v-if="column.key === 'selection'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="select-col text-center"><div class="column-heading"><span class="column-heading-label">
             <input
                 class="form-check-input"
                 type="checkbox"
@@ -145,22 +147,23 @@
                 :disabled="!visibleProductIds.length"
                 @change="toggleVisibleProducts"
             />
-          </th>
-          <th class="product-col">{{ $t('Product') }}</th>
-          <th class="d-none d-md-table-cell">{{ $t('SKU') }}</th>
-          <th class="d-none d-lg-table-cell">{{ $t('Supplier') }}</th>
-          <th>{{ $t('Unit') }}</th>
-          <th>{{ $t('Status') }}</th>
-          <th class="text-end stock-metric-cell stock-metric-available">{{ $t('Available') }}</th>
-          <th class="text-end">{{ $t('Defective') }}</th>
-          <th class="text-end">{{ $t('Minimum') }}</th>
-          <th class="text-end stock-metric-cell stock-metric-expected">{{ $t('Expected') }}</th>
-          <th class="text-end">{{ $t('Recommended order') }}</th>
-        </tr>
+          </span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'product'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="product-col"><div class="column-heading"><span class="column-heading-label">{{ $t('Product') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'sku'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="d-none d-md-table-cell"><div class="column-heading"><span class="column-heading-label">{{ $t('SKU') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'supplier'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="d-none d-lg-table-cell"><div class="column-heading"><span class="column-heading-label">{{ $t('Supplier') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'unit'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Unit') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'status'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Status') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'available'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="text-end stock-metric-cell stock-metric-available"><div class="column-heading"><span class="column-heading-label">{{ $t('Available') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'defective'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="text-end"><div class="column-heading"><span class="column-heading-label">{{ $t('Defective') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'minimum'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="text-end"><div class="column-heading"><span class="column-heading-label">{{ $t('Minimum') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'expected'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="text-end stock-metric-cell stock-metric-expected"><div class="column-heading"><span class="column-heading-label">{{ $t('Expected') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'recommended'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="text-end"><div class="column-heading"><span class="column-heading-label">{{ $t('Recommended order') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+</template></tr>
         </thead>
         <tbody>
         <tr
             v-for="stock in stocks"
+            :class="{'last-opened-record': isLastOpened(stock.product.id)}"
             :key="stock.id"
             class="warehouse-product-row"
             role="button"
@@ -169,7 +172,8 @@
             @keydown.enter.prevent="openProductEditor(stock.product.id)"
             @keydown.space.prevent="openProductEditor(stock.product.id)"
         >
-          <td class="select-col text-center">
+          <template v-for="column in columns" :key="column.key">
+<template v-if="column.key === 'selection'"><td class="select-col text-center">
             <input
                 class="form-check-input"
                 type="checkbox"
@@ -186,30 +190,43 @@
                 @click.stop="openWarehouseOperation(stock)"
                 @keydown.stop
             ><i class="bi bi-sliders" aria-hidden="true"></i></button>
-          </td>
-          <td class="product-col">{{ stock.product.name }}</td>
-          <td class="d-none d-md-table-cell">{{ stock.product.sku }}</td>
-          <td class="d-none d-lg-table-cell">{{ stock.product.supplier?.name || '—' }}</td>
-          <td>{{ stock.product.unit?.name ? $t(stock.product.unit.name) : '—' }}</td>
-          <td>
+          </td></template>
+<template v-if="column.key === 'product'"><td class="product-col">{{ stock.product.name }}</td></template>
+<template v-if="column.key === 'sku'"><td class="d-none d-md-table-cell">{{ stock.product.sku }}</td></template>
+<template v-if="column.key === 'supplier'"><td class="d-none d-lg-table-cell">{{ stock.product.supplier?.name || '—' }}</td></template>
+<template v-if="column.key === 'unit'"><td>{{ stock.product.unit?.name ? $t(stock.product.unit.name) : '—' }}</td></template>
+<template v-if="column.key === 'status'"><td>
             <span v-if="stock.stock_control" class="badge" :class="stockStatusClass(stock.stock_control.status)">{{ $t(stock.stock_control.status_label) }}</span>
             <span v-else class="text-muted">—</span>
-          </td>
-          <td class="text-end stock-metric-cell stock-metric-available">{{ formatQty(stock.quantity_available) }}</td>
-          <td class="text-end">{{ formatQty(stock.quantity_defective) }}</td>
-          <td class="text-end">{{ stock.stock_control ? formatQty(stock.stock_control.minimum_stock_level) : '—' }}</td>
-          <td class="text-end stock-metric-cell stock-metric-expected">{{ formatQty(stock.quantity_expected) }}</td>
-          <td class="text-end">{{ stock.stock_control ? formatOptionalQty(stock.stock_control.recommended_order_quantity) : '—' }}</td>
-        </tr>
+          </td></template>
+<template v-if="column.key === 'available'"><td class="text-end stock-metric-cell stock-metric-available">{{ formatQty(stock.quantity_available) }}</td></template>
+<template v-if="column.key === 'defective'"><td class="text-end">{{ formatQty(stock.quantity_defective) }}</td></template>
+<template v-if="column.key === 'minimum'"><td class="text-end">{{ stock.stock_control ? formatQty(stock.stock_control.minimum_stock_level) : '—' }}</td></template>
+<template v-if="column.key === 'expected'"><td class="text-end stock-metric-cell stock-metric-expected">{{ formatQty(stock.quantity_expected) }}</td></template>
+<template v-if="column.key === 'recommended'"><td class="text-end">{{ stock.stock_control ? formatOptionalQty(stock.stock_control.recommended_order_quantity) : '—' }}</td></template>
+</template>
+</tr>
         <tr v-if="isLoading">
-          <td :colspan="warehouseTableColumnCount" class="text-center text-muted">{{ $t('Loading...') }}</td>
+          <td :colspan="columns.length" class="text-center text-muted">{{ $t('Loading...') }}</td>
         </tr>
         <tr v-else-if="!stocks.length">
-          <td :colspan="warehouseTableColumnCount" class="text-center text-muted">{{ $t('No warehouse items found.') }}</td>
+          <td :colspan="columns.length" class="text-center text-muted">{{ $t('No warehouse items found.') }} <HelpNextStep v-if="canManageProducts" topic="warehouse" /></td>
         </tr>
         </tbody>
       </table>
-    </div>
+
+      </template>
+      <template #mobile>
+        <MobileRecordCard :class="{'last-opened-record': isLastOpened(stock.product.id)}" v-for="stock in stocks" :key="stock.id" :title="stock.product.name" :subtitle="stock.product.supplier?.name" :amount="`${formatQty(stock.quantity_available)} ${stock.product.unit?.name ? $t(stock.product.unit.name) : ''}`" @open="openProductEditor(stock.product.id)">
+          <template #selection><label class="d-flex align-items-center gap-2"><input class="form-check-input mt-0" type="checkbox" :checked="selectedProductIds.includes(stock.product.id)" @change="toggleProductSelection(stock.product.id, $event)">{{ $t('Select product') }}</label></template>
+          <template #status><span v-if="stock.stock_control" class="badge rounded-pill" :class="stockStatusClass(stock.stock_control.status)">{{ $t(stock.stock_control.status_label) }}</span></template>
+          <span class="record-facts"><span>{{ $t('SKU') }}: {{ stock.product.sku || '—' }}</span><span>{{ $t('Available') }}: {{ formatQty(stock.quantity_available) }}</span><span>{{ $t('Expected') }}: {{ formatQty(stock.quantity_expected) }}</span><span>{{ $t('Defective') }}: {{ formatQty(stock.quantity_defective) }}</span></span>
+          <template v-if="canManageWarehouse" #actions><button type="button" class="btn btn-sm btn-outline-secondary" @click="openWarehouseOperation(stock)"><i class="bi bi-sliders me-1" aria-hidden="true"></i>{{ $t('Operations') }}</button></template>
+        </MobileRecordCard>
+        <div v-if="isLoading" class="text-center text-muted py-3" role="status">{{ $t('Loading...') }}</div>
+        <div v-else-if="!stocks.length" class="text-center text-muted py-3">{{ $t('No warehouse items found.') }} <HelpNextStep v-if="canManageProducts" topic="warehouse" /></div>
+      </template>
+    </TableLayout>
 
     <div class="d-flex justify-content-between align-items-center mt-3 mb-4" v-if="totalCount">
       <div class="text-muted small">
@@ -245,7 +262,7 @@
               <div class="col-4"><div class="border rounded p-2"><small class="text-muted d-block">{{ $t('Physical stock') }}</small><strong>{{ formatQty(operationStock?.quantity_physical) }}</strong></div></div>
             </div>
             <div class="mb-3">
-              <label class="form-label">{{ $t('Operation') }}</label>
+              <label class="form-label">{{ $t('Operation') }} <HelpHint :hint="warehouseOperation.action" /></label>
               <select v-model="warehouseOperation.action" class="form-select">
                 <option value="release_defect">{{ $t('Return defect to available stock') }}</option>
                 <option value="write_off_defect">{{ $t('Write off unusable defect') }}</option>
@@ -309,7 +326,7 @@
                 <div class="col-6 col-lg"><div class="summary-card summary-critical"><strong>{{ stockControlSnapshot.summary.below_minimum_count || 0 }}</strong><span>{{ $t('Below minimum') }}</span></div></div>
                 <div class="col-6 col-lg"><div class="summary-card summary-order"><strong>{{ stockControlSnapshot.summary.requires_order_count }}</strong><span>{{ $t('Order required') }}</span></div></div>
                 <div class="col-6 col-lg"><div class="summary-card summary-expected"><strong>{{ stockControlSnapshot.summary.supply_expected_count }}</strong><span>{{ $t('Incoming covers demand') }}</span></div></div>
-                <div class="col-6 col-lg"><div class="summary-card summary-no-forecast"><strong>{{ stockControlSnapshot.summary.no_forecast_count || 0 }}</strong><span>{{ $t('No forecast') }}</span></div></div>
+                <div class="col-6 col-lg"><div class="summary-card summary-no-forecast"><strong>{{ stockControlSnapshot.summary.no_forecast_count || 0 }}</strong><span>{{ $t('No forecast') }} <HelpHint hint="no-forecast" /></span></div></div>
                 <div class="col-6 col-lg"><div class="summary-card summary-normal"><strong>{{ stockControlSnapshot.summary.normal_count }}</strong><span>{{ $t('Normal') }}</span></div></div>
               </div>
               <div class="table-responsive stock-control-table-wrap">
@@ -352,7 +369,7 @@
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary" @click="showStockControlModal = false">{{ $t('Close') }}</button>
             <button type="button" class="btn btn-primary" :disabled="!stockControlSnapshot || isStockControlExporting" @click="downloadStockControl">
-              {{ isStockControlExporting ? 'Downloading...' : 'Download Excel' }}
+              {{ isStockControlExporting ? $t('Downloading...') : $t('Download Excel') }}
             </button>
           </div>
         </div>
@@ -392,7 +409,13 @@
 </template>
 
 <script>
+import { showNotice } from '../utils/confirmDelete';
+import {useLastOpenedRecord} from '../composables/useLastOpenedRecord';
+import ColumnMoveControls from '../components/ColumnMoveControls.vue';
+import MobileRecordCard from '../components/MobileRecordCard.vue';
+import TableLayout from '../components/TableLayout.vue';
 import { defineAsyncComponent } from 'vue';
+import WarehouseChartLoadError from '../components/WarehouseChartLoadError.vue';
 import axios from '../axios';
 import AutocompleteInput from '../components/AutocompleteInput.vue';
 import ProductAddEditModal from '../components/ProductAddEditModal.vue';
@@ -426,12 +449,17 @@ function debounce(fn, wait) {
 }
 
 export default {
+  setup() { return useLastOpenedRecord('warehouse'); },
   name: 'WarehousePage',
-  components: {
+  components: { ColumnMoveControls, MobileRecordCard, TableLayout,
     AutocompleteInput,
     ProductAddEditModal,
     ProductHistoryModal,
-    WarehouseAnalyticsChart: defineAsyncComponent(() => import('../components/WarehouseAnalyticsChart.vue')),
+    WarehouseAnalyticsChart: defineAsyncComponent({
+      loader: () => import('../components/WarehouseAnalyticsChart.vue'),
+      errorComponent: WarehouseChartLoadError,
+      timeout: 15000,
+    }),
   },
   data() {
     return {
@@ -495,6 +523,19 @@ export default {
     };
   },
   computed: {
+    tableColumnDefinitions() { return [
+      {key:'selection',label:'Select products'},
+      {key:'product',label:'Product'},
+      {key:'sku',label:'SKU'},
+      {key:'supplier',label:'Supplier'},
+      {key:'unit',label:'Unit'},
+      {key:'status',label:'Status'},
+      {key:'available',label:'Available'},
+      {key:'defective',label:'Defective'},
+      {key:'minimum',label:'Minimum'},
+      {key:'expected',label:'Expected'},
+      {key:'recommended',label:'Recommended order'}
+    ]; },
     canManageWarehouse() {
       return hasPermission(PERMISSIONS.WAREHOUSE_MANAGE, accessState.user);
     },
@@ -599,7 +640,7 @@ export default {
         link.download = this.currentUser?.company_language_code === 'en' ? 'Write-off report.xlsx' : 'Отчёт по списаниям.xlsx';
         link.click();
         URL.revokeObjectURL(url);
-      } catch { alert(this.$t('Unable to download report. Please try again.')); }
+      } catch { showNotice(this.$t('Unable to download report. Please try again.')); }
     },
     onSearchInput: debounce(function () {
       this.page = 1;
@@ -726,7 +767,7 @@ export default {
       } catch (error) {
         if (requestId !== this.stocksRequestId) return;
         console.error(error);
-        alert('Unable to load warehouse.');
+        showNotice('Unable to load warehouse.');
       } finally {
         if (requestId === this.stocksRequestId) this.isLoading = false;
       }
@@ -922,11 +963,11 @@ export default {
     async saveWarehouseOperation() {
       const quantity = Number(this.warehouseOperation.quantity);
       if (!quantity || quantity <= 0) {
-        alert(this.$t('Enter a positive quantity.'));
+        showNotice(this.$t('Enter a positive quantity.'));
         return;
       }
       if (this.warehouseOperation.action === 'write_off_stock' && !this.warehouseOperation.reason) {
-        alert(this.$t('Select a write-off reason.'));
+        showNotice(this.$t('Select a write-off reason.'));
         return;
       }
       this.isWarehouseOperationSaving = true;
@@ -938,7 +979,7 @@ export default {
         this.operationStock = null;
       } catch (error) {
         console.error(error);
-        alert(this.formatWarehouseOperationError(error));
+        showNotice(this.formatWarehouseOperationError(error));
       } finally {
         this.isWarehouseOperationSaving = false;
       }
@@ -987,7 +1028,7 @@ export default {
         this.reportFilters.dateTo &&
         this.reportFilters.dateFrom > this.reportFilters.dateTo
       ) {
-        alert('The end date must be on or after the start date.');
+        showNotice('The end date must be on or after the start date.');
         return;
       }
 
@@ -1015,7 +1056,7 @@ export default {
         window.URL.revokeObjectURL(url);
       } catch (error) {
         console.error(error);
-        alert('Unable to export the warehouse report.');
+        showNotice('Unable to export the warehouse report.');
       } finally {
         this.isExporting = false;
       }
@@ -1028,7 +1069,7 @@ export default {
         this.stockControlSnapshot = data;
       } catch (error) {
         console.error(error);
-        if (openModal) alert('Unable to load warehouse stock control.');
+        if (openModal) showNotice('Unable to load warehouse stock control.');
       } finally {
         this.isStockControlLoading = false;
       }
@@ -1052,7 +1093,7 @@ export default {
         window.URL.revokeObjectURL(url);
       } catch (error) {
         console.error(error);
-        alert('Unable to download warehouse stock control.');
+        showNotice('Unable to download warehouse stock control.');
       } finally {
         this.isStockControlExporting = false;
       }
@@ -1062,11 +1103,12 @@ export default {
       this.isProductLoading = true;
       try {
         const { data } = await axios.get(`/api/products/${productId}/`);
+        this.markOpened(productId);
         this.editingProduct = data;
         this.showProductModal = true;
       } catch (error) {
         console.error(error);
-        alert('Unable to load product.');
+        showNotice('Unable to load product.');
       } finally {
         this.isProductLoading = false;
       }
@@ -1161,7 +1203,7 @@ export default {
   align-items: center;
   display: flex;
   gap: 0.5rem;
-  min-height: 38px;
+  min-height: 31px;
   white-space: nowrap;
 }
 

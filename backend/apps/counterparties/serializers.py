@@ -50,6 +50,11 @@ class CounterpartySerializer(serializers.ModelSerializer, AuditFieldsMixinSerial
             raise serializers.ValidationError({'status_id': 'Selected status is not available for your company.'})
         is_supplier = attrs.get('is_supplier', getattr(self.instance, 'is_supplier', False))
         is_customer = attrs.get('is_customer', getattr(self.instance, 'is_customer', False))
+        if self.instance:
+            from django.db.models import Sum
+            for account, enabled in [('supplier', is_supplier), ('customer', is_customer)]:
+                if not enabled and (self.instance.deposit_entries.filter(account=account).values('currency_code').annotate(total=Sum('amount')).exclude(total=0).exists() or self.instance.deposit_offsets.filter(reversed_at__isnull=True).exists()):
+                    raise serializers.ValidationError({f'is_{account}': 'Cannot remove this role while deposit balances or active offsets remain.'})
         if not is_supplier and not is_customer:
             raise serializers.ValidationError('Select at least one role: supplier or customer.')
         return attrs

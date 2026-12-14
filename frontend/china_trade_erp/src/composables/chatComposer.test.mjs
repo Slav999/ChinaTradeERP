@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { effectScope, nextTick, ref } from 'vue'
 import { useChatDrafts } from './useChatDrafts.js'
+import { contactRoom, roomDraftId } from '../utils/chatContacts.js'
 import { useChatDelivery } from './useChatDelivery.js'
 import { clearChatDrafts, draftKey, readDraft, writeDraft } from '../utils/chatDrafts.js'
 
@@ -153,3 +154,48 @@ test('canceling edit, including after reload, restores the draft and its retry i
   assert.equal(d.draft.value, 'Uncertain send')
   assert.equal(d.pendingSend.value.client_id, 'same-retry-id')
 })
+
+
+test('opening a colleague creates no server request and only nonempty local drafts appear in the list', async t => {
+  const calls=[];
+  const state=setup(t,{get:async url=>{calls.push(url);return {data:{results:[]}};}}), d=state.drafts;
+  state.selected.value=contactRoom({id:9,name:'Jane Doe'},1);
+  d.activeDraftKey.value=draftKey(1,2,roomDraftId(state.selected.value,1));
+  await d.restore(0); d.save();
+  assert.deepEqual(calls,[]);
+  assert.deepEqual(d.contactDrafts.value,[]);
+  d.draft.value='Call tomorrow'; d.save();
+  assert.equal(d.contactDrafts.value[0].peer_id,9);
+  d.clearMemory(); await d.restore(0);
+  assert.equal(d.draft.value,'Call tomorrow');
+  assert.equal(d.contactDrafts.value[0].title,'Jane Doe');
+  assert.deepEqual(calls,[]);
+});
+
+test('first contact send uses the lazy endpoint and retries keep the same UUID without a separate create-room call', async t => {
+  const calls=[];
+  const state=setup(t,{post:async(url,body)=>{calls.push({url,id:body.get('client_id')});if(calls.length===1)throw {response:{status:503}};return {data:{id:15,conversation_id:22}};}}), d=state.drafts;
+  state.selected.value=contactRoom({id:9,name:'Jane Doe'},1);
+  d.activeDraftKey.value=draftKey(1,2,-9); await d.restore(0);
+  d.draft.value='Hello'; d.save(); await state.delivery.send();
+  assert.equal(state.delivery.activeDelivery.value.status,'failed');
+  assert.equal(d.draft.value,'Hello');
+  await state.delivery.retry();
+  assert.deepEqual(calls.map(call=>call.url),['/api/chat/contacts/9/','/api/chat/contacts/9/']);
+  assert.equal(calls[0].id,calls[1].id);
+  assert.equal(d.draft.value,'');
+  assert.deepEqual(d.contactDrafts.value,[]);
+});
+
+test('existing direct chat migrates a legacy draft once and does not resurrect it after clearing',async t=>{
+  const state=setup(t),d=state.drafts;
+  writeDraft(draftKey(1,2,11),{text:'Old direct draft'});
+  state.selected.value={id:11,is_group:false,participants:[{id:1},{id:9,name:'Jane Doe'}]};
+  d.activeDraftKey.value=draftKey(1,2,roomDraftId(state.selected.value,1));
+  assert.equal(d.activeDraftKey.value,draftKey(1,2,-9));
+  await d.restore(0);
+  assert.equal(d.draft.value,'Old direct draft');
+  assert.equal(readDraft(draftKey(1,2,11)),null);
+  d.draft.value='';d.save();d.clearMemory();await d.restore(0);
+  assert.equal(d.draft.value,'');
+});

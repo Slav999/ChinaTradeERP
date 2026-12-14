@@ -7,7 +7,7 @@ from django.utils import translation
 from django_countries import countries
 from .models import CompanySettings, Product, ProductCategory, Unit, ProductChangeLog
 from counterparties.models import Counterparty
-from core.serializers import ChangeLogBaseSerializer, AuditFieldsMixinSerializer
+from core.serializers import ChangeLogBaseSerializer, AuditFieldsMixinSerializer, AuditActorField
 from counterparties.serializers import CounterpartySerializer
 from users.company_defaults import company_defaults_for_country
 from users.access import user_has_permission
@@ -167,6 +167,9 @@ class CompanySettingsSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        for field in ('cny_to_local_rate', 'usd_to_local_rate'):
+            if field in attrs and attrs[field] <= 0:
+                raise serializers.ValidationError({field: 'Exchange rate must be greater than zero.'})
         retail_tax = attrs.get('retail_tax_pct', getattr(self.instance, 'retail_tax_pct', Decimal('0.00')))
         acquiring = attrs.get('acquiring_pct', getattr(self.instance, 'acquiring_pct', Decimal('0.00')))
         if retail_tax + acquiring >= Decimal('1.00'):
@@ -414,7 +417,11 @@ class ProductSerializer(AuditFieldsMixinSerializer, serializers.ModelSerializer)
         product.save(update_fields=['sale_price'])
         return product
 
+    @transaction.atomic
     def create(self, validated_data):
+        from core.plans import check_limit
+        company = validated_data.get('company') or validated_data['supplier'].company
+        check_limit(company.pk, 'products')
         product = super().create(validated_data)
         product = self._calculate_sale_price(product)
         from warehouse.services import ensure_stock_for_product
@@ -441,7 +448,7 @@ class ProductListSerializer(AuditFieldsMixinSerializer, serializers.ModelSeriali
     category = ProductCategorySerializer(read_only=True)
     unit = UnitSerializer(read_only=True)
     supplier = ProductSupplierSummarySerializer(read_only=True)
-    archived_by = serializers.StringRelatedField(read_only=True)
+    archived_by = AuditActorField(read_only=True)
     has_history = serializers.SerializerMethodField()
     cost_price = serializers.SerializerMethodField()
     automatic_sale_price = serializers.SerializerMethodField()

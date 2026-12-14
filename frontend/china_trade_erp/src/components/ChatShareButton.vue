@@ -1,6 +1,6 @@
 <template>
-  <button data-chat-ui type="button" class="btn btn-outline-primary chat-share-button" :class="{ 'btn-sm': compact }" title="Отправить в чат" aria-label="Отправить в чат" @click.stop="share">
-    <i class="bi bi-send" aria-hidden="true"></i><span v-if="!compact">В чат</span>
+  <button data-chat-ui type="button" class="btn btn-outline-primary chat-share-button" :class="{ 'btn-sm': compact }" :title="$chatT('Отправить в чат')" :aria-label="$chatT('Отправить в чат')" @click.stop="share">
+    <i class="bi bi-send" aria-hidden="true"></i><span v-if="!compact">{{ $chatT('В чат') }}</span>
   </button>
 </template>
 <script setup>

@@ -1,5 +1,7 @@
 // src/router/index.js
 import {createRouter, createWebHistory} from 'vue-router'
+import {routeScrollPosition} from '../utils/routeScroll'
+import {rememberOpenedRecord} from '../composables/useLastOpenedRecord'
 
 // относительный путь от папки router → views
 import RegisterPage from '../views/RegisterPage.vue'
@@ -20,6 +22,9 @@ import axios, { AUTH_SESSION_KEY, clearClientSession } from '../axios'
 import { firstAllowedRoute, hasPermission, loadCurrentUser, PERMISSIONS } from '../access'
 
 const routes = [
+    {path: '/logistics-upload', component: () => import('../views/LogisticsUploadPage.vue'), meta: {hideNav: true, public: true}},
+    {path: '/payment-upload', component: () => import('../views/PaymentUploadPage.vue'), meta: {hideNav: true, public: true}},
+    {path: '/supplier-upload', component: () => import('../views/SupplierUploadPage.vue'), meta: {hideNav: true, public: true}},
     {path: '/', redirect: '/login'},
 
     // — Auth (скрываем NavBar) —
@@ -48,7 +53,8 @@ const routes = [
 
 const router = createRouter({
     history: createWebHistory(),
-    routes
+    routes,
+    scrollBehavior: routeScrollPosition,
 })
 
 async function validateSession() {
@@ -94,6 +100,12 @@ router.beforeEach(async (to) => {
     }
 
     return true
+})
+
+router.afterEach((to, from, failure) => {
+    if (failure) return;
+    const match = to.path.match(/^\/(customer-orders|supplier-orders|samples-trips)\/(\d+)\/?$/);
+    if (match) rememberOpenedRecord(match[1], match[2]);
 })
 
 export default router

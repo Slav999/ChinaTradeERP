@@ -1,0 +1,6 @@
+{% load platform_stats i18n %}{% platform_menu app_list user as groups %}
+{% for heading,rows,technical in groups %}<details class="platform-menu" {% if not technical %}open{% endif %}>
+<summary>{{ heading }}</summary><table>{% for row in rows %}
+<tr class="{% if row.admin_url == request.path %}current{% endif %}"><th scope="row"><a href="{{ row.admin_url }}">{{ row.name }}</a></th>
+<td>{% if row.add_url %}<a class="addlink" href="{{ row.add_url }}">{% translate "Add" %}</a>{% endif %}</td></tr>
+{% endfor %}</table></details>{% endfor %}

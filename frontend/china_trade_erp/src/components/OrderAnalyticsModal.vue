@@ -4,42 +4,41 @@
       <form class="modal-content" @submit.prevent="download">
         <div class="modal-header">
           <h5 id="analytics-modal-title" class="modal-title">{{ title }}</h5>
-          <button type="button" class="btn-close" aria-label="Close" @click="close"></button>
+          <button type="button" class="btn-close" :aria-label="$t('Close')" @click="close"></button>
         </div>
         <div class="modal-body">
-          <label for="analytics-party" class="form-label">{{ isSupplier ? 'Supplier' : 'Customer' }}</label>
+          <label for="analytics-party" class="form-label">{{ isSupplier ? $t('Supplier') : $t('Customer') }}</label>
           <select id="analytics-party" v-model="counterparty" class="form-select mb-3">
-            <option value="">{{ isSupplier ? 'All suppliers' : 'All customers' }}</option>
+            <option value="">{{ isSupplier ? $t('All suppliers') : $t('All customers') }}</option>
             <option v-for="option in options" :key="option.id" :value="option.id">{{ option.name }}</option>
           </select>
           <div v-if="!counterparty" class="mb-3">
-            <label for="analytics-ranking-limit" class="form-label">Ranking size</label>
+            <label for="analytics-ranking-limit" class="form-label">{{ $t('Ranking size') }}</label>
             <select id="analytics-ranking-limit" v-model="rankingLimit" class="form-select">
-              <option value="10">Top 10</option>
-              <option v-if="!isSupplier" value="20">Top 20</option>
-              <option v-if="!isSupplier" value="30">Top 30</option>
-              <option value="all">All</option>
+              <option value="10">{{ $t('Top 10') }}</option>
+              <option v-if="!isSupplier" value="20">{{ $t('Top 20') }}</option>
+              <option v-if="!isSupplier" value="30">{{ $t('Top 30') }}</option>
+              <option value="all">{{ $t('All') }}</option>
             </select>
           </div>
           <div class="row g-2 mb-3">
             <div class="col-6">
-              <label for="analytics-from" class="form-label">Order date from</label>
+              <label for="analytics-from" class="form-label">{{ $t('Order date from') }} <HelpHint :caption="$t('Order date from')" :content="$t('Blank dates mean all time. Cancelled orders are excluded. Search and status filters on the page do not affect this report.')" /></label>
               <input id="analytics-from" v-model="dateFrom" type="date" class="form-control" :max="dateTo || undefined" />
             </div>
             <div class="col-6">
-              <label for="analytics-to" class="form-label">To</label>
+              <label for="analytics-to" class="form-label">{{ $t('To') }}</label>
               <input id="analytics-to" v-model="dateTo" type="date" class="form-control" :min="dateFrom || undefined" />
             </div>
           </div>
           <div class="d-flex flex-wrap gap-2 mb-3">
-            <button v-for="period in periods" :key="period.label" type="button" class="btn btn-outline-secondary btn-sm" @click="setPeriod(period)">{{ period.label }}</button>
+            <button v-for="period in periods" :key="period.label" type="button" class="btn btn-outline-secondary btn-sm" @click="setPeriod(period)">{{ $t(period.label) }}</button>
           </div>
-          <p class="small text-muted mb-0">Blank dates mean all time. Cancelled orders are excluded. Search and status filters on the page do not affect this report.</p>
           <div v-if="error" class="alert alert-danger mt-3 mb-0" role="alert">{{ error }}</div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" @click="close">Close</button>
-          <button type="submit" class="btn btn-primary" :disabled="loading">{{ loading ? 'Downloading...' : 'Download report' }}</button>
+          <button type="button" class="btn btn-secondary" @click="close">{{ $t('Close') }}</button>
+          <button type="submit" class="btn btn-primary" :disabled="loading">{{ loading ? $t('Downloading...') : $t('Download report') }}</button>
         </div>
       </form>
     </div>
@@ -67,7 +66,7 @@ export default {
   },
   computed: {
     isSupplier() { return this.kind === 'supplier'; },
-    title() { return this.isSupplier ? 'Supplier report' : 'Customer report'; },
+    title() { return this.$t(this.isSupplier ? 'Supplier report' : 'Customer report'); },
   },
   mounted() {
     const matches = this.options.filter(o => o.name.toLowerCase() === this.initialQuery.trim().toLowerCase());

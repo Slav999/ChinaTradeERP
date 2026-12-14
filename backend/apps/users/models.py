@@ -137,6 +137,7 @@ class CustomUser(AbstractUser):
     birth_date = models.DateField(null=True, blank=True)
     hire_date = models.DateField(null=True, blank=True)
     notification_language = models.CharField(max_length=20, default='ru', blank=True)
+    table_preferences = models.JSONField(default=dict, blank=True)
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
 
     company = models.ForeignKey(

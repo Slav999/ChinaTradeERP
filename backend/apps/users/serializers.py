@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -18,8 +19,8 @@ from .access import (
     ensure_default_access_structure,
     user_permission_codes,
 )
-from .company_defaults import company_defaults_for_country
-from .company_setup import ensure_default_company_directories
+from .company_setup import initialize_company
+from .start_defaults import snapshot, trial_config
 from .models import AccessRole, Company, CompanyMembership, Department, Invitation
 from .utils import send_invitation_email, send_verification_email
 
@@ -95,6 +96,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         return data
 
+    @transaction.atomic
     def create(self, validated_data):
         validated_data.pop('password2')
         company_name = validated_data.pop('company_name').strip()
@@ -112,12 +114,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
         send_verification_email(user.email, code)
 
-        company_defaults = company_defaults_for_country(business_country)
-        company = Company(name=company_name, created_by=user, language_code=language_code)
-        company.apply_country_defaults(company_defaults['business_country'])
-        company.save()
-        roles = ensure_default_access_structure(company)
-        ensure_default_company_directories(company)
+        starting_values = snapshot()
+        company, roles = initialize_company(company_name, business_country, language_code, user,
+                                            starting_values=starting_values)
 
         user.company = company
         user.notification_language = language_code
@@ -133,15 +132,11 @@ class RegisterSerializer(serializers.ModelSerializer):
                 'is_company_admin': True,
             },
         )
-        from products.currency import refresh_company_rates
-        from products.models import CompanySettings
-
-        settings = CompanySettings.objects.create(
-            company=company,
-            **CompanySettings.default_values(company.business_country),
-        )
-        refresh_company_rates(company, settings)
-
+        days = trial_config(starting_values)['public_days']
+        if days:
+            from core.models import Subscription
+            Subscription.objects.create(company=company, plan='Trial', trial=True, access_kind='trial',
+                                        enforce_expiry=True, until=timezone.localdate()+timezone.timedelta(days=days-1))
         return user
 
 
@@ -263,9 +258,12 @@ class SwitchCompanySerializer(serializers.Serializer):
         try:
             membership = CompanyMembership.objects.select_related(
                 'company', 'department', 'access_role'
-            ).get(user=request.user, company_id=value, status=CompanyMembership.STATUS_ACTIVE)
+            ).exclude(company__subscription__suspended=True).get(user=request.user, company_id=value, status=CompanyMembership.STATUS_ACTIVE)
         except CompanyMembership.DoesNotExist:
             raise serializers.ValidationError("Company is not available for this account.")
+        from core.plans import blocked
+        if blocked(getattr(membership.company, 'subscription', None)):
+            raise serializers.ValidationError('Company is not available for this account.')
         self.membership = membership
         return value
 
@@ -306,9 +304,7 @@ class InvitationSerializer(serializers.ModelSerializer):
         token = getattr(obj, '_raw_token', None)
         if not token:
             return None
-        request = self.context.get('request')
-        frontend_url = request.headers.get('X-Frontend-Origin') if request else None
-        frontend_url = frontend_url or 'http://localhost:5173'
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:5173')
         return f"{frontend_url.rstrip('/')}/accept-invite?token={token}"
 
     def validate_email(self, value):
@@ -329,7 +325,9 @@ class InvitationSerializer(serializers.ModelSerializer):
         invited_user = User.objects.filter(email__iexact=data.get('email')).first()
         if invited_user and (
             invited_user.company_id == request_user.company_id
-            or CompanyMembership.objects.filter(user=invited_user, company=request_user.company).exists()
+            or CompanyMembership.objects.filter(user=invited_user, company=request_user.company).exclude(
+                status=CompanyMembership.STATUS_DISABLED,
+            ).exists()
         ):
             raise serializers.ValidationError("This employee is already linked to your company.")
 
@@ -434,9 +432,20 @@ class AcceptInvitationSerializer(serializers.Serializer):
                 raise serializers.ValidationError("Please sign in to accept this invitation.")
             if request.user.email.lower() != invitation.email.lower():
                 raise serializers.ValidationError("This invitation belongs to another email.")
-            if CompanyMembership.objects.filter(user=request.user, company=invitation.company).exists():
+            if CompanyMembership.objects.filter(user=request.user, company=invitation.company).exclude(
+                status=CompanyMembership.STATUS_DISABLED,
+            ).exists():
                 raise serializers.ValidationError("This account is already linked to this company.")
         else:
+            username = data.get('username') or invitation.email.split('@')[0]
+            username_field = User._meta.get_field('username')
+            try:
+                username_field.clean(username, None)
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError({'username': list(exc.messages)})
+            if User.objects.filter(username=username).exists():
+                raise serializers.ValidationError({'username': 'This username is already taken.'})
+            data['username'] = username
             if data.get('password') != data.get('password2'):
                 raise serializers.ValidationError("Passwords do not match.")
             validate_password_strength(data.get('password'))
@@ -450,6 +459,16 @@ class AcceptInvitationSerializer(serializers.Serializer):
         invitation = Invitation.objects.select_for_update().get(pk=self.validated_data['invitation'].pk)
         if invitation.status != Invitation.STATUS_PENDING or invitation.is_expired:
             raise serializers.ValidationError('Invitation is invalid or expired.')
+        from core.models import Subscription
+        from core.plans import blocked
+        owner_plan = Subscription.objects.select_for_update().filter(owner_invitation=invitation).first()
+        if owner_plan:
+            company = Company.objects.select_for_update().get(pk=invitation.company_id)
+            if (company.created_by_id or owner_plan.company_id != company.pk or blocked(owner_plan)
+                    or not invitation.access_role_id or invitation.access_role.company_id != company.pk
+                    or not access_role_account_flags(invitation.access_role)[1]
+                    or invitation.token_hash != Invitation.hash_token(self.validated_data['token'])):
+                raise serializers.ValidationError('Invitation is invalid or expired.')
         user = self.validated_data.get('existing_user')
         if not user:
             username = self.validated_data.get('username') or invitation.email.split('@')[0]
@@ -467,7 +486,9 @@ class AcceptInvitationSerializer(serializers.Serializer):
             )
 
         legacy_role, is_company_admin = access_role_account_flags(invitation.access_role)
-        membership, _ = CompanyMembership.objects.get_or_create(
+        from core.plans import check_limit
+        check_limit(invitation.company_id, 'seats')
+        membership, created = CompanyMembership.objects.select_for_update().get_or_create(
             user=user,
             company=invitation.company,
             defaults={
@@ -478,6 +499,27 @@ class AcceptInvitationSerializer(serializers.Serializer):
                 'is_company_admin': is_company_admin,
             },
         )
+        if not created:
+            if membership.status != CompanyMembership.STATUS_DISABLED:
+                raise serializers.ValidationError('This account is already linked to this company.')
+            membership.role = legacy_role
+            membership.department = invitation.department
+            membership.access_role = invitation.access_role
+            membership.position = invitation.position
+            membership.is_company_admin = is_company_admin
+            membership.status = CompanyMembership.STATUS_ACTIVE
+            membership.disabled_at = None
+            membership.disabled_by = None
+            membership.disable_reason = ''
+            membership.save(update_fields=[
+                'role', 'department', 'access_role', 'position', 'is_company_admin',
+                'status', 'disabled_at', 'disabled_by', 'disable_reason',
+            ])
+        if owner_plan:
+            if not user.is_active or not user.is_email_verified or user.email.lower() != invitation.email.lower():
+                raise serializers.ValidationError('A verified and active account is required.')
+            company.created_by = user
+            company.save(update_fields=['created_by'])
         membership.apply_to_user()
 
         invitation.status = Invitation.STATUS_ACCEPTED
@@ -507,6 +549,10 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
+        from core.models import AppSession
+        from datetime import datetime, timezone as dt_timezone
+        session = AppSession.objects.create(user=user, expires=datetime.fromtimestamp(token['exp'], dt_timezone.utc))
+        token['app_session'] = session.pk
         token['username'] = user.username
         token['role'] = user.role
         token['company_id'] = user.company_id
@@ -521,10 +567,18 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             raise AuthenticationFailed("Invalid email or password.")
         if not user.is_email_verified:
             raise AuthenticationFailed("Email is not verified.")
-        return super().validate(attrs)
+        data = super().validate(attrs)
+        from core.plans import blocked
+        if user.company_id and blocked(getattr(user.company, 'subscription', None)):
+            data['available_companies'] = [
+                {'company_id': m.company_id, 'company__name': m.company.name}
+                for m in user.company_memberships.filter(status=CompanyMembership.STATUS_ACTIVE)
+                .select_related('company__subscription') if not blocked(getattr(m.company, 'subscription', None))]
+        return data
 
 
 class UserSerializer(serializers.ModelSerializer):
+    is_company_owner = serializers.SerializerMethodField()
     avatar = serializers.ImageField(required=False, allow_null=True)
     company_name = serializers.CharField(source='company.name', read_only=True)
     company_business_country = serializers.SerializerMethodField()
@@ -553,6 +607,7 @@ class UserSerializer(serializers.ModelSerializer):
             'work_email', 'personal_email', 'position', 'department',
             'birth_date', 'hire_date', 'notification_language', 'avatar', 'memberships',
             'permissions',
+            'is_company_owner',
         )
         read_only_fields = (
             'id', 'username', 'email', 'role', 'role_display', 'company_id', 'company_name',
@@ -560,11 +615,14 @@ class UserSerializer(serializers.ModelSerializer):
             'company_currency_code', 'company_currency_symbol', 'company_settings_needs_review',
             'company_language_code',
             'is_company_admin', 'access_role', 'access_role_name', 'department_ref',
-            'department_ref_name', 'memberships', 'permissions',
+            'department_ref_name', 'memberships', 'permissions', 'is_company_owner',
         )
 
     def get_permissions(self, obj):
         return sorted(user_permission_codes(obj))
+
+    def get_is_company_owner(self, obj):
+        return bool(obj.company_id and obj.company.created_by_id == obj.pk)
 
     def get_company_logo_url(self, obj):
         if not obj.company_id or not obj.company.logo:

@@ -1,8 +1,11 @@
 <template>
-  <div class="container mt-4">
+  <div class="container mt-4 order-detail-page">
     <!-- Заголовок + «Назад» -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h1>{{ isEdit ? 'Edit Order' : 'New Order' }}</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+      <div class="order-heading">
+      <h1 class="order-detail-title"><button type="button" class="btn btn-sm btn-outline-secondary me-2" :title="$t('Back to Orders')" :aria-label="$t('Back to Orders')" @click="goBack"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>{{ $t('Customer order') }} <span v-if="isEdit" class="text-nowrap" :title="$t('Automatically assigned order number')">№{{ orderForm.order_number }}</span><small v-else class="text-muted">{{ $t('New Order') }}</small></h1>
+        <OrderResponsible v-model="orderForm.responsible_id" :person="orderForm.responsible" kind="customer" :new-order="!isEdit" :disabled="!canManageOrders" @selected="orderForm.responsible = $event" />
+      </div>
       <div class="order-actions">
         <ChatShareButton v-if="selectedId" type="customer_order" :record-id="Number(selectedId)" :title="`Заказ покупателя №${orderForm.order_number || selectedId}`" />
         <RelatedChatsButton v-if="selectedId" type="customer_order" :record-id="Number(selectedId)" :title="`Заказ покупателя №${orderForm.order_number || selectedId}`" />
@@ -13,10 +16,10 @@
             :title="$t(!orderItems.length ? 'Add at least one position before sending the order.' : (hasUnsavedChanges ? 'Save changes before sending the order.' : ''))"
           @click="sendToCustomer"
         >
-          {{ isSending ? 'Sending...' : 'Send to Customer' }}
+          {{ $t(isSending ? 'Sending...' : 'Send to Customer') }}
         </button>
           <div v-if="orderForm.sent_at" class="sent-note">
-            Sent {{ formatDate(orderForm.sent_at) }}
+            {{ $t('Sent') }} {{ formatDate(orderForm.sent_at) }}
           </div>
         </div>
         <button
@@ -27,11 +30,14 @@
         >
           {{ supplierOrdersActionLabel }}
         </button>
+        <HelpHint v-if="isEdit && canManageSupplierOrders" hint="create-purchases" />
         <button v-if="canManageOrders" type="button" class="btn btn-success" :disabled="isSaving" @click="saveOrder">
-          {{ isSaving ? 'Saving...' : (isEdit ? 'Update Order' : 'Create Order') }}
+          {{ isSaving ? $t('Saving...') : (isEdit ? $t('Update Order') : $t('Create Order')) }}
         </button>
-        <button class="btn btn-secondary" @click="goBack">← Back to Orders</button>
       </div>
+    </div>
+    <div v-if="selectedId && canViewSalePrice" class="order-payment-row mb-3">
+      <CustomerOrderPayments :order-id="Number(selectedId)" :revision="`${orderForm.updated_at || ''}:${paymentRevision}`" :can-manage="canManageOrders" :disabled="isSaving || isSending" :dirty="hasUnsavedChanges" :cancelled="orderForm.status?.code === 'cancelled'" :before-record="saveBeforePayment" @changed="refreshPaymentFiles" />
     </div>
     <transition name="save-toast">
       <div v-if="saveToast" class="save-toast">
@@ -47,28 +53,28 @@
           class="nav-link"
           :class="{ active: activeTab==='order' }"
           @click="activeTab = 'order'"
-        >Order</button>
+        >{{ $t('Order') }}</button>
       </li>
       <li class="nav-item">
         <button
           class="nav-link"
           :class="{ active: activeTab==='positions' }"
           @click="activeTab = 'positions'"
-        >Positions <span class="badge bg-secondary ms-1">{{ orderItems.length }}</span></button>
+        >{{ $t('Positions') }} <span class="badge bg-secondary ms-1">{{ orderItems.length }}</span></button>
       </li>
       <li class="nav-item">
         <button
           class="nav-link"
           :class="{ active: activeTab==='docs' }"
           @click="activeTab = 'docs'"
-        >Related documents <span class="badge bg-secondary ms-1">{{ relatedDocs.length }}</span></button>
+        >{{ $t('Related documents') }} <span class="badge bg-secondary ms-1">{{ relatedDocs.length }}</span></button>
       </li>
       <li class="nav-item">
         <button
           class="nav-link"
           :class="{ active: activeTab==='files' }"
           @click="activeTab = 'files'"
-        >Files <span class="badge bg-secondary ms-1">{{ filesCount }}</span></button>
+        >{{ $t('Files') }} <span class="badge bg-secondary ms-1">{{ filesCount }}</span></button>
       </li>
     </ul>
 
@@ -76,48 +82,22 @@
     <transition name="fade">
       <div v-if="activeTab==='order'">
         <!-- AUDIT-BLOCK -->
-        <div
-            v-if="isEdit"
-            class="audit-info mt-3 mb-3 p-3 bg-light rounded border"
-          @click="openHistory"
-          style="cursor:pointer"
-        >
-          <div class="row">
-            <div class="col text-muted small">
-              <strong>Created At:</strong> {{ formatDate(orderForm.created_at) }}
-            </div>
-            <div class="col text-muted small">
-              <strong>Updated At:</strong> {{ formatDate(orderForm.updated_at) }}
-            </div>
-          </div>
-          <div class="row mt-2">
-            <div class="col text-muted small">
-              <strong>Created By:</strong> {{ orderForm.created_by || '—' }}
-            </div>
-            <div class="col text-muted small">
-              <strong>Updated By:</strong> {{ orderForm.updated_by || '—' }}
-            </div>
-          </div>
-        </div>
+        <button v-if="isEdit" type="button" class="order-audit-line" @click="openHistory">
+          <span>{{ $t('Updated By:') }} {{ $auditActor(orderForm.updated_by) }} · {{ formatDate(orderForm.updated_at) }}</span>
+          <span class="text-primary"><i class="bi bi-clock-history me-1"></i>{{ $t('Change History') }}</span>
+        </button>
 
         <form @submit.prevent="saveOrder">
           <fieldset :disabled="!canManageOrders" class="p-0 m-0 border-0">
-          <div class="row gx-2 gy-2 order-form-grid">
-            <div class="col-6 col-md-4">
-              <label class="form-label small">Order Number</label>
-              <input v-model="orderForm.order_number" class="form-control form-control-sm" required />
-            </div>
-            <div class="col-6 col-md-4">
-              <label class="form-label small">Status</label>
-              <StatusSelect v-model="orderForm.status_id" :statuses="statuses" size="sm" />
-            </div>
-            <div class="col-6 col-md-4">
-              <label class="form-label small">Customer</label>
+          <div class="order-form-sections">
+<section class="order-field-section"><h2>{{ $t('Order details') }}</h2><div class="row g-2">
+<div class="col-12 col-md-6 col-xl-4">
+              <label class="form-label small">{{ $t('Customer') }}</label>
               <div class="input-group input-group-sm">
                 <SearchableCounterpartySelect
                   v-model="orderForm.customer_id"
                   :options="customers"
-                  placeholder="Select customer..."
+                  :placeholder="$t('Select customer...')"
                   size="sm"
                 />
                 <IconButton
@@ -129,23 +109,43 @@
                 />
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label small">Shipment</label>
+<div class="col-12 col-md-6 col-xl-4">
+              <label class="form-label small">{{ $t('Status') }}</label>
+              <StatusSelect kind="customer" v-model="orderForm.status_id" :statuses="statuses" size="sm" />
+            </div>
+</div></section>
+<section class="order-field-section"><h2>{{ $t('Production and delivery') }} <HelpHint v-if="hasSupplierOrders" hint="linked-order-dates" /></h2><div class="row g-2">
+<div class="col-12 col-md-6 col-xl-4">
+              <label class="form-label small">{{ $t('Production Due') }}</label>
+              <input :value="orderForm.production_due_date" type="date" readonly class="form-control form-control-sm"
+                  :title="$t('Updated from linked supplier orders.')" />
+            </div>
+<div class="col-12 col-md-6 col-xl-4">
+              <label class="form-label small">{{ $t('Plan Receipt') }}</label>
+              <input v-model="orderForm.planned_receipt_date" type="date" class="form-control form-control-sm"
+                  :readonly="orderForm.planned_receipt_date_from_suppliers"
+                  :title="orderForm.planned_receipt_date_from_suppliers ? $t('Updated from linked supplier orders.') : ''" />
+            </div>
+<div class="col-12 col-md-6 col-xl-4">
+              <label class="form-label small">{{ $t('Shipment') }}</label>
               <input v-model="orderForm.shipment_date" type="date" class="form-control form-control-sm" />
             </div>
-            <div class="col-12 compact-text-field">
-              <label class="form-label small">Shipping Address</label>
+<div class="col-12 col-md-6">
+              <label class="form-label small">{{ $t('Shipping Address') }}</label>
               <textarea v-model="orderForm.shipping_address" class="form-control form-control-sm" rows="2"></textarea>
             </div>
-            <div class="col-12 compact-text-field">
-              <label class="form-label small">Customer Comment</label>
-              <textarea v-model="orderForm.customer_comment" class="form-control form-control-sm" rows="3"></textarea>
+</div></section>
+<section class="order-field-section order-comments"><h2>{{ $t('Comments') }}</h2><div class="row g-2">
+<div class="col-12 col-md-6">
+              <label class="form-label small">{{ $t('Comment to customer') }}</label>
+              <textarea v-model="orderForm.customer_comment" :placeholder="$t('This comment is included in the PDF sent to the customer.')" class="form-control form-control-sm" rows="2"></textarea>
             </div>
-            <div class="col-12 compact-text-field">
-              <label class="form-label small">Internal Comment</label>
-              <textarea v-model="orderForm.internal_comment" class="form-control form-control-sm" rows="3"></textarea>
+<div class="col-12 col-md-6">
+              <label class="form-label small">{{ $t('Order comment') }}</label>
+              <textarea v-model="orderForm.internal_comment" class="form-control form-control-sm" rows="2"></textarea>
             </div>
-          </div>
+</div></section>
+</div>
           </fieldset>
         </form>
       </div>
@@ -166,7 +166,7 @@
     <transition name="fade">
       <div v-if="activeTab==='files'">
         <div class="compact-files-block">
-          <label class="form-label small">Attachments</label>
+          <label class="form-label small">{{ $t('Attachments') }}</label>
           <input
             v-if="canManageOrders"
             type="file"
@@ -176,11 +176,15 @@
           />
           <ul class="attachment-list">
             <li v-for="att in existingAttachments" :key="att.id" class="d-flex align-items-center mb-1">
-              <a :href="att.file" target="_blank" class="flex-grow-1 text-truncate">
-                {{ attachmentName(att) }}
-              </a>
+              <div class="flex-grow-1 min-width-0">
+                <button v-if="att.category && att.category !== 'attachment'" type="button" class="btn btn-link p-0 text-start text-break" @click="downloadPaymentFile(att)">{{ attachmentName(att) }}</button>
+                <a v-else :href="att.file" target="_blank" class="text-break">{{ attachmentName(att) }}</a>
+                <div v-if="att.category && att.category !== 'attachment'" class="small text-muted">
+                  {{ $t(att.category === 'payment' ? 'Payment document' : att.delivery_status === 'sent' ? 'Sent commercial offer' : 'Commercial offer: delivery unconfirmed') }} · {{ formatDate(att.uploaded_at) }} · {{ formatMoney(att.document_amount) }} {{ att.currency_code }}
+                </div>
+              </div>
               <IconButton
-                v-if="canManageOrders"
+                v-if="canManageOrders && (!att.category || att.category === 'attachment' || canViewSalePrice)"
                 icon="trash"
                 variant="outline-danger"
                 size="sm"
@@ -203,7 +207,7 @@
             @input="fetchProductSuggestions"
             type="text"
             class="form-control form-control-sm"
-            placeholder="Find product by name or SKU..."
+            :placeholder="$t('Find product by name or SKU...')"
           />
           <ul
             v-if="positionSearch.length >= 1"
@@ -226,9 +230,7 @@
             </li>
           </ul>
         </div>
-        <div v-if="hasOrderDiscount" class="alert alert-light border small py-2 mb-2 compact-position-notice">
-          Remove the order discount before setting discounts on product lines.
-        </div>
+        <div v-if="hasOrderDiscount" class="alert alert-light border small py-2 mb-2 compact-position-notice"> {{ $t('Remove the order discount before setting discounts on product lines.') }} </div>
 
         <div class="positions-layout">
           <div class="positions-table-wrap">
@@ -265,10 +267,10 @@
                     <div class="input-group input-group-sm">
                       <input
                         v-model.number="item.unit_sale_price"
-                        type="number"
+                        type="number" inputmode="decimal"
                         min="0"
                         step="0.01"
-                        class="form-control text-end"
+                        class="money-input form-control text-end"
                         :disabled="!canEditOrderSalePrice"
                         @change="updatePosition(item)"
                       />
@@ -304,11 +306,11 @@
           </div>
           <div v-if="orderItems.length && canViewSalePrice" class="order-totals">
             <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
-              <span class="text-muted">Subtotal</span>
+              <span class="text-muted">{{ $t('Subtotal') }}</span>
               <strong>{{ formatMoney(positionsSubtotal) }}</strong>
             </div>
             <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
-              <label class="form-label small text-muted mb-0" for="order-discount">Order discount, %</label>
+              <label class="form-label small text-muted mb-0" for="order-discount">{{ $t('Order discount, %') }} <HelpHint hint="order-discount" /></label>
               <input
                 id="order-discount"
                 v-model="orderForm.discount_pct"
@@ -318,15 +320,13 @@
                 class="form-control form-control-sm discount-input"
               />
             </div>
-            <div v-if="hasLineDiscounts" class="small text-muted mb-2">
-              Remove discounts from product lines before setting an order discount.
-            </div>
+            <div v-if="hasLineDiscounts" class="small text-muted mb-2"> {{ $t('Remove discounts from product lines before setting an order discount.') }} </div>
             <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
-              <span class="text-muted">Discount amount</span>
+              <span class="text-muted">{{ $t('Discount amount') }}</span>
               <span>{{ formatMoney(orderDiscountAmount) }}</span>
             </div>
             <div class="d-flex justify-content-between align-items-center gap-3 total-row">
-              <span>Total</span>
+              <span>{{ $t('Total') }}</span>
               <strong>{{ formatMoney(orderTotalAfterDiscount) }}</strong>
             </div>
           </div>
@@ -345,34 +345,35 @@
         <transition name="modal-fade">
           <div class="modal-content" v-if="showHistoryModal">
             <div class="modal-header">
-              <h5 class="modal-title">Change History</h5>
+              <h5 class="modal-title">{{ $t('Change History') }}</h5>
               <button type="button" class="btn-close" @click="closeHistory"></button>
             </div>
             <div class="modal-body history-modal-body">
+              <p class="small text-muted">{{ $t('Created By:') }} {{ $auditActor(orderForm.created_by) }} · {{ formatDate(orderForm.created_at) }}</p>
               <table v-if="historyLogs.length" class="table table-striped">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>User</th>
-                    <th>Field</th>
-                    <th>From</th>
-                    <th>To</th>
+                    <th>{{ $t('Date') }}</th>
+                    <th>{{ $t('User') }}</th>
+                    <th>{{ $t('Field') }}</th>
+                    <th>{{ $t('From') }}</th>
+                    <th>{{ $t('To') }}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="(log, idx) in historyLogs" :key="idx">
+                  <tr v-for="(log, idx) in historyLogs" :key="idx" data-i18n-skip>
                     <td>{{ log.changed_at }}</td>
-                    <td>{{ log.changed_by }}</td>
+                    <td>{{ $auditActor(log.changed_by) }}</td>
                     <td>{{ fieldLabel(log.field_name) }}</td>
-                    <td>{{ log.old_value || '—' }}</td>
-                    <td>{{ log.new_value || '—' }}</td>
+                    <td>{{ formatHistoryValue(log.field_name, log.old_value) }}</td>
+                    <td>{{ formatHistoryValue(log.field_name, log.new_value) }}</td>
                   </tr>
                 </tbody>
               </table>
-              <div v-else class="text-center text-muted py-4">No changes found.</div>
+              <div v-else class="text-center text-muted py-4">{{ $t('No changes found.') }}</div>
             </div>
             <div class="modal-footer">
-              <button class="btn btn-secondary" @click="closeHistory">Close</button>
+              <button class="btn btn-secondary" @click="closeHistory">{{ $t('Close') }}</button>
             </div>
           </div>
         </transition>
@@ -418,34 +419,34 @@
         <transition name="modal-fade">
           <div class="modal-content" v-if="showProductHistoryModal">
             <div class="modal-header">
-              <h5 class="modal-title">Product Change History</h5>
+              <h5 class="modal-title">{{ $t('Product Change History') }}</h5>
               <button type="button" class="btn-close" @click="closeProductHistory"></button>
             </div>
             <div class="modal-body history-modal-body">
               <table v-if="productHistoryLogs.length" class="table table-striped">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>User</th>
-                    <th>Field</th>
-                    <th>From</th>
-                    <th>To</th>
+                    <th>{{ $t('Date') }}</th>
+                    <th>{{ $t('User') }}</th>
+                    <th>{{ $t('Field') }}</th>
+                    <th>{{ $t('From') }}</th>
+                    <th>{{ $t('To') }}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="(log, idx) in productHistoryLogs" :key="idx">
+                  <tr v-for="(log, idx) in productHistoryLogs" :key="idx" data-i18n-skip>
                     <td>{{ log.changed_at }}</td>
-                    <td>{{ log.changed_by }}</td>
+                    <td>{{ $auditActor(log.changed_by) }}</td>
                     <td>{{ productFieldLabel(log.field_name) }}</td>
                     <td>{{ formatProductHistoryValue(log.field_name, log.old_value) }}</td>
                     <td>{{ formatProductHistoryValue(log.field_name, log.new_value) }}</td>
                   </tr>
                 </tbody>
               </table>
-              <div v-else class="text-center text-muted py-4">No changes found.</div>
+              <div v-else class="text-center text-muted py-4">{{ $t('No changes found.') }}</div>
             </div>
             <div class="modal-footer">
-              <button class="btn btn-secondary" @click="closeProductHistory">Close</button>
+              <button class="btn btn-secondary" @click="closeProductHistory">{{ $t('Close') }}</button>
             </div>
           </div>
         </transition>
@@ -456,7 +457,12 @@
 </template>
 
 <script>
+import { askAction, chooseExit, showNotice } from '../utils/confirmDelete';
+import CustomerOrderPayments from '../components/CustomerOrderPayments.vue';
+import OrderResponsible from '../components/OrderResponsible.vue';
+import { confirmDelete } from '../utils/confirmDelete';
 import axios from '../axios';
+import '../styles/orderDetail.css';
 import ChatShareButton from '../components/ChatShareButton.vue';
 import RelatedChatsButton from '../components/RelatedChatsButton.vue';
 import CounterpartyQuickAddModal from '../components/CounterpartyQuickAddModal.vue';
@@ -470,10 +476,11 @@ import { accessState, hasPermission, PERMISSIONS } from '../access';
 
 export default {
   name: 'CustomerOrderDetail',
-  components: { RelatedChatsButton, ChatShareButton, CounterpartyQuickAddModal, ProductAddEditModal, RelatedDocumentsTree, SearchableCounterpartySelect, StatusSelect, IconButton },
+  components: { CustomerOrderPayments, OrderResponsible, RelatedChatsButton, ChatShareButton, CounterpartyQuickAddModal, ProductAddEditModal, RelatedDocumentsTree, SearchableCounterpartySelect, StatusSelect, IconButton },
   data() {
     return {
       isSending: false,
+      paymentRevision: 0,
       isSaving: false,
       suppressLeaveGuard: false,
       saveToast: '',
@@ -483,6 +490,7 @@ export default {
       showHistoryModal: false,
       orderForm: {},
       defaultForm: {
+        responsible_id: '', responsible: null,
         order_number: '',
         status_id: '',
         customer_id: '',
@@ -672,7 +680,7 @@ export default {
         this.units = unitRes.data;
       } catch (e) {
         console.error(e);
-        alert('Unable to load reference data.');
+        showNotice('Unable to load reference data.');
       }
     },
 
@@ -701,7 +709,7 @@ export default {
         this.orderForm = {
           ...this.defaultForm,
           ...o,
-          status_id: o.status?.id,
+          responsible_id: o.responsible?.id || '', status_id: o.status?.id,
           customer_id: o.customer?.id,
           shipping_address: o.shipping_address,
           discount_pct: this.rateToPercent(o.discount_pct),
@@ -709,7 +717,7 @@ export default {
         this.existingAttachments = o.attachments || [];
       } catch (e) {
         console.error(e);
-        alert('Unable to load order.');
+        showNotice('Unable to load order.');
       }
     },
 
@@ -733,7 +741,7 @@ export default {
       const skipRedirect = options?.skipRedirect === true;
       if (!this.orderForm.customer_id) {
         if (!silent) {
-          alert('Select a customer before saving the order.');
+          showNotice('Select a customer before saving the order.');
         }
         return null;
       }
@@ -747,7 +755,7 @@ export default {
         const fd = new FormData();
         const fields = [
           'order_number',
-          'status_id',
+          'responsible_id', 'status_id',
           'customer_id',
           'planned_receipt_date',
           'shipment_date',
@@ -756,8 +764,9 @@ export default {
           'internal_comment'
         ];
         fields.forEach(k => {
+          if (k === 'planned_receipt_date' && this.orderForm.planned_receipt_date_from_suppliers) return;
           const v = this.orderForm[k];
-          if (v != null && (v !== '' || ['customer_comment', 'internal_comment'].includes(k))) fd.append(k, v);
+          if (v != null && (v !== '' || ['customer_comment', 'internal_comment', 'planned_receipt_date'].includes(k))) fd.append(k, v);
         });
         fd.append('discount_pct', this.hasLineDiscounts ? '0.0000' : this.percentToRate(this.orderForm.discount_pct));
         this.attachments.forEach(f => fd.append('attachments', f));
@@ -770,7 +779,7 @@ export default {
             const clearOrderDiscountFd = new FormData();
             fields.forEach(k => {
               const v = this.orderForm[k];
-              if (v != null && (v !== '' || ['customer_comment', 'internal_comment'].includes(k))) clearOrderDiscountFd.append(k, v);
+              if (v != null && (v !== '' || ['customer_comment', 'internal_comment', 'planned_receipt_date'].includes(k))) clearOrderDiscountFd.append(k, v);
             });
             clearOrderDiscountFd.append('discount_pct', '0.0000');
             await axios.patch(`/api/customer-order/${this.selectedId}/`, clearOrderDiscountFd, cfg);
@@ -836,7 +845,7 @@ export default {
           this.orderForm = {
             ...this.defaultForm,
             ...res.data,
-            status_id: res.data.status?.id,
+            responsible_id: res.data.responsible?.id || '', status_id: res.data.status?.id,
             customer_id: res.data.customer?.id,
             discount_pct: this.rateToPercent(res.data.discount_pct),
           };
@@ -849,15 +858,16 @@ export default {
           await this.fetchOrderItems();
         }
         this.attachments = [];
+        this.paymentRevision++;
         this.updateSavedSnapshot();
         return res.data;
       } catch (e) {
         console.error(e.response?.data || e);
         const message = this.formatError(e.response?.data) || 'Unable to save order.';
-        alert(message);
+        showNotice(message);
         if (silent) return null;
         return null;
-        alert('Unable to save order.');
+        showNotice('Unable to save order.');
       } finally {
         this.isSaving = false;
       }
@@ -865,20 +875,43 @@ export default {
 
     async sendToCustomer() {
       if (!this.isEdit || !this.orderItems.length || this.hasUnsavedChanges) return;
-      if (!confirm('Send order to customer?')) return;
+      if (!await askAction('Send order to customer?')) return;
       this.isSending = true;
       try {
         const { data } = await axios.post(`/api/customer-order/${this.selectedId}/send/`);
         this.orderForm.sent_at = data.sent_at || new Date().toISOString();
+        await this.refreshPaymentFiles();
         clearCacheByPrefix('customer-orders:');
         this.updateSavedSnapshot();
         this.showSaveToast('Order sent');
       } catch (e) {
         console.error(e);
-        alert('Unable to send order.');
+        await this.refreshPaymentFiles();
+        showNotice(this.formatError(e.response?.data) || 'Unable to send order.');
       } finally {
         this.isSending = false;
       }
+    },
+
+    async saveBeforePayment() {
+      if (!this.hasUnsavedChanges) return true;
+      return Boolean(await this.saveOrder({silent:true,skipRedirect:true}));
+    },
+    async refreshPaymentFiles() {
+      const id = this.selectedId;
+      const {data} = await axios.get(`/api/customer-order/${id}/`);
+      if (id !== this.selectedId) return;
+      this.existingAttachments = data.attachments || [];
+      this.orderForm.updated_at = data.updated_at;
+      this.orderForm.updated_by = data.updated_by;
+    },
+    async downloadPaymentFile(att) {
+      try {
+        const {data} = await axios.get(att.file,{responseType:'blob'});
+        const url = URL.createObjectURL(data);
+        const link = document.createElement('a'); link.href=url; link.download=this.attachmentName(att); link.click();
+        window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+      } catch(e) {showNotice(this.formatError(e.response?.data) || this.$t('Unable to download document.'));}
     },
 
     async createSupplierOrders() {
@@ -890,20 +923,21 @@ export default {
         this.activeTab = 'docs';
       } catch (e) {
         console.error(e.response?.data || e);
-        alert(e.response?.data?.detail || 'Unable to create supplier orders');
+        showNotice(e.response?.data?.detail || 'Unable to create supplier orders');
       } finally {
         this.isCreatingSupplierOrders = false;
       }
     },
 
     async deleteAttachment(id) {
-      if (!confirm('Delete this file?')) return;
+      if (!await confirmDelete('Delete this file?')) return;
       try {
         await axios.delete(`/api/customer-order/${this.selectedId}/attachments/${id}/`);
         this.existingAttachments = this.existingAttachments.filter(a => a.id !== id);
+        clearCacheByPrefix('customer-orders:');
       } catch (e) {
         console.error(e);
-        alert('Unable to delete file.');
+        showNotice(this.formatError(e.response?.data) || this.$t('Unable to delete file.'));
       }
     },
 
@@ -944,6 +978,7 @@ export default {
     },
 
     async removeItem(itemId) {
+      if (!await confirmDelete('Remove this position from the order?')) return;
       this.orderItems = this.orderItems.filter(item => item.id !== itemId);
     },
 
@@ -952,7 +987,7 @@ export default {
       item.unit_sale_price = this.formatQuantityInput(item.unit_sale_price);
       if (this.hasOrderDiscount && this.numberOrZero(item.discount_percent) > 0) {
         item.discount_percent = 0;
-        alert('Remove the order discount before setting a product discount.');
+        showNotice('Remove the order discount before setting a product discount.');
       }
     },
 
@@ -1011,11 +1046,12 @@ export default {
     },
     async confirmUnsavedChanges(saveOptions = {}) {
       if (!this.hasUnsavedChanges) return true;
-      if (confirm('Save changes before leaving?')) {
-        const saved = await this.saveOrder({ silent: true, ...saveOptions });
+      const choice = await chooseExit();
+      if (choice === 'save') {
+        const saved = await this.saveOrder({ silent: false, ...saveOptions });
         return !!saved;
       }
-      return confirm('Leave without saving changes?');
+      return choice === 'discard';
     },
     showSaveToast(message) {
       this.saveToast = message;
@@ -1042,6 +1078,7 @@ export default {
     currentSnapshot() {
       return JSON.stringify({
         order: {
+          responsible_id: this.orderForm.responsible_id || '',
           status_id: this.orderForm.status_id || '',
           customer_id: this.orderForm.customer_id || '',
           planned_receipt_date: this.orderForm.planned_receipt_date || '',
@@ -1092,7 +1129,7 @@ export default {
         this.historyLogs = (await axios.get(`/api/customer-order/${this.selectedId}/history/`)).data;
         this.showHistoryModal = true;
       } catch {
-        alert('Unable to load change history.');
+        showNotice('Unable to load change history.');
       }
     },
     closeHistory() {
@@ -1107,7 +1144,7 @@ export default {
         this.showProductHistoryModal = true;
       } catch (e) {
         console.error(e);
-        alert('Unable to load product history.');
+        showNotice('Unable to load product history.');
       }
     },
     closeProductHistory() {
@@ -1116,19 +1153,27 @@ export default {
 
     /* ——————— Helpers ——————— */
 
+    formatHistoryValue(field, value) {
+      if (field === 'status_id') return this.$auditDirectory(this.statuses.find(s => String(s.id) === String(value)), 'customerOrderStatus');
+      return this.$auditBoolean(field, value);
+    },
     fieldLabel(k) {
       const m = {
         order_number: 'Order#',
         status_id: 'Status',
         customer_id: 'Customer',
         planned_receipt_date: 'Plan Receipt',
-        shipment_date: 'Shipment',
+        production_due_date: 'Production Due',
+        responsible: 'Responsible', shipment_date: 'Shipment',
         shipping_address: 'Address',
-        customer_comment: 'Customer Comment',
-        internal_comment: 'Internal Comment',
+        customer_comment: 'Comment to customer',
+        internal_comment: 'Order comment',
         item_unit_sale_price: 'Item sale price',
+        customer_payment: 'Order payment',
+        sent_pdf: 'Sent commercial offer',
+        payment_attachment: 'Payment document',
       };
-      return m[k] || k;
+      return this.$t(m[k] || { attachment: 'Attachment', is_archived: 'Archived' }[k] || k);
     },
     productFieldLabel(key) {
       const map = {
@@ -1143,16 +1188,16 @@ export default {
         sale_price: 'Sale Price',
         image: 'Image',
       };
-      return map[key] || key;
+      return this.$t(map[key] || { is_archived: 'Archived', is_stock_item: 'Warehouse item', minimum_stock: 'Minimum stock', average_monthly_consumption: 'Average monthly consumption' }[key] || key);
     },
     formatProductHistoryValue(field, val) {
       if (field === 'category_id') {
         const category = this.categories.find(x => String(x.id) === String(val));
-        return category ? category.name : '—';
+        return this.$auditDirectory(category, 'category');
       }
       if (field === 'unit_id') {
         const unit = this.units.find(x => String(x.id) === String(val));
-        return unit ? unit.name : '—';
+        return this.$auditDirectory(unit, 'unit');
       }
       if (field === 'supplier_id') {
         const supplier = this.suppliers.find(x => String(x.id) === String(val));
@@ -1161,7 +1206,7 @@ export default {
       if (field === 'image') {
         return val ? val.split('/').pop() : '—';
       }
-      return val != null && val !== '' ? val : '—';
+      return this.$auditBoolean(field, val);
     },
     normalizeOrderItem(item) {
       return {
@@ -1221,6 +1266,7 @@ export default {
 <style scoped>
 .modal-backdrop { display: none; }
 .modal-backdrop.show { display: block; }
+.order-payment-row { display:flex; justify-content:flex-end; align-items:flex-start; min-width:0; min-height:52px; }
 .order-actions {
   display: flex;
   align-items: flex-start;

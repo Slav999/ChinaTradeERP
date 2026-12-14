@@ -121,6 +121,7 @@ class EventSerializer(serializers.ModelSerializer):
 
 
 class MemberPreferencesSerializer(serializers.Serializer):
+    is_pinned = serializers.BooleanField(required=False)
     notification_mode = serializers.ChoiceField(choices=['all', 'mentions', 'off'], required=False)
     is_archived = serializers.BooleanField(required=False)
     is_marked_unread = serializers.BooleanField(required=False)

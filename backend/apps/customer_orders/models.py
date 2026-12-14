@@ -1,9 +1,11 @@
+from django.conf import settings
 from django.db import models
 from core.models import BaseModel, ChangeLog, AnnualOrderModel
 from counterparties.models import Counterparty
 from products.models import Product
 from decimal import Decimal
 from users.models import Company
+from supplier_orders.storage import PrivateSupplierStorage, supplier_upload_path
 
 
 def get_default_shipping_address(company=None):
@@ -67,6 +69,7 @@ class ShippingAddress(models.Model):
 
 class CustomerOrder(AnnualOrderModel):
     """Customer order"""
+    responsible = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='assigned_customer_orders')
     company = models.ForeignKey(
         Company,
         on_delete=models.CASCADE,
@@ -95,6 +98,7 @@ class CustomerOrder(AnnualOrderModel):
     planned_receipt_date = models.DateField(
         "Planned Receipt Date", blank=True, null=True
     )
+    production_due_date = models.DateField('Production Due', blank=True, null=True)
     shipping_address = models.TextField(
         "Shipping Address",
         blank=True,
@@ -132,6 +136,8 @@ class CustomerOrder(AnnualOrderModel):
         ]
 
     def save(self, *args, **kwargs):
+        if self._state.adding and not self.responsible_id:
+            self.responsible_id = self.created_by_id
         if not self.company_id and self.customer_id:
             self.company = self.customer.company
         # auto-generate order number if not set
@@ -205,8 +211,15 @@ class CustomerOrderAttachment(models.Model):
     )
     file = models.FileField(
         upload_to='customer_order_attachments/',
-        verbose_name='Attachment File'
+        verbose_name='Attachment File', blank=True
     )
+    private_file = models.FileField(storage=PrivateSupplierStorage(), upload_to=supplier_upload_path, blank=True)
+    original_name = models.CharField(max_length=255, blank=True)
+    category = models.CharField(max_length=16, default='attachment', choices=[('attachment', 'Attachment'), ('payment', 'Payment'), ('sent_pdf', 'Sent PDF')])
+    payment = models.ForeignKey('CustomerOrderPayment', null=True, blank=True, on_delete=models.PROTECT, related_name='attachments')
+    document_amount = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    currency_code = models.CharField(max_length=3, blank=True)
+    delivery_status = models.CharField(max_length=8, blank=True, choices=[('pending', 'Pending'), ('sent', 'Sent'), ('failed', 'Failed')])
     uploaded_at = models.DateTimeField(
         'Uploaded At', auto_now_add=True
     )
@@ -217,6 +230,31 @@ class CustomerOrderAttachment(models.Model):
 
     def __str__(self):
         return f"Order #{self.order.order_number} – {self.file.name}"
+
+
+class CustomerOrderPayment(models.Model):
+    """Append-only settlement history; reversals never delete an original payment."""
+    order = models.ForeignKey(CustomerOrder, on_delete=models.PROTECT, related_name='payments')
+    kind = models.CharField(max_length=16, choices=[('payment', 'Payment'), ('deposit', 'Deposit'), ('refund', 'Refund'), ('to_deposit', 'To deposit'), ('reversal', 'Reversal'), ('compensation', 'Compensation')])
+    method = models.CharField(max_length=8, choices=[('bank', 'Bank'), ('cash', 'Cash'), ('deposit', 'Deposit')])
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    adjustment_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal('0.00'))
+    order_total_snapshot = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    currency_code = models.CharField(max_length=3)
+    payment_date = models.DateField()
+    comment = models.CharField(max_length=500, blank=True)
+    request_id = models.UUIDField()
+    request_signature = models.CharField(max_length=64)
+    reversal_of = models.OneToOneField('self', null=True, blank=True, on_delete=models.PROTECT, related_name='reversal')
+    auto_credit_for = models.OneToOneField('self', null=True, blank=True, on_delete=models.PROTECT, related_name='auto_credit')
+    deposit_entry = models.OneToOneField('counterparties.DepositEntry', null=True, blank=True, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        constraints = [models.UniqueConstraint(fields=['order', 'request_id'], name='unique_customer_payment_request'),
+                       models.CheckConstraint(condition=~models.Q(amount=0), name='customer_payment_nonzero')]
 
 
 class CustomerOrderChangeLog(ChangeLog):

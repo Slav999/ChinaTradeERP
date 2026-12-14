@@ -31,9 +31,9 @@ export default {
   flex: 0 0 auto;
   justify-content: center;
   line-height: 1;
-  min-height: 38px;
+  min-height: 31px;
   padding: 0;
-  width: 42px;
+  width: 34px;
 }
 
 .app-icon-button.btn-sm {

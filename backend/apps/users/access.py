@@ -1,6 +1,7 @@
 DEFAULT_PERMISSIONS = (
     ('orders.supplier.view', 'View supplier orders'),
     ('orders.supplier.manage', 'Manage supplier orders'),
+    ('orders.supplier.receive', 'Receive supplier orders'),
     ('orders.customer.view', 'View customer orders'),
     ('orders.customer.manage', 'Manage customer orders'),
     ('counterparties.view', 'View counterparties'),
@@ -27,6 +28,7 @@ DEFAULT_ROLES = (
         (
             'orders.supplier.view',
             'orders.supplier.manage',
+            'orders.supplier.receive',
             'orders.customer.view',
             'orders.customer.manage',
             'counterparties.view',
@@ -52,6 +54,7 @@ DEFAULT_ROLES = (
         (
             'orders.supplier.view',
             'orders.supplier.manage',
+            'orders.supplier.receive',
             'orders.customer.view',
             'counterparties.view',
             'counterparties.manage',
@@ -97,6 +100,7 @@ DEFAULT_ROLES = (
         'Warehouse stock and operational order access',
         (
             'orders.supplier.view',
+            'orders.supplier.receive',
             'orders.customer.view',
             'counterparties.view',
             'products.view',

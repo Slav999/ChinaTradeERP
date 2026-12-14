@@ -1,6 +1,6 @@
 <template>
   <div class="container mt-4">
-    <h1 class="mb-4">Customer Orders</h1>
+    <h1 class="mb-4">{{ $t('Customer Orders') }}</h1>
 
     <!-- Search & Filters -->
     <div class="row mb-3 g-2">
@@ -10,7 +10,7 @@
             @input="onFiltersChanged"
             type="text"
             class="form-control"
-            placeholder="Search by order#, customer, track..."
+            :placeholder="$t('Search by order#, customer, track...')"
         />
       </div>
       <div class="col-md-3">
@@ -18,96 +18,117 @@
             v-model.trim="filters.customerQuery"
             @input="onFiltersChanged"
             :options="customers"
-            placeholder="Customer..."
+            :placeholder="$t('Customer...')"
         />
       </div>
       <div class="col-md-3">
         <select v-model="filters.status" class="form-select" @change="onFiltersChanged">
-          <option disabled value="">Select status...</option>
+          <option disabled value="">{{ $t('Select status...') }}</option>
           <option v-for="s in statuses" :key="s.id" :value="s.id">{{ s.name }}</option>
         </select>
       </div>
       <div class="col-md-2 d-flex align-items-end">
-        <button class="btn btn-secondary w-100" @click="resetFilters">Reset</button>
+        <button class="btn btn-secondary w-100" @click="resetFilters">{{ $t('Reset') }}</button>
       </div>
     </div>
 
+    <div v-if="receiptDateFilter" class="alert alert-info py-2 d-flex align-items-center gap-2 small">
+      <span>{{ $t('Supplier receipt date') }}: {{ formatDate(receiptDateFilter) }}</span>
+      <button type="button" class="btn-close ms-auto" :aria-label="$t('Clear date filter')" @click="clearReceiptFilter"></button>
+    </div>
+
     <!-- Add Button -->
-    <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
-      <button v-if="canManageOrders" class="btn btn-primary mb-3" @click="openModal">
-        + Add Order
-      </button>
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
+      <button v-if="canManageOrders" class="btn btn-primary" @click="openModal"> {{ $t('+ Add Order') }} </button>
       <button
-          class="btn btn-outline-secondary mb-3 d-inline-flex align-items-center"
+          class="btn btn-outline-secondary d-inline-flex align-items-center"
           @click="exportOrders"
       >
-        <i class="bi bi-download me-1"></i>
-        Export orders
-      </button>
-      <button v-if="canViewFinancialReports" class="btn btn-outline-primary mb-3" :disabled="isLoading" @click="showAnalytics = true">Customer analytics</button>
+        <i class="bi bi-download me-1"></i> {{ $t('Export orders') }} </button>
+      <ImportPreviewButton @imported="fetchOrders()" v-if="canManageOrders" kind="customer" />
+      <button v-if="canViewFinancialReports" class="btn btn-outline-primary" :disabled="isLoading" @click="showAnalytics = true">{{ $t('Customer analytics') }}</button>
+      <span id="customer_orders-columns" class="d-inline-flex align-items-start"></span>
     </div>
     <OrderAnalyticsModal v-if="showAnalytics" kind="customer" :options="customers" :initial-query="filters.customerQuery" @close="showAnalytics = false" />
 
     <!-- Table -->
-    <div class="table-responsive">
+    <TableLayout table-key="customer_orders" :definitions="tableColumnDefinitions" toolbar-id="customer_orders-columns">
+      <template #default="{columns, desktop, columnsReady, shiftColumn, dragStart, drop, dragEnd}">
       <table class="table table-hover table-bordered align-middle">
         <thead class="table-light">
-        <tr>
-          <th>Order#</th>
-          <th>Customer</th>
-          <th>Shipment</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
+        <tr><template v-for="column in columns" :key="column.key">
+<template v-if="column.key === 'number'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Order#') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'customer'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Customer') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'shipment'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Shipment') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'status'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Status') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'actions'"><th data-column="actions" :draggable="false" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd">{{ $t('Actions') }}</th></template>
+<th v-if="column.key === 'planned_receipt'" :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Plan Receipt') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th>
+<th v-if="column.key === 'production_due'" :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Production deadline') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th>
+<th v-if="column.key === 'sent'" :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Sent at') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th>
+</template></tr>
         </thead>
         <tbody>
         <tr
             v-for="item in orders"
+            :class="{'last-opened-record': isLastOpened(item.id)}"
             :key="item.id"
             @click="editOrder(item)"
             style="cursor: pointer;"
         >
-          <td>
+          <template v-for="column in columns" :key="column.key">
+<template v-if="column.key === 'number'"><td>
             <div class="d-flex align-items-center gap-2">
-              <span>{{ item.order_number }}</span>
+              <span>№{{ item.order_number }}</span>
               <span
                   v-if="item.sent_at"
                   class="sent-badge"
                   :title="`Sent ${formatDateTime(item.sent_at)}`"
-              >Sent</span>
+              >{{ $t('Sent') }}</span>
             </div>
             <small
                 v-if="item.created_at"
                 class="order-created-date"
                 :class="{ 'previous-year-date': item.is_previous_year }"
             >{{ formatDate(item.created_at) }}</small>
-          </td>
-          <td>{{ item.customer?.name || '—' }}</td>
-          <td>{{ formatDate(item.shipment_date) }}</td>
-          <td>
+          </td></template>
+<template v-if="column.key === 'customer'"><td>{{ item.customer?.name || '—' }}</td></template>
+<template v-if="column.key === 'shipment'"><td>{{ formatDate(item.shipment_date) }}</td></template>
+<template v-if="column.key === 'status'"><td>
               <span
                   v-if="item.status"
                   class="badge rounded-pill"
                   :style="{ backgroundColor: item.status.color, color: '#fff' }"
               >{{ item.status.display_name || item.status.name }}</span>
             <span v-else class="text-muted">—</span>
-          </td>
-          <td @click.stop>
+          </td></template>
+<template v-if="column.key === 'actions'"><td data-column="actions" @click.stop>
             <ChatShareButton type="customer_order" :record-id="item.id" :title="`Заказ покупателя №${item.order_number}`" class="me-1" compact />
-            <button v-if="canManageOrders" class="btn btn-sm btn-danger" @click="deleteOrder(item.id)">
-              Delete
-            </button>
-          </td>
-        </tr>
+            <button v-if="canManageOrders" class="btn btn-sm btn-danger" @click="deleteOrder(item.id)"> {{ $t('Delete') }} </button>
+          </td></template>
+<td v-if="column.key === 'planned_receipt'">{{ formatDate(item.planned_receipt_date) || '—' }}</td>
+<td v-if="column.key === 'production_due'">{{ formatDate(item.production_due_date) || '—' }}</td>
+<td v-if="column.key === 'sent'">{{ formatDate(item.sent_at) || '—' }}</td>
+</template>
+</tr>
         <tr v-if="isLoading">
-          <td colspan="5" class="text-center text-muted">Loading...</td>
+          <td :colspan="columns.length" class="text-center text-muted">{{ $t('Loading...') }}</td>
         </tr>
         <tr v-else-if="!orders.length">
-          <td colspan="5" class="text-center text-muted">No orders yet.</td>
+          <td :colspan="columns.length" class="text-center text-muted">{{ $t('No orders yet.') }} <HelpNextStep v-if="canManageOrders" topic="customer" /></td>
         </tr>
         </tbody>
       </table>
-    </div>
+
+      </template>
+      <template #mobile>
+        <MobileRecordCard :class="{'last-opened-record': isLastOpened(item.id)}" v-for="item in orders" :key="item.id" :title="`${$t('Order')} №${item.order_number}`" :date="formatDate(item.created_at)" :subtitle="item.customer?.name" :status="item.status" :amount="canViewSalePrice ? formatCardMoney(item.total_after_discount, item.currency_code || companyCurrencyCode) : ''" @open="editOrder(item)">
+          <template #actions><ChatShareButton type="customer_order" :record-id="item.id" :title="`Заказ покупателя №${item.order_number}`" class="me-1" compact />
+            <button v-if="canManageOrders" class="btn btn-sm btn-danger" @click="deleteOrder(item.id)"> {{ $t('Delete') }} </button></template>
+        </MobileRecordCard>
+        <div v-if="isLoading" class="text-center text-muted py-3" role="status">{{ $t('Loading...') }}</div>
+        <div v-else-if="!orders.length" class="text-center text-muted py-3">{{ $t('No orders yet.') }} <HelpNextStep v-if="canManageOrders" topic="customer" /></div>
+      </template>
+    </TableLayout>
 
     <div class="d-flex justify-content-between align-items-center mt-3 mb-4" v-if="totalCount">
       <div class="text-muted small">
@@ -129,6 +150,13 @@
 </template>
 
 <script>
+import { showNotice } from '../utils/confirmDelete';
+import {useLastOpenedRecord} from '../composables/useLastOpenedRecord';
+import ColumnMoveControls from '../components/ColumnMoveControls.vue';
+import { formatCardMoney } from '../utils/cardMoney';
+import MobileRecordCard from '../components/MobileRecordCard.vue';
+import TableLayout from '../components/TableLayout.vue';
+import { confirmDelete } from '../utils/confirmDelete';
 import OrderAnalyticsModal from '../components/OrderAnalyticsModal.vue';
 import axios from '../axios';
 import ChatShareButton from '../components/ChatShareButton.vue';
@@ -151,8 +179,9 @@ const TABLE_STATE_KEY = 'customer-orders-table-state';
 const STATUS_CACHE_KEY = 'customer-order-statuses:v2';
 
 export default {
+  setup() { return useLastOpenedRecord('customer-orders'); },
   name: 'CustomerOrdersPage',
-  components: { ChatShareButton, AutocompleteInput, OrderAnalyticsModal },
+  components: { ColumnMoveControls, MobileRecordCard, TableLayout, ChatShareButton, AutocompleteInput, OrderAnalyticsModal },
   data() {
     return {
       /* справочники */
@@ -175,6 +204,19 @@ export default {
   },
 
   computed: {
+    receiptDateFilter() { const date=this.$route.query.supplier_receipt_date; return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ''; },
+    canViewSalePrice() { return hasPermission(PERMISSIONS.SALE_PRICE_VIEW, accessState.user); },
+    companyCurrencyCode() { return accessState.user?.company_currency_code || 'RUB'; },
+    tableColumnDefinitions() { return [
+      {key:'number',label:'Order#'},
+      {key:'customer',label:'Customer'},
+      {key:'shipment',label:'Shipment'},
+      {key:'status',label:'Status'},
+      {key:'actions',label:'Actions'},
+      {key:'planned_receipt',label:'Plan Receipt',defaultVisible:false},
+      {key:'production_due',label:'Production deadline',defaultVisible:false},
+      {key:'sent',label:'Sent at',defaultVisible:false}
+    ]; },
     canManageOrders() {
       return hasPermission(PERMISSIONS.CUSTOMER_ORDERS_MANAGE, accessState.user);
     },
@@ -192,13 +234,20 @@ export default {
     },
   },
 
+  watch: {
+    receiptDateFilter() { this.prepareReceiptFilter(); this.fetchOrders(); },
+  },
+  mounted() { window.addEventListener('order-receipt-filter', this.handleReceiptNotification); },
+  beforeUnmount() { window.removeEventListener('order-receipt-filter', this.handleReceiptNotification); window.clearTimeout(this.searchTimer); },
   created() {
     this.restoreTableState();
+    if (this.receiptDateFilter) this.prepareReceiptFilter();
     this.fetchAux();
     this.fetchOrders({ useCache: true });
   },
 
   methods: {
+    formatCardMoney,
     async exportOrders() {
       try {
         const res = await axios.get('/api/customer-order/export/', {
@@ -216,7 +265,7 @@ export default {
         window.URL.revokeObjectURL(url);
       } catch (e) {
         console.error(e);
-        alert('Unable to export orders.');
+        showNotice('Unable to export orders.');
       }
     },
     /* --- API --- */
@@ -245,7 +294,7 @@ export default {
         }
       } catch (e) {
         console.error(e);
-        alert('Unable to load reference data.');
+        showNotice('Unable to load reference data.');
       }
     },
     async fetchOrders({ useCache = false } = {}) {
@@ -264,7 +313,7 @@ export default {
         this.applyOrdersResponse(res.data);
       } catch (e) {
         console.error(e);
-        alert('Unable to load orders');
+        showNotice('Unable to load orders');
       } finally {
         this.isLoading = false;
       }
@@ -278,6 +327,7 @@ export default {
       return v ? new Date(v).toLocaleString() : '—';
     },
     resetFilters() {
+      if (this.receiptDateFilter) { this.clearReceiptFilter(); return; }
       this.searchQuery = '';
       this.filters = {customerQuery: '', status: ''};
       this.page = 1;
@@ -286,10 +336,21 @@ export default {
     },
 
     /* --- переходы --- */
+    handleReceiptNotification(event) {
+      if (event.detail?.path === this.$route.path && event.detail?.query?.supplier_receipt_date === this.receiptDateFilter) {
+        this.prepareReceiptFilter(); this.fetchOrders();
+      }
+    },
+    prepareReceiptFilter() {
+      window.clearTimeout(this.searchTimer); this.page=1; this.searchQuery='';
+      this.filters={customerQuery:'', status:''};
+    },
+    clearReceiptFilter() { const query={...this.$route.query}; delete query.supplier_receipt_date; this.$router.replace({query}); },
     orderQueryParams() {
       return {
         page: this.page,
         page_size: this.pageSize,
+        supplier_receipt_date: this.receiptDateFilter || undefined,
         search: this.searchQuery || undefined,
         customer_query: this.filters.customerQuery || undefined,
         status: this.filters.status || undefined,
@@ -338,7 +399,7 @@ export default {
 
     /* --- действия --- */
     async deleteOrder(id) {
-      if (!confirm('Delete this order?')) return;
+      if (!await confirmDelete('Delete this order?')) return;
       try {
         await axios.delete(`/api/customer-order/${id}/`);
         clearCacheByPrefix('customer-orders:');
@@ -346,7 +407,7 @@ export default {
         this.totalCount = Math.max(0, this.totalCount - 1);
       } catch (e) {
         console.error(e);
-        alert('Unable to delete order.');
+        showNotice('Unable to delete order.');
       }
     }
   }

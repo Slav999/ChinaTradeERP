@@ -211,7 +211,7 @@ def _product_thumbnail(product):
         return ''
 
 
-def build_supplier_order_pdf(order):
+def build_supplier_order_pdf(order, supplier_url=None):
     styles = _styles()
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
@@ -231,10 +231,18 @@ def build_supplier_order_pdf(order):
             ('Supplier', order.supplier.name if order.supplier else ''),
             ('Date', _document_date()),
             ('Shipping address', order.shipping_address),
-            ('Comment for supplier', order.supplier_comment),
+            ('Comment for supplier', escape(order.supplier_comment or '')),
         ], styles),
         Spacer(1, 8),
     ]
+
+    if supplier_url:
+        safe_url = escape(supplier_url, {'"': '&quot;'})
+        story.extend([
+            _p('Upload proforma, amount and tracking details:', styles['small']),
+            _p(f'<link href="{safe_url}" color="#0d6efd">{safe_url}</link>', styles['small']),
+            Spacer(1, 10),
+        ])
 
     rows = []
     for index, item in enumerate(order.items.select_related('product', 'product__unit').all(), start=1):
@@ -280,7 +288,7 @@ def build_customer_order_pdf(order):
             ('Customer', order.customer.name if order.customer else ''),
             ('Date', _document_date()),
             ('Shipping address', order.shipping_address),
-            ('Comment for customer', order.customer_comment),
+            ('Comment for customer', escape(order.customer_comment or '')),
             ('Bank details', order.company.bank_details),
         ], styles),
         Spacer(1, 8),

@@ -1,0 +1,59 @@
+{% extends "admin/base_site.html" %}{% load platform_stats %}
+{% block extrastyle %}{{ block.super }}
+<style>
+#defaults{max-width:980px}
+#defaults nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+#defaults nav a{padding:8px 12px;background:var(--darkened-bg);border-radius:6px}
+#defaults nav [aria-current]{background:var(--primary);color:white}
+#defaults .default-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--hairline-color)}
+#defaults label{display:grid;gap:5px;flex:1;min-width:145px}
+#defaults label.small{min-width:65px;flex:0}
+#defaults code{width:170px;font-size:12px;color:var(--body-quiet-color)}
+#defaults input:not([type=checkbox]),#defaults select{width:100%;box-sizing:border-box;min-height:34px;margin:0}
+#defaults .settings{max-width:600px}
+#defaults .settings div{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;margin-bottom:12px}
+#defaults .errorlist{margin:3px 0;grid-column:1/-1}
+#defaults .buttons{display:flex;gap:12px;align-items:center;margin-top:16px}
+#defaults .buttons input[type=submit]{width:auto}
+#defaults .buttons .button{min-height:38px;padding:8px 14px}
+#defaults .settings input[type=checkbox]{justify-self:start}
+#defaults .settings input[type=time]{background:var(--body-bg);color:var(--body-fg);border:1px solid var(--border-color);border-radius:4px;padding:6px}
+#defaults .default-row input[type=color]{cursor:pointer;border:1px solid var(--border-color);background:var(--body-bg);border-radius:4px}
+@media(max-width:660px){#defaults code{width:100%}#defaults .settings div{grid-template-columns:1fr}#defaults .default-row label:not(.small){flex-basis:100%}}
+</style>{% endblock %}
+{% block content %}<div id="defaults">
+<p>{% choose 'Настройки действуют только для новых компаний. Сохраняйте каждую вкладку отдельно.' 'Changes apply to new companies only. Save each tab separately. Existing companies keep their settings.' %}</p>
+<nav>{% for key,title in tabs %}<a href="?section={{ key }}" {% if section == key %}aria-current="page"{% endif %}>{{ title }}</a>{% endfor %}</nav>
+<h2>{{ heading }}</h2>
+{% if fixed %}<p>{% choose 'Коды слева управляют автоматикой. Можно изменить название, перевод и цвет.' 'Codes on the left control automation. Edit the name, translation and color.' %}</p>
+{% elif section == 'categories' %}<p>{% choose 'Оставьте наценку пустой, чтобы использовать общую.' 'Leave blank to use the company markup.' %}</p>
+{% elif section == 'pricing' %}<p>{% choose 'Для 12% введите 12. Если налог не указан, он определяется по стране. Курсы загружаются автоматически.' 'Enter percentages, e.g. 12.5. Leave tax blank for the country default. Rates load automatically.' %}</p>
+{% elif section == 'trial' %}<p>{% choose 'При самостоятельной регистрации 0 отключает автоматическую выдачу пробной подписки. В админке срок можно изменить при создании.' 'Zero disables automatic trials for self-registration. Admins can adjust the period when creating a company.' %}</p>{% endif %}
+<form method="post">{% csrf_token %}
+<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="section" value="{{ section }}">
+{% if form %}<div class="settings">{{ form.non_field_errors }}{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+{% else %}
+{% for row in fixed %}{% include "admin/defaults_row.html" %}{% endfor %}
+{{ rows.management_form }}{{ rows.non_form_errors }}
+<div id="custom-rows">{% for row in rows %}{% include "admin/defaults_row.html" %}{% endfor %}</div>
+<template id="new-row">{% include "admin/defaults_row.html" with row=rows.empty_form %}</template>
+{% endif %}
+<div class="buttons">{% if not form %}<button class="button" type="button" id="add-row">+ {% choose 'Добавить' 'Add' %}</button>{% endif %}
+<input class="default" type="submit" value="{% choose 'Сохранить' 'Save' %}"></div>
+</form></div>
+<script>
+const root = document.getElementById('defaults');
+const add = root.querySelector('#add-row');
+if (add) add.addEventListener('click', () => {
+  const total = root.querySelector('#id_rows-TOTAL_FORMS');
+  const block = root.querySelector('#custom-rows');
+  const fragment = root.querySelector('#new-row').content.cloneNode(true);
+  fragment.querySelectorAll('input').forEach(input => {
+    input.name = input.name.replace('__prefix__',total.value);
+    input.id = input.id.replace('__prefix__',total.value);
+  });
+  block.appendChild(fragment);
+  total.value = Number(total.value)+1;
+  block.lastElementChild.querySelector('input').focus();
+});
+</script>{% endblock %}

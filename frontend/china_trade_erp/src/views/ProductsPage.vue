@@ -6,7 +6,7 @@
       </div>
     </transition>
 
-    <h1 class="mb-4">Products</h1>
+    <h1 class="mb-4">{{ $t('Products') }}</h1>
 
     <!-- Search & Filters -->
     <div class="row mb-3 g-2">
@@ -16,7 +16,7 @@
             @input="onSearchInput"
             type="text"
             class="form-control"
-            placeholder="Search by name or SKU..."
+            :placeholder="$t('Search by name or SKU...')"
         />
       </div>
       <div class="col-md-2">
@@ -33,67 +33,74 @@
             v-model.trim="filters.supplierQuery"
             @input="onSearchInput"
             :options="suppliers"
-            placeholder="Filter by supplier..."
+            :placeholder="$t('Filter by supplier...')"
         />
       </div>
       <div class="col-md-2">
         <select v-model="filters.archiveStatus" class="form-select" @change="onFiltersChanged">
-          <option value="active">Active</option>
-          <option value="archived">Archived</option>
-          <option value="all">All</option>
+          <option value="active">{{ $t('Active') }}</option>
+          <option value="archived">{{ $t('Archived') }}</option>
+          <option value="all">{{ $t('All') }}</option>
         </select>
       </div>
       <div class="col-md-2 d-flex align-items-end">
-        <button class="btn btn-secondary w-100" @click="resetFilters">Reset</button>
+        <button class="btn btn-secondary w-100" @click="resetFilters">{{ $t('Reset') }}</button>
       </div>
     </div>
 
     <!-- Add Button -->
-    <button v-if="canManageProducts" class="btn btn-primary mb-3 d-block mx-auto" @click="openModal">
-      + Add Product
-    </button>
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
+      <DirectoryExportButton kind="products" :params="productQueryParams()" />
+      <ImportPreviewButton @imported="fetchProducts()" v-if="canManageProducts" kind="products" />
+      <button v-if="canManageProducts" class="btn btn-primary" @click="openModal">{{ $t('+ Add Product') }}</button>
+      <span id="products-columns" class="d-inline-flex"></span>
+    </div>
 
     <!-- Table -->
-    <div class="table-responsive">
+    <TableLayout table-key="products" :definitions="tableColumnDefinitions" toolbar-id="products-columns">
+      <template #default="{columns, desktop, columnsReady, shiftColumn, dragStart, drop, dragEnd}">
       <table class="table table-hover table-bordered align-middle">
         <thead class="table-light">
-        <tr>
-          <th class="product-name-col">Name</th>
-          <th>SKU</th>
-          <th class="d-none d-md-table-cell">Category</th>
-          <th class="d-none d-md-table-cell">Unit</th>
-          <th class="d-none d-md-table-cell">Supplier</th>
-          <th v-if="canViewAnyProductPrice">{{ productPriceHeader }}</th>
-          <th class="actions-col">Actions</th>
-        </tr>
+        <tr><template v-for="column in columns" :key="column.key">
+<template v-if="column.key === 'name'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="product-name-col"><div class="column-heading"><span class="column-heading-label">{{ $t('Name') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'sku'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('SKU') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'category'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="d-none d-md-table-cell"><div class="column-heading"><span class="column-heading-label">{{ $t('Category') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'unit'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="d-none d-md-table-cell"><div class="column-heading"><span class="column-heading-label">{{ $t('Unit') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'supplier'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="d-none d-md-table-cell"><div class="column-heading"><span class="column-heading-label">{{ $t('Supplier') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'price'"><th :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" v-if="canViewAnyProductPrice"><div class="column-heading"><span class="column-heading-label">{{ productPriceHeader }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th></template>
+<template v-if="column.key === 'actions'"><th data-column="actions" :draggable="false" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd" class="actions-col">{{ $t('Actions') }}</th></template>
+<th v-if="column.key === 'purchase_price'" :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Purchase price') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th>
+<th v-if="column.key === 'sale_price'" :draggable="desktop" @dragstart="dragStart($event, column.key)" @dragover.prevent @drop.prevent="drop(column.key)" @dragend="dragEnd"><div class="column-heading"><span class="column-heading-label">{{ $t('Sale price') }}</span><ColumnMoveControls v-if="desktop" :columns="columns" :column-key="column.key" :disabled="!columnsReady" @move="shiftColumn(column.key, $event)" /></div></th>
+</template></tr>
         </thead>
         <tbody>
         <tr
             v-for="p in products"
             :key="p.id"
             @click="editProduct(p)"
-            :class="{ 'archived-product-row': p.is_archived }"
+            :class="{ 'archived-product-row': p.is_archived, 'last-opened-record': isLastOpened(p.id) }"
             style="cursor: pointer;"
         >
-          <td>
+          <template v-for="column in columns" :key="column.key">
+<template v-if="column.key === 'name'"><td>
             <div class="d-flex align-items-center gap-2">
               <span>{{ p.name }}</span>
-              <span v-if="p.is_archived" class="badge rounded-pill text-bg-secondary">Archived</span>
+              <span v-if="p.is_archived" class="badge rounded-pill text-bg-secondary">{{ $t('Archived') }}</span>
             </div>
             <div v-if="p.is_archived" class="small text-muted mt-1">
                 {{ $t('Archived') }} {{ formatDate(p.archived_at) }}<span v-if="p.archived_by"> {{ $t('by') }} {{ p.archived_by }}</span>
             </div>
-          </td>
-          <td>{{ p.sku }}</td>
-          <td class="d-none d-md-table-cell">{{ p.category?.name ? $t(p.category.name) : '—' }}</td>
-          <td class="d-none d-md-table-cell">{{ p.unit?.name ? $t(p.unit.name) : '—' }}</td>
-          <td class="d-none d-md-table-cell">{{ p.supplier?.name || '—' }}</td>
-          <td v-if="canViewAnyProductPrice">
+          </td></template>
+<template v-if="column.key === 'sku'"><td>{{ p.sku }}</td></template>
+<template v-if="column.key === 'category'"><td class="d-none d-md-table-cell">{{ p.category?.name ? $t(p.category.name) : '—' }}</td></template>
+<template v-if="column.key === 'unit'"><td class="d-none d-md-table-cell">{{ p.unit?.name ? $t(p.unit.name) : '—' }}</td></template>
+<template v-if="column.key === 'supplier'"><td class="d-none d-md-table-cell">{{ p.supplier?.name || '—' }}</td></template>
+<template v-if="column.key === 'price'"><td v-if="canViewAnyProductPrice">
             <span v-if="canViewPurchasePrice">{{ formatMoney(p.purchase_price, '¥') }}</span>
             <span v-if="canViewPurchasePrice && canViewSalePrice"> / </span>
             <span v-if="canViewSalePrice">{{ formatMoney(p.sale_price, companyCurrencySymbol) }}</span>
-          </td>
-          <td class="actions-cell" @click.stop>
+          </td></template>
+<template v-if="column.key === 'actions'"><td data-column="actions" class="actions-cell" @click.stop>
             <div class="actions-group">
               <ChatShareButton type="product" :record-id="p.id" :title="p.name" compact />
               <button
@@ -106,38 +113,75 @@
                   v-if="p.is_archived && canManageProducts"
                   class="btn btn-sm btn-outline-primary"
                   @click.stop="restoreProduct(p.id)"
-              >Restore
-              </button>
+              >{{ $t('Restore') }} </button>
               <button
                   v-if="p.is_archived && isCompanyAdmin"
                   class="btn btn-sm btn-outline-danger"
                   @click.stop="permanentlyDeleteProduct(p.id)"
-              >Delete permanently
-              </button>
+              >{{ $t('Delete permanently') }} </button>
               <button
                   v-if="!p.is_archived && canManageProducts"
                   class="btn btn-sm btn-outline-secondary"
                   @click.stop="archiveProduct(p.id)"
-              >Archive
-              </button>
+              >{{ $t('Archive') }} </button>
               <button
                   v-if="!p.is_archived && !p.has_history && canManageProducts"
                   class="btn btn-sm btn-danger"
                   @click.stop="deleteProduct(p.id)"
-              >Delete
-              </button>
+              >{{ $t('Delete') }} </button>
             </div>
-          </td>
-        </tr>
+          </td></template>
+<td v-if="column.key === 'purchase_price'">{{ formatMoney(p.purchase_price, '¥') || '—' }}</td>
+<td v-if="column.key === 'sale_price'">{{ formatMoney(p.sale_price, companyCurrencySymbol) || '—' }}</td>
+</template>
+</tr>
         <tr v-if="isLoading">
-          <td :colspan="productTableColumnCount" class="text-center text-muted">Loading...</td>
+          <td :colspan="columns.length" class="text-center text-muted">{{ $t('Loading...') }}</td>
         </tr>
         <tr v-else-if="!products.length">
-          <td :colspan="productTableColumnCount" class="text-center text-muted">No products found.</td>
+          <td :colspan="columns.length" class="text-center text-muted">{{ $t('No products found.') }} <HelpNextStep v-if="canManageProducts" topic="products" /></td>
         </tr>
         </tbody>
       </table>
-    </div>
+
+      </template>
+      <template #mobile>
+        <MobileRecordCard :class="{'last-opened-record': isLastOpened(p.id)}" v-for="p in products" :key="p.id" :title="p.name" :subtitle="p.supplier?.name" :muted="p.is_archived" @open="editProduct(p)">
+          <template #status><span v-if="p.is_archived" class="badge rounded-pill text-bg-secondary">{{ $t('Archived') }}</span></template>
+          <template v-if="canViewAnyProductPrice" #amount><span v-if="canViewPurchasePrice" class="d-block">{{ formatMoney(p.purchase_price, '¥') }}</span><span v-if="canViewSalePrice" class="d-block">{{ formatMoney(p.sale_price, companyCurrencySymbol) }}</span></template>
+          <span class="record-facts"><span>{{ $t('SKU') }}: {{ p.sku || '—' }}</span><span v-if="p.category?.name">{{ $t(p.category.name) }}</span></span>
+          <template #actions><ChatShareButton type="product" :record-id="p.id" :title="p.name" compact />
+              <button
+                  v-if="p.image"
+                  class="btn btn-sm btn-secondary"
+                  @click.stop="showImage(p.image)"
+              >Фото
+              </button>
+              <button
+                  v-if="p.is_archived && canManageProducts"
+                  class="btn btn-sm btn-outline-primary"
+                  @click.stop="restoreProduct(p.id)"
+              >{{ $t('Restore') }} </button>
+              <button
+                  v-if="p.is_archived && isCompanyAdmin"
+                  class="btn btn-sm btn-outline-danger"
+                  @click.stop="permanentlyDeleteProduct(p.id)"
+              >{{ $t('Delete permanently') }} </button>
+              <button
+                  v-if="!p.is_archived && canManageProducts"
+                  class="btn btn-sm btn-outline-secondary"
+                  @click.stop="archiveProduct(p.id)"
+              >{{ $t('Archive') }} </button>
+              <button
+                  v-if="!p.is_archived && !p.has_history && canManageProducts"
+                  class="btn btn-sm btn-danger"
+                  @click.stop="deleteProduct(p.id)"
+              >{{ $t('Delete') }} </button></template>
+        </MobileRecordCard>
+        <div v-if="isLoading" class="text-center text-muted py-3" role="status">{{ $t('Loading...') }}</div>
+        <div v-else-if="!products.length" class="text-center text-muted py-3">{{ $t('No products found.') }} <HelpNextStep v-if="canManageProducts" topic="products" /></div>
+      </template>
+    </TableLayout>
 
     <div class="d-flex justify-content-between align-items-center mt-3 mb-4" v-if="totalCount">
       <div class="text-muted small">
@@ -196,7 +240,7 @@
         <transition name="modal-fade">
           <div class="modal-content" v-if="imageModalUrl">
             <div class="modal-header">
-              <h6 class="modal-title">Image Preview</h6>
+              <h6 class="modal-title">{{ $t('Image Preview') }}</h6>
               <button
                   type="button"
                   class="btn-close"
@@ -222,6 +266,12 @@
 </template>
 
 <script>
+import { askAction, showNotice } from '../utils/confirmDelete';
+import {useLastOpenedRecord} from '../composables/useLastOpenedRecord';
+import ColumnMoveControls from '../components/ColumnMoveControls.vue';
+import MobileRecordCard from '../components/MobileRecordCard.vue';
+import TableLayout from '../components/TableLayout.vue';
+import { confirmDelete } from '../utils/confirmDelete';
 import axios from '../axios';
 import ChatShareButton from '../components/ChatShareButton.vue';
 import debounce from 'lodash/debounce';
@@ -245,8 +295,9 @@ import {
 const TABLE_STATE_KEY = 'products-table-state';
 
 export default {
+  setup() { return useLastOpenedRecord('products'); },
   name: 'ProductView',
-  components: { ChatShareButton, AutocompleteInput, ProductAddEditModal, ProductHistoryModal },
+  components: { ColumnMoveControls, MobileRecordCard, TableLayout, ChatShareButton, AutocompleteInput, ProductAddEditModal, ProductHistoryModal },
   data() {
     return {
       products: [],
@@ -315,11 +366,22 @@ export default {
         try {
           const { data } = await axios.get(`/api/products/${value}/`);
           if (String(this.$route.query.chatRecord) === String(value)) this.editProduct(data);
-        } catch { alert('Товар недоступен или у вас нет прав на просмотр.'); }
+        } catch { showNotice('Товар недоступен или у вас нет прав на просмотр.'); }
       },
     },
   },
   computed: {
+    tableColumnDefinitions() { return [
+      {key:'name',label:'Name'},
+      {key:'sku',label:'SKU'},
+      {key:'category',label:'Category'},
+      {key:'unit',label:'Unit'},
+      {key:'supplier',label:'Supplier'},
+      {key:'price',label:this.productPriceHeader,available:this.canViewAnyProductPrice},
+      {key:'actions',label:'Actions'},
+      {key:'purchase_price',label:'Purchase price',defaultVisible:false,available:this.canViewPurchasePrice},
+      {key:'sale_price',label:'Sale price',defaultVisible:false,available:this.canViewSalePrice}
+    ]; },
     totalPages() {
       return pageMeta(this.page, this.totalCount, this.pageSize).totalPages;
     },
@@ -413,7 +475,7 @@ export default {
         this.applyProductsResponse(res.data);
       } catch (e) {
         console.error(e);
-        alert('Unable to load products');
+        showNotice('Unable to load products');
       } finally {
         this.isLoading = false;
       }
@@ -561,6 +623,7 @@ export default {
       }
     },
     editProduct(item) {
+      this.markOpened(item.id);
       this.productForm = this.productToForm(item);
       this.isEdit = true;
       this.showModal = true;
@@ -635,7 +698,7 @@ export default {
           .join('\n');
     },
     async deleteProduct(id) {
-      if (confirm('Delete this product permanently?')) {
+      if (await confirmDelete('Delete this product permanently?')) {
         try {
           await axios.delete(`/api/products/${id}/`);
           clearCacheByPrefix('products:');
@@ -643,12 +706,12 @@ export default {
           this.totalCount = Math.max(0, this.totalCount - 1);
           this.showToast('Product deleted');
         } catch (error) {
-          alert(this.formatApiError(error));
+          showNotice(this.formatApiError(error));
         }
       }
     },
     async archiveProduct(id) {
-      if (confirm('Move this product to archive?')) {
+      if (await askAction('Move this product to archive?')) {
         try {
           const { data } = await axios.post(`/api/products/${id}/archive/`);
           clearCacheByPrefix('products:');
@@ -661,7 +724,7 @@ export default {
           }
           this.showToast('Product archived');
         } catch (error) {
-          alert(this.formatApiError(error));
+          showNotice(this.formatApiError(error));
         }
       }
     },
@@ -678,11 +741,11 @@ export default {
         }
         this.showToast('Product restored');
       } catch (error) {
-        alert(this.formatApiError(error));
+        showNotice(this.formatApiError(error));
       }
     },
     async permanentlyDeleteProduct(id) {
-      if (confirm('Permanently delete this product? This action cannot be undone.')) {
+      if (await confirmDelete('Permanently delete this product? This action cannot be undone.')) {
         try {
           await axios.delete(`/api/products/${id}/permanent-delete/`);
           clearCacheByPrefix('products:');
@@ -690,7 +753,7 @@ export default {
           this.totalCount = Math.max(0, this.totalCount - 1);
           this.showToast('Product deleted');
         } catch (error) {
-          alert(this.formatApiError(error));
+          showNotice(this.formatApiError(error));
         }
       }
     },

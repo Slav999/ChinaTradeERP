@@ -2,9 +2,10 @@
   <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top shadow-sm">
     <div class="container d-flex align-items-center justify-content-between">
       <!-- Logo -->
-      <RouterLink to="/" class="navbar-brand">
+      <button type="button" class="navbar-brand border-0 bg-transparent p-0" :title="helpLabel" :aria-label="helpLabel" @click="showHelp">
         <img :src="logo" alt="Logo" class="logo-img" />
-      </RouterLink>
+        <i class="bi bi-question-circle text-secondary ms-1 small" aria-hidden="true"></i>
+      </button>
 
       <!-- Бургер справа (виден только на <lg) -->
       <button
@@ -14,7 +15,7 @@
         data-bs-target="#navbarNav"
         aria-controls="navbarNav"
         aria-expanded="false"
-        aria-label="Toggle navigation"
+        :aria-label="$t('Toggle navigation')"
       >
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -29,7 +30,7 @@
                 :class="{ 'section-active': isSectionActive('/supplier-orders') }"
             >
               <i class="bi bi-truck fs-4"></i>
-              <div class="small mt-1 d-none d-lg-block">Supplier Orders</div>
+              <div class="small mt-1 d-none d-lg-block">{{ $t('Supplier Orders') }}</div>
             </RouterLink>
           </li>
           <li v-if="canViewCustomerOrders" class="nav-item mx-lg-3">
@@ -39,7 +40,7 @@
                 :class="{ 'section-active': isSectionActive('/customer-orders') }"
             >
               <i class="bi bi-cart-check fs-4"></i>
-              <div class="small mt-1 d-none d-lg-block">Customer Orders</div>
+              <div class="small mt-1 d-none d-lg-block">{{ $t('Customer Orders') }}</div>
             </RouterLink>
           </li>
           <li v-if="canViewSupplierOrders" class="nav-item mx-lg-3">
@@ -57,7 +58,7 @@
                 :class="{ 'section-active': isSectionActive('/products') }"
             >
               <i class="bi bi-box-seam fs-4"></i>
-              <div class="small mt-1 d-none d-lg-block">Products</div>
+              <div class="small mt-1 d-none d-lg-block">{{ $t('Products') }}</div>
             </RouterLink>
           </li>
           <li v-if="canViewWarehouse" class="nav-item mx-lg-3">
@@ -67,7 +68,7 @@
                 :class="{ 'section-active': isSectionActive('/warehouse') }"
             >
               <i class="bi bi-boxes fs-4"></i>
-              <div class="small mt-1 d-none d-lg-block">Warehouse</div>
+              <div class="small mt-1 d-none d-lg-block">{{ $t('Warehouse') }}</div>
             </RouterLink>
           </li>
           <li v-if="canViewCounterparties" class="nav-item mx-lg-3">
@@ -77,7 +78,7 @@
                 :class="{ 'section-active': isSectionActive('/counterparty') }"
             >
               <i class="bi bi-people fs-4"></i>
-              <div class="small mt-1 d-none d-lg-block">Counterparties</div>
+              <div class="small mt-1 d-none d-lg-block">{{ $t('Counterparties') }}</div>
             </RouterLink>
           </li>
           <li class="nav-item mx-lg-3">
@@ -93,7 +94,7 @@
                 <img v-if="avatarSrc" :src="avatarSrc" class="nav-avatar" alt="Profile" />
                 <span v-else class="nav-avatar avatar-placeholder">{{ initials }}</span>
               </span>
-              <div class="small mt-1 d-none d-lg-block">Profile</div>
+              <div class="small mt-1 d-none d-lg-block">{{ $t('Profile') }}</div>
             </RouterLink>
           </li>
         </ul>
@@ -105,6 +106,7 @@
 <script>
 import axios, { AUTH_SESSION_KEY } from '../axios'
 import logo from '../assets/logo.png'
+import { openHelp, helpText } from '../help'
 import NotificationCenter from './NotificationCenter.vue'
 import { setLanguage } from '../i18n'
 import { accessState, hasPermission, PERMISSIONS, setCurrentUser } from '../access'
@@ -121,6 +123,7 @@ export default {
     }
   },
   computed: {
+    helpLabel() { return helpText('Помощь по системе', 'System help') },
     canViewSupplierOrders() {
       return hasPermission(PERMISSIONS.SUPPLIER_ORDERS_VIEW, accessState.user);
     },
@@ -153,6 +156,7 @@ export default {
     window.removeEventListener('profile-updated', this.handleProfileUpdated);
   },
   methods: {
+    showHelp() { openHelp() },
     readCachedProfile() {
       try {
         return JSON.parse(localStorage.getItem('current_user_profile')) || {};

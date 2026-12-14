@@ -6,6 +6,10 @@ from users.access import user_has_permission
 
 
 SENSITIVE_HISTORY_FIELDS = {
+    'counterparties.counterparty': {
+        'pricing.purchase.view': {'deposit_supplier'},
+        'pricing.sale.view': {'deposit_customer'},
+    },
     'products.product': {
         'pricing.purchase.view': {'purchase_price'},
         'pricing.cost.view': {'cost_price'},
@@ -16,14 +20,15 @@ SENSITIVE_HISTORY_FIELDS = {
     },
     'supplier_orders.supplierorder': {
         'pricing.purchase.view': {
-            'amount_cny', 'cny_to_local_rate', 'company_currency_code',
-            'company_currency_symbol', 'item_unit_price_cny', 'unit_price_cny',
+            'amount_cny', 'prepayment_amount_cny', 'prepayment_date','cny_to_local_rate', 'company_currency_code',
+            'company_currency_symbol', 'item_unit_price_cny', 'unit_price_cny', 'payment_receipt', 'deposit_applied', 'deposit_refunded',
         },
     },
     'customer_orders.customerorder': {
         'pricing.sale.view': {
             'discount_pct', 'item_unit_sale_price', 'unit_sale_price',
             'total_amount', 'amount_company_currency',
+            'customer_payment', 'sent_pdf', 'payment_attachment',
         },
     },
 }

@@ -1,3 +1,4 @@
+from supplier_orders.currency import product_purchase_amount, amount_in_cny
 """Filtered order exports; amounts follow the existing order API calculations."""
 from collections import defaultdict
 from datetime import date, datetime
@@ -353,11 +354,11 @@ def build_order_report(orders, filters, company, kind, *, include_financial=True
                 row += [defective, money(defect_rate)]
                 defective_quantities[unit] += defective
                 if include_financial:
-                    price = item.unit_price_cny if item.unit_price_cny is not None else product.purchase_price
+                    price = item.unit_price_cny if item.unit_price_cny is not None else product_purchase_amount(product, order)
                     price = price or ZERO
-                    cny = money(quantity * price)
-                    local = money(quantity * price * order.cny_to_local_rate)
-                    row += [price, cny, order.cny_to_local_rate, local, currency]
+                    cny = money(amount_in_cny(quantity * price, order))
+                    local = money(quantity * price * order.purchase_to_local_rate)
+                    row += [amount_in_cny(price, order), cny, order.cny_to_local_rate, local, currency]
                     cny_total += cny
             elif include_financial:
                 price = item.unit_sale_price if item.unit_sale_price is not None else product.sale_price
@@ -398,6 +399,11 @@ def build_order_report(orders, filters, company, kind, *, include_financial=True
     )
     finish_sheet(sheet, header, last_data_row, order_keys)
     style_totals(sheet, totals_title_row, sheet.max_row)
+    if supplier and orders.exclude(currency_code='CNY').exists():
+        for row in sheet.iter_rows():
+            for cell in row:
+                if cell.value == 'Total, CNY': cell.value = 'Итого в эквиваленте CNY' if company.language_code == 'ru' else 'Total, CNY equivalent'
+                elif cell.value == 'Unit price, CNY': cell.value = 'Цена в эквиваленте CNY' if company.language_code == 'ru' else 'Unit price, CNY equivalent'
     localize_workbook(workbook, company)
     buffer = BytesIO()
     workbook.save(buffer)

@@ -1,3 +1,4 @@
+from supplier_orders.currency import product_purchase_amount, validate_local_purchase_rate
 from collections import defaultdict
 from decimal import Decimal
 
@@ -93,7 +94,7 @@ def supplier_order_items_total_cny(order):
     for item in order.items.select_related('product'):
         unit_price = item.unit_price_cny
         if unit_price is None:
-            unit_price = item.product.purchase_price or Decimal('0.00')
+            unit_price = product_purchase_amount(item.product, order)
         total += (item.quantity or Decimal('0.00')) * (unit_price or Decimal('0.00'))
     return total.quantize(Decimal('0.01'))
 
@@ -119,12 +120,12 @@ def supplier_order_card(order, *, include_financial=True):
             total = order.amount_cny
         else:
             total = supplier_order_items_total_cny(order)
-        total_local = total * currency['cny_to_local_rate']
+        total_local = total * order.purchase_to_local_rate
         card.update({
             'total_amount': _money(total),
             'amount_original': _money(total),
-            'currency_original': 'CNY',
-            'currency_original_symbol': '¥',
+            'currency_original': order.currency_code,
+            'currency_original_symbol': '¥' if order.currency_code == 'CNY' else currency['company_currency_symbol'],
             'amount_company_currency': _money(total_local),
         })
     return card
@@ -225,7 +226,8 @@ def create_supplier_orders_for_customer_order(customer_order, user):
     if not items:
         raise SupplierOrderCreationError('Customer order has no positions.')
 
-    default_status = SupplierOrderStatus.objects.filter(company=customer_order.company).order_by('id').first()
+    from supplier_orders.workflow import initial_supplier_status
+    default_status = initial_supplier_status(customer_order.company)
     if not default_status:
         raise SupplierOrderCreationError('Supplier order status is not configured.')
 
@@ -274,7 +276,7 @@ def create_supplier_orders_for_customer_order(customer_order, user):
                     else:
                         new_items.append(SupplierOrderItem(
                             order=supplier_order,
-                            unit_price_cny=item_data['product'].purchase_price or Decimal('0.00'),
+                            unit_price_cny=product_purchase_amount(item_data['product'], supplier_order),
                             **item_data,
                         ))
                 if new_items:
@@ -298,6 +300,7 @@ def create_supplier_orders_for_customer_order(customer_order, user):
                 sync_supplier_order(supplier_order, user)
                 continue
 
+            validate_local_purchase_rate(customer_order.company, supplier_items[0].product.supplier)
             supplier_order = SupplierOrder.objects.create(
                 company=customer_order.company,
                 supplier_id=supplier_id,
@@ -314,7 +317,7 @@ def create_supplier_orders_for_customer_order(customer_order, user):
             SupplierOrderItem.objects.bulk_create([
                 SupplierOrderItem(
                     order=supplier_order,
-                    unit_price_cny=item_data['product'].purchase_price or Decimal('0.00'),
+                    unit_price_cny=product_purchase_amount(item_data['product'], supplier_order),
                     **item_data,
                 )
                 for item_data in merged_items
@@ -325,6 +328,8 @@ def create_supplier_orders_for_customer_order(customer_order, user):
             created_orders.append(supplier_order)
 
         sync_customer_order(customer_order, user)
+        from .planned_receipt import sync_customer_planned_receipt
+        sync_customer_planned_receipt(customer_order.pk, customer_order.company_id, user)
 
     return {
         'created': created_orders,

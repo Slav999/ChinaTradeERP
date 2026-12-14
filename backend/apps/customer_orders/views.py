@@ -1,7 +1,8 @@
+from django.db import transaction
 from core.order_analytics import analytics_response
 from core.order_reports import build_order_report
 from rest_framework.permissions import IsAuthenticated
-from rest_framework import viewsets, status
+from rest_framework import serializers, viewsets, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -31,11 +32,15 @@ from .services.create_supplier_orders import (
 )
 from django.conf import settings
 from django.core.mail import EmailMessage
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.utils import timezone
 from django.http import FileResponse
 from warehouse.services import sync_customer_order
 from users.access import user_has_permission
+from .payments import CustomerPaymentsMixin, payment_access, order_total
+from django.core.files.base import ContentFile
+from django.shortcuts import get_object_or_404
+import uuid
 
 
 def _require_permission(user, code):
@@ -43,7 +48,7 @@ def _require_permission(user, code):
         raise PermissionDenied('You do not have permission to perform this action.')
 
 
-class CustomerOrderViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
+class CustomerOrderViewSet(CustomerPaymentsMixin, BaseAuditViewSet, ChangeLogHistoryMixin):
     queryset = CustomerOrder.objects.all()
     serializer_class = CustomerOrderSerializer
     pagination_class = StandardResultsSetPagination
@@ -59,13 +64,20 @@ class CustomerOrderViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
         queryset = CustomerOrder.objects.filter(
             company=user_company
         ).select_related(
-            'customer', 'status', 'company'
+            'customer', 'status__company', 'company'
         )
+
+        if self.action == 'list' and user_has_permission(self.request.user, 'pricing.sale.view'):
+            queryset = queryset.prefetch_related(Prefetch('items', queryset=CustomerOrderItem.objects.select_related('product')))
 
         search = self.request.query_params.get('search', '').strip()
         customer_id = self.request.query_params.get('customer')
         customer_query = self.request.query_params.get('customer_query', '').strip()
         status_id = self.request.query_params.get('status')
+
+        if self.action in ('list','export') and self.request.query_params.get('supplier_receipt_date'):
+            date = serializers.DateField().run_validation(self.request.query_params['supplier_receipt_date'])
+            queryset = queryset.filter(supplier_orders__planned_receipt_date=date, supplier_orders__company=user_company).distinct()
 
         if search:
             queryset = queryset.filter(
@@ -107,23 +119,47 @@ class CustomerOrderViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
         )
 
     @action(detail=True, methods=['delete'], url_path=r'attachments/(?P<att_id>[^/.]+)')
+    @transaction.atomic
     def delete_attachment(self, request, pk=None, att_id=None):
         order = self.get_object()
         try:
             att = order.attachments.get(pk=att_id)
         except CustomerOrderAttachment.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        filename = att.file.name
+        financial = att.category != 'attachment'
+        if financial:
+            payment_access(request.user, manage=True)
+        filename = att.original_name or att.file.name
+        files = [file for file in (att.private_file, att.file) if file]
         att.delete()
         # log deletion
         CustomerOrderChangeLog.objects.create(
             customer_order=order,
-            field_name='attachment',
+            field_name='payment_attachment' if financial else 'attachment',
             old_value=filename,
             new_value='',
             changed_by=request.user,
         )
+        for file in files:
+            transaction.on_commit(lambda file=file: file.delete(save=False))
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=['get'], url_path=r'attachments/(?P<att_id>\d+)/download')
+    def download_attachment(self, request, pk=None, att_id=None):
+        order = self.get_object()
+        att = get_object_or_404(order.attachments, pk=att_id)
+        if att.category != 'attachment':
+            payment_access(request.user)
+        file = att.private_file or att.file
+        response = FileResponse(file.open('rb'), as_attachment=True, filename=att.original_name or file.name.rsplit('/', 1)[-1])
+        response['Cache-Control'] = 'private, no-store'
+        response['X-Content-Type-Options'] = 'nosniff'
+        return response
+
+    def perform_destroy(self, instance):
+        if instance.payments.exists():
+            raise serializers.ValidationError('Orders with payment history cannot be deleted. Cancel the order instead.')
+        super().perform_destroy(instance)
 
     @action(detail=True, methods=['post'])
     def send(self, request, pk=None):
@@ -157,8 +193,27 @@ class CustomerOrderViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
             to=[customer_email],
             reply_to=[order.company.work_email] if order.company.work_email else None,
         )
-        email.attach(f"order_{order.id}.pdf", pdf_data, "application/pdf")
-        email.send(fail_silently=False)
+        filename = f'Commercial_offer_{order.order_year}_{order.order_number}_{timezone.now():%Y%m%d_%H%M%S}_{uuid.uuid4().hex[:6]}.pdf'
+        snapshot = CustomerOrderAttachment(order=order, category='sent_pdf', original_name=filename,
+            document_amount=order_total(order), currency_code=order.company.base_currency_code, delivery_status='pending')
+        try:
+            snapshot.private_file.save(filename, ContentFile(pdf_data), save=False)
+            snapshot.save()
+        except Exception:
+            snapshot.private_file.delete(save=False)
+            raise
+        email.attach(filename, pdf_data, 'application/pdf')
+        try:
+            if email.send(fail_silently=False) != 1:
+                raise RuntimeError('Email was not accepted for delivery.')
+        except Exception:
+            snapshot.delivery_status = 'failed'
+            snapshot.save(update_fields=['delivery_status'])
+            return Response({'detail': 'Unable to confirm email delivery. The PDF is saved in files; check delivery before sending again.'}, status=502)
+        snapshot.delivery_status = 'sent'
+        snapshot.save(update_fields=['delivery_status'])
+        CustomerOrderChangeLog.objects.create(customer_order=order, changed_by=request.user, field_name='sent_pdf',
+            old_value='', new_value=f'{filename}; {snapshot.document_amount} {snapshot.currency_code}; {customer_email}')
 
         order.sent_at = timezone.now()
         order.updated_by = request.user
@@ -238,8 +293,10 @@ class CustomerOrderViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
         )
         sync_customer_order(order, self.request.user)
 
+    @transaction.atomic
     def perform_update(self, serializer):
-        obj = self.get_object()
+        obj = self.get_queryset().select_for_update(of=('self',)).get(pk=serializer.instance.pk)
+        serializer.instance = obj
         order = serializer.save(updated_by=self.request.user)
         self.log_changes(obj, order)
         sync_customer_order(order, self.request.user)

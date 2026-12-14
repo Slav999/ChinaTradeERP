@@ -2,6 +2,7 @@
   <div class="searchable-counterparty-select position-relative">
     <input
       :value="searchText"
+      :disabled="disabled"
       :placeholder="placeholder"
       class="form-control"
       :class="sizeClass"
@@ -15,7 +16,7 @@
       @keydown.esc="closeDropdown"
     />
     <ul
-      v-if="showDropdown && filteredOptions.length"
+      v-if="!disabled && showDropdown && filteredOptions.length"
       class="list-group position-absolute w-100 counterparty-suggestions-list"
     >
       <li
@@ -36,6 +37,7 @@ export default {
   name: 'SearchableCounterpartySelect',
   props: {
     modelValue: { type: [Number, String], default: '' },
+    disabled: { type: Boolean, default: false },
     options: { type: Array, default: () => [] },
     placeholder: { type: String, default: 'Select...' },
     size: { type: String, default: 'sm' },
@@ -152,11 +154,12 @@ export default {
 }
 
 .counterparty-suggestion {
+  font-size: 0.8125rem;
   cursor: pointer;
   white-space: normal;
   overflow-wrap: anywhere;
   line-height: 1.35;
-  padding: 0.4rem 0.55rem;
+  padding: 0.3rem 0.5rem;
 }
 
 .counterparty-suggestion:not(.active):hover {

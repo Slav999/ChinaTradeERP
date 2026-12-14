@@ -1,3 +1,4 @@
+from supplier_orders.currency import product_purchase_amount, amount_in_cny
 """Owner-facing analytics, independent of the order-list search and status."""
 from collections import defaultdict
 from decimal import Decimal
@@ -77,7 +78,9 @@ def add_amount_chart(
     if last_row < first_row:
         return
 
-    currency = 'CNY' if supplier else company.base_currency_code
+    currency = company.base_currency_code
+    if supplier:
+        currency = 'CNY equivalent' if company.language_code != 'ru' else 'эквивалент CNY'
     chart = BarChart()
     chart.type = 'bar'
     chart.style = 10
@@ -186,10 +189,10 @@ def build_analytics(orders, company, kind, filters, selected=None):
             entry['quantity'] += quantity
             entry['defective'] += defective
             if supplier:
-                price = item.unit_price_cny if item.unit_price_cny is not None else product.purchase_price
+                price = item.unit_price_cny if item.unit_price_cny is not None else product_purchase_amount(product, order)
                 amount = quantity * (price or ZERO)
-                entry['cny'] += money(amount)
-                entry['local'] += money(amount * order.cny_to_local_rate)
+                entry['cny'] += money(amount_in_cny(amount, order))
+                entry['local'] += money(amount * order.purchase_to_local_rate)
             else:
                 price = item.unit_sale_price if item.unit_sale_price is not None else product.sale_price
                 amount = quantity * (price or ZERO) * (Decimal('1') - (item.discount_pct or ZERO))
@@ -197,8 +200,8 @@ def build_analytics(orders, company, kind, filters, selected=None):
             subtotal += amount
         if supplier:
             amount = order.amount_cny if order.amount_cny is not None else money(subtotal)
-            group['cny'] += amount
-            group['local'] += money(amount * order.cny_to_local_rate)
+            group['cny'] += amount_in_cny(amount, order)
+            group['local'] += money(amount * order.purchase_to_local_rate)
         else:
             group['local'] += money(money(subtotal) * (Decimal('1') - (order.discount_pct or ZERO)))
 
@@ -353,6 +356,11 @@ def build_analytics(orders, company, kind, filters, selected=None):
     for column, width in widths.items():
         sheet.column_dimensions[column].width = width
     buffer = BytesIO()
+    if supplier and orders.exclude(currency_code='CNY').exists():
+        for row in sheet.iter_rows():
+            for cell in row:
+                if cell.value == 'Total, CNY': cell.value = 'Итого в эквиваленте CNY' if company.language_code == 'ru' else 'Total, CNY equivalent'
+                elif cell.value == 'Unit price, CNY': cell.value = 'Цена в эквиваленте CNY' if company.language_code == 'ru' else 'Unit price, CNY equivalent'
     localize_workbook(workbook, company)
     workbook.save(buffer)
     buffer.seek(0)

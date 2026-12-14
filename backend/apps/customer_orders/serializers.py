@@ -1,3 +1,4 @@
+from core.responsibility import ResponsibleOrderMixin
 from rest_framework import serializers
 from decimal import Decimal
 from .models import (
@@ -147,13 +148,19 @@ class CustomerOrderItemSerializer(serializers.ModelSerializer):
 
 class CustomerOrderAttachmentSerializer(serializers.ModelSerializer):
     file_name = serializers.SerializerMethodField()
+    file = serializers.SerializerMethodField()
 
     class Meta:
         model = CustomerOrderAttachment
-        fields = ('id', 'file', 'file_name', 'uploaded_at')
+        fields = ('id', 'file', 'file_name', 'uploaded_at', 'category', 'payment', 'document_amount', 'currency_code', 'delivery_status')
 
     def get_file_name(self, obj):
-        return obj.file.name.rsplit('/', 1)[-1]
+        return obj.original_name or obj.file.name.rsplit('/', 1)[-1]
+
+    def get_file(self, obj):
+        if obj.private_file:
+            return f'/api/customer-order/{obj.order_id}/attachments/{obj.pk}/download/'
+        return obj.file.url if obj.file else None
 
 
 class OrderCounterpartySummarySerializer(serializers.ModelSerializer):
@@ -162,7 +169,34 @@ class OrderCounterpartySummarySerializer(serializers.ModelSerializer):
         fields = ('id', 'name')
 
 
+def customer_order_items_subtotal(obj):
+    total = Decimal('0.00')
+    items = obj.items.all() if 'items' in getattr(obj, '_prefetched_objects_cache', {}) else obj.items.select_related('product').all()
+    for item in items:
+        unit_price = item.unit_sale_price
+        if unit_price is None:
+            unit_price = item.product.sale_price or Decimal('0.00')
+        quantity = item.quantity or Decimal('0.00')
+        line_discount = item.discount_pct or Decimal('0.0000')
+        total += unit_price * quantity * (Decimal('1.0000') - line_discount)
+    return total.quantize(Decimal('0.01'))
+
+
+
 class CustomerOrderListSerializer(serializers.ModelSerializer):
+    total_after_discount = serializers.SerializerMethodField()
+    currency_code = serializers.CharField(source='company.base_currency_code', read_only=True)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get('request')
+        if request and not user_has_permission(request.user, 'pricing.sale.view'):
+            self.fields.pop('total_after_discount', None)
+
+    def get_total_after_discount(self, obj):
+        subtotal = customer_order_items_subtotal(obj)
+        return (subtotal * (Decimal('1.0000') - (obj.discount_pct or Decimal('0.0000')))).quantize(Decimal('0.01'))
+
     customer = OrderCounterpartySummarySerializer(read_only=True)
     status = CustomerOrderStatusSerializer(read_only=True)
 
@@ -170,13 +204,15 @@ class CustomerOrderListSerializer(serializers.ModelSerializer):
         model = CustomerOrder
         fields = (
             'id', 'order_number', 'order_year', 'is_previous_year', 'created_at', 'customer',
-            'planned_receipt_date', 'shipment_date',
-            'shipping_code', 'status', 'sent_at',
+            'planned_receipt_date', 'production_due_date', 'shipment_date',
+            'shipping_code', 'status', 'sent_at', 'total_after_discount', 'currency_code',
         )
 
 
-class CustomerOrderSerializer(AuditFieldsMixinSerializer, serializers.ModelSerializer):
+class CustomerOrderSerializer(ResponsibleOrderMixin, AuditFieldsMixinSerializer, serializers.ModelSerializer):
     order_number = serializers.CharField(read_only=True)
+    production_due_date = serializers.DateField(read_only=True)
+    planned_receipt_date_from_suppliers = serializers.SerializerMethodField()
     status = CustomerOrderStatusSerializer(read_only=True)
     status_id = serializers.PrimaryKeyRelatedField(
         queryset=CustomerOrderStatus.objects.all(),
@@ -199,25 +235,19 @@ class CustomerOrderSerializer(AuditFieldsMixinSerializer, serializers.ModelSeria
         model = CustomerOrder
         fields = (
             'id', 'order_number', 'order_year', 'is_previous_year', 'created_at', 'updated_at', 'created_by', 'updated_by',
-            'status', 'status_id', 'customer', 'customer_id',
-            'planned_receipt_date', 'shipment_date', 'sent_at',
+            'responsible', 'responsible_id', 'status', 'status_id', 'customer', 'customer_id',
+            'planned_receipt_date', 'production_due_date', 'planned_receipt_date_from_suppliers', 'shipment_date', 'sent_at',
             'shipping_address', 'shipping_code', 'discount_pct',
             'customer_comment', 'internal_comment',
             'items', 'attachments',
             'subtotal_before_order_discount', 'order_discount_amount', 'total_after_discount',
         )
 
+    def get_planned_receipt_date_from_suppliers(self, obj):
+        return obj.supplier_orders.filter(company_id=obj.company_id).exists()
+
     def _items_subtotal(self, obj):
-        total = Decimal('0.00')
-        items = obj.items.select_related('product').all()
-        for item in items:
-            unit_price = item.unit_sale_price
-            if unit_price is None:
-                unit_price = item.product.sale_price or Decimal('0.00')
-            quantity = item.quantity or Decimal('0.00')
-            line_discount = item.discount_pct or Decimal('0.0000')
-            total += unit_price * quantity * (Decimal('1.0000') - line_discount)
-        return total.quantize(Decimal('0.01'))
+        return customer_order_items_subtotal(obj)
 
     def get_subtotal_before_order_discount(self, obj):
         return self._items_subtotal(obj)
@@ -264,6 +294,7 @@ class CustomerOrderSerializer(AuditFieldsMixinSerializer, serializers.ModelSeria
         data = super().to_representation(instance)
         request = self.context.get('request')
         if request and not user_has_permission(request.user, 'pricing.sale.view'):
+            data['attachments'] = [att for att in data.get('attachments', []) if att['category'] == 'attachment']
             for field_name in (
                 'discount_pct', 'subtotal_before_order_discount',
                 'order_discount_amount', 'total_after_discount',
@@ -278,6 +309,8 @@ class CustomerOrderSerializer(AuditFieldsMixinSerializer, serializers.ModelSeria
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if isinstance(self.instance, CustomerOrder) and self.instance.supplier_orders.filter(company_id=self.instance.company_id).exists():
+            self.fields['planned_receipt_date'].read_only = True
         request = self.context.get('request')
         if request and not user_has_permission(request.user, 'pricing.sale.view'):
             for field_name in (
@@ -321,6 +354,8 @@ class CustomerOrderSerializer(AuditFieldsMixinSerializer, serializers.ModelSeria
         return order
 
     def update(self, instance, validated_data):
+        if validated_data.get('customer', instance.customer).pk != instance.customer_id and instance.payments.exists():
+            raise serializers.ValidationError({'customer_id': 'The customer cannot be changed after payment operations.'})
         items_data = validated_data.pop('items', None)
         old_values = {k: getattr(instance, k) for k in validated_data.keys()}
 

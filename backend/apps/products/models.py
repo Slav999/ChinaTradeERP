@@ -76,12 +76,12 @@ class CompanySettings(models.Model):
         related_name='product_settings',
     )
     cny_to_local_rate = models.DecimalField(
-        "CNY → Local Rate", max_digits=12, decimal_places=2,
+        "CNY → Local Rate", max_digits=18, decimal_places=6,
         default=DEFAULT_COMPANY_SETTINGS['cny_to_local_rate'],
         help_text="Local currency units per 1 CNY"
     )
     usd_to_local_rate = models.DecimalField(
-        "USD → Local Rate", max_digits=12, decimal_places=2,
+        "USD → Local Rate", max_digits=18, decimal_places=6,
         default=DEFAULT_COMPANY_SETTINGS['usd_to_local_rate'],
         help_text="Local currency units per 1 USD"
     )

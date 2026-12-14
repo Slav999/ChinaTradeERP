@@ -1,5 +1,6 @@
 <template>
   <div ref="root" class="status-select" :class="{ 'status-select-sm': size === 'sm' }">
+    <div class="status-current-row">
     <button
       type="button"
       class="status-select-toggle"
@@ -18,6 +19,8 @@
       </span>
       <span class="status-select-caret"></span>
     </button>
+    <HelpHint v-if="selectedStatus" :status="selectedStatus" :kind="kind" />
+    </div>
 
     <div v-if="isOpen" class="status-select-menu">
       <button
@@ -28,9 +31,8 @@
       >
         {{ placeholder }}
       </button>
+      <div v-for="status in statuses.filter(status => !status.is_retired)" :key="status.id" class="status-option-row">
       <button
-        v-for="status in statuses"
-        :key="status.id"
         type="button"
         class="status-select-item"
         :class="{ active: String(status.id) === String(modelValue) }"
@@ -42,6 +44,8 @@
         ></span>
         <span class="status-select-item-name">{{ status.display_name || status.name }}</span>
       </button>
+      <HelpHint :status="status" :kind="kind" class="me-2" />
+      </div>
     </div>
   </div>
 </template>
@@ -50,6 +54,7 @@
 export default {
   name: 'StatusSelect',
   props: {
+    kind: { type: String, default: '' },
     modelValue: {
       type: [String, Number],
       default: '',
@@ -142,13 +147,16 @@ export default {
   position: relative;
   width: 100%;
 }
+.status-current-row { display: flex; align-items: center; gap: .2rem; }
+.status-current-row .status-select-toggle { flex: 1; min-width: 0; }
 .status-select-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 38px;
-  padding: 0.375rem 0.75rem;
+  min-height: 31px;
+  padding: 0.25rem 0.5rem;
+  font-size: .875rem;
   border: 1px solid #ced4da;
   border-radius: 0.375rem;
   background: #fff;
@@ -213,12 +221,16 @@ export default {
   align-items: center;
   width: 100%;
   gap: 0.55rem;
-  padding: 0.45rem 0.65rem;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
   border: 0;
   background: transparent;
   color: #212529;
   text-align: left;
 }
+.status-option-row { display: flex; align-items: center; }
+.status-option-row .status-select-item { min-width: 0; }
 .status-select-item:hover,
 .status-select-item.active {
   background: #f1f5f9;

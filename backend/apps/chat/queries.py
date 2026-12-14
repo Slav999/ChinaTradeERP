@@ -5,6 +5,7 @@ from .models import Message, Participant
 from .references import message_search_condition, reference_queryset
 from .serializers import employee_data
 from .services import active_member, owner_id
+from .availability import availability_map, away_data
 
 
 def integer(params, name, default=None, minimum=0, maximum=None):
@@ -34,22 +35,24 @@ def membership_rows(user):
     ).filter(Q(is_hidden=False) | Q(last_id__isnull=False))
 
 
-def notification_row(member):
+def notification_row(member, quiet=False):
     return {'id': member.conversation_id, 'revision': member.conversation.revision,
-            'unread_count': member.unread or int(member.is_marked_unread), 'unread_mention_count': member.unread_mentions or 0,
+            'unread_count': 0 if quiet else (member.unread or int(member.is_marked_unread)), 'unread_mention_count': 0 if quiet else (member.unread_mentions or 0),
             'is_marked_unread': member.is_marked_unread,
             'last_incoming_message_id': member.incoming_id, 'last_mention_message_id': member.mention_id,
-            'notification_mode': member.notification_mode}
+            'notification_mode': 'off' if quiet else member.notification_mode, 'is_pinned':member.is_pinned}
 
 
-def conversation_data(member, user, compact=False):
-    row = notification_row(member)
+def conversation_data(member, user, compact=False, away=None):
+    away = availability_map(member.conversation.company_id) if away is None else away
+    row = notification_row(member, quiet=user.pk in away)
     if compact:
         return row
     room = member.conversation
     people = [employee_data(p.user) for p in room.participants.all()]
+    unavailable = next((away_data(away[p['id']]) for p in people if p['id'] != user.pk and p['id'] in away), None) if not room.is_group else None
     row.update({'title': room.title if room.is_group else next((p['name'] for p in people if p['id'] != user.pk), 'Чат'),
-                'is_group': room.is_group, 'created_by_id': room.created_by_id, 'owner_id': owner_id(room),
+                'is_group': room.is_group, 'created_by_id': room.created_by_id, 'owner_id': owner_id(room), 'unavailable':unavailable,
                 'participants': people, 'history_after_id': member.hidden_before_id, 'last_read_id': member.last_read_id,
                 'is_archived': member.is_archived, 'last_text': 'Сообщение удалено' if member.last_deleted else (member.last_text or '')[:160],
                 'last_message_deleted': bool(member.last_deleted),
@@ -75,8 +78,10 @@ def related_members(request, members=None):
 def list_conversations(request, related=False):
     user = request.user
     all_members = membership_rows(user)
-    notifications = [notification_row(member) for member in all_members]
-    payload = {'unread_count': sum(row['unread_count'] for row in notifications), 'notifications': notifications}
+    away = availability_map(user.company_id)
+    notifications = [notification_row(member, quiet=user.pk in away) for member in all_members]
+    payload = {'unread_count': sum(row['unread_count'] for row in notifications), 'notifications': notifications,
+        'availability':away_data(away[user.pk]) if user.pk in away else {'on_leave':False, 'substitute':None}}
     if request.query_params.get('compact') == '1':
         return {**payload, 'results': []}
     members = all_members
@@ -96,12 +101,12 @@ def list_conversations(request, related=False):
                                  Q(conversation__participants__user__username__icontains=search) | Q(matches_message=True)).distinct()
     offset = integer(request.query_params, 'offset', default=0, maximum=100000)
     limit = integer(request.query_params, 'limit', default=30, minimum=1, maximum=50)
-    page = list(members.order_by('-conversation__updated_at', '-conversation_id')
+    page = list(members.order_by('-is_pinned', '-conversation__updated_at', '-conversation_id')
                 .prefetch_related('conversation__participants__user')[offset:offset + limit + 1])
-    payload.update({'results': [conversation_data(member, user) for member in page[:limit]], 'total_count': members.count(),
+    payload.update({'results': [conversation_data(member, user, away=away) for member in page[:limit]], 'total_count': members.count(),
                     'has_more': len(page) > limit, 'next_offset': offset + min(limit, len(page))})
     selected_id = integer(request.query_params, 'selected_id', minimum=1)
     if selected_id:
         selected = all_members.prefetch_related('conversation__participants__user').filter(conversation_id=selected_id).first()
-        payload['selected'] = conversation_data(selected, user) if selected else None
+        payload['selected'] = conversation_data(selected, user, away=away) if selected else None
     return payload

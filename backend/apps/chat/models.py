@@ -22,6 +22,7 @@ class Conversation(models.Model):
 
 
 class Participant(models.Model):
+    is_pinned = models.BooleanField(default=False)
     conversation = models.ForeignKey(Conversation, related_name='participants', on_delete=models.CASCADE)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     last_read_id = models.PositiveBigIntegerField(default=0)
@@ -101,3 +102,13 @@ class ConversationEvent(models.Model):
 class StoragePolicy(models.Model):
     company = models.OneToOneField('users.Company', on_delete=models.CASCADE, related_name='chat_storage_policy')
     deleted_file_retention_days = models.PositiveIntegerField(default=30)
+
+
+class ChatAvailability(models.Model):
+    company = models.ForeignKey('users.Company', on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    on_leave = models.BooleanField(default=False)
+    substitute = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='chat_substitutions')
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['company', 'user'], name='chat_unique_availability')]

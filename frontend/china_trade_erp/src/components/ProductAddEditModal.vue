@@ -10,44 +10,42 @@
       <transition name="modal-fade">
         <div class="modal-content" v-if="visible">
           <div class="modal-header">
-            <h5 class="modal-title">{{ isEdit ? 'Edit Product' : 'Add Product' }}</h5>
+            <h5 class="modal-title">{{ isEdit ? $t('Edit Product') : $t('Add Product') }}</h5>
             <button type="button" class="btn-close" @click="$emit('close')"></button>
           </div>
           <div class="modal-body">
-            <div v-if="readOnly" class="alert alert-secondary py-2 mb-3">
-              Archived product is read-only. Restore it before editing.
-            </div>
+            <div v-if="readOnly" class="alert alert-secondary py-2 mb-3"> {{ $t('Archived product is read-only. Restore it before editing.') }} </div>
             <div v-if="isEdit" class="audit-info mb-3 p-3 bg-light rounded border" style="cursor: pointer;"
                  @click="$emit('open-history')">
               <div class="row">
                 <div class="col text-muted small">
-                  <strong>Created At:</strong> {{ formatDate(form.created_at) }}
+                  <strong>{{ $t('Created At:') }}</strong> {{ formatDate(form.created_at) }}
                 </div>
                 <div class="col text-muted small">
-                  <strong>Updated At:</strong> {{ formatDate(form.updated_at) }}
+                  <strong>{{ $t('Updated At:') }}</strong> {{ formatDate(form.updated_at) }}
                 </div>
               </div>
               <div class="row mt-2">
-                <div class="col text-muted small"><strong>Created By:</strong> {{ form.created_by || '—' }}</div>
-                <div class="col text-muted small"><strong>Updated By:</strong> {{ form.updated_by || '—' }}</div>
+                <div class="col text-muted small"><strong>{{ $t('Created By:') }}</strong> {{ $auditActor(form.created_by) }}</div>
+                <div class="col text-muted small"><strong>{{ $t('Updated By:') }}</strong> {{ $auditActor(form.updated_by) }}</div>
               </div>
             </div>
 
             <form @submit.prevent="save">
               <div class="row gy-3">
                 <div class="col-md-6">
-                  <label class="form-label">Name</label>
+                  <label class="form-label">{{ $t('Name') }}<span class="required-marker" aria-hidden="true">*</span></label>
                   <input v-model="form.name" type="text" class="form-control" :disabled="readOnly" required/>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">SKU</label>
+                  <label class="form-label">{{ $t('SKU') }}<span class="required-marker" aria-hidden="true">*</span></label>
                   <input v-model="form.sku" type="text" class="form-control" :disabled="readOnly" required/>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Category</label>
+                  <label class="form-label">{{ $t('Category') }}</label>
                   <div class="input-group">
                     <select v-model="form.category_id" class="form-select" :disabled="readOnly">
-                      <option disabled value="">Select category...</option>
+                      <option disabled value="">{{ $t('Select category...') }}</option>
                       <option v-for="c in categories" :key="c.id" :value="c.id">{{ $t(c.name) }}</option>
                     </select>
                     <IconButton icon="plus-lg" variant="outline-primary" :title="$t('Create new item')" :disabled="readOnly" @click="toggleQuickAdd('category')" />
@@ -56,19 +54,17 @@
                     <input
                         v-model.trim="quickForms.category.name"
                         class="form-control form-control-sm"
-                        placeholder="New category name"
+                        :placeholder="$t('New category name')"
                         @keydown.enter.prevent="createCategory"
                     />
-                    <button type="button" class="btn btn-sm btn-primary" :disabled="isCreatingReference" @click="createCategory">
-                      Add
-                    </button>
+                    <button type="button" class="btn btn-sm btn-primary" :disabled="isCreatingReference" @click="createCategory"> {{ $t('Add') }} </button>
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Unit</label>
+                  <label class="form-label">{{ $t('Unit') }}</label>
                   <div class="input-group">
                     <select v-model="form.unit_id" class="form-select" :disabled="readOnly">
-                      <option disabled value="">Select unit...</option>
+                      <option disabled value="">{{ $t('Select unit...') }}</option>
                       <option v-for="u in units" :key="u.id" :value="u.id">{{ $t(u.name) }}</option>
                     </select>
                     <IconButton icon="plus-lg" variant="outline-primary" :title="$t('Create new item')" :disabled="readOnly" @click="toggleQuickAdd('unit')" />
@@ -77,33 +73,31 @@
                     <input
                         v-model.trim="quickForms.unit.name"
                         class="form-control form-control-sm"
-                        placeholder="New unit name"
+                        :placeholder="$t('New unit name')"
                         @keydown.enter.prevent="createUnit"
                     />
-                    <button type="button" class="btn btn-sm btn-primary" :disabled="isCreatingReference" @click="createUnit">
-                      Add
-                    </button>
+                    <button type="button" class="btn btn-sm btn-primary" :disabled="isCreatingReference" @click="createUnit"> {{ $t('Add') }} </button>
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Supplier</label>
+                  <label class="form-label">{{ $t('Supplier') }}<span class="required-marker" aria-hidden="true">*</span></label>
                   <div class="input-group">
                     <select v-model="form.supplier_id" class="form-select" :disabled="readOnly" required>
-                      <option disabled value="">Select supplier...</option>
+                      <option disabled value="">{{ $t('Select supplier...') }}</option>
                       <option v-for="s in suppliers" :key="s.id" :value="s.id">{{ s.name }}</option>
                     </select>
                     <IconButton icon="plus-lg" variant="outline-primary" :title="$t('Create supplier')" :disabled="readOnly" @click="openSupplierModal" />
                   </div>
                 </div>
                 <div v-if="canViewPurchasePrice" class="col-md-6">
-                  <label class="form-label">Purchase Price</label>
+                  <label class="form-label">{{ $t('Purchase Price') }}</label>
                   <div class="input-group">
                     <span class="input-group-text">{{ purchaseCurrencySymbol }}</span>
-                    <input v-model.number="form.purchase_price" type="number" step="0.01" class="form-control" :disabled="readOnly || !canEditPurchasePrice"/>
+                    <input v-model.number="form.purchase_price" type="number" inputmode="decimal" step="0.01" class="money-input form-control" :disabled="readOnly || !canEditPurchasePrice"/>
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Weight per unit, kg</label>
+                  <label class="form-label">{{ $t('Weight per unit, kg') }} <HelpHint hint="unit-weight" /></label>
                   <input
                       v-model.number="form.weight_kg"
                       type="number"
@@ -114,7 +108,7 @@
                   />
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label d-block">Warehouse</label>
+                  <label class="form-label d-block">{{ $t('Warehouse') }} <HelpHint hint="stock-item" /></label>
                   <div class="form-check form-switch product-switch">
                     <input
                         id="product-is-stock-item"
@@ -123,14 +117,12 @@
                         type="checkbox"
                         :disabled="readOnly"
                     />
-                    <label class="form-check-label" for="product-is-stock-item">
-                      Warehouse item
-                    </label>
+                    <label class="form-check-label" for="product-is-stock-item"> {{ $t('Warehouse item') }} </label>
                   </div>
                 </div>
                 <template v-if="form.is_stock_item">
                   <div class="col-md-4">
-                    <label class="form-label">Minimum stock</label>
+                    <label class="form-label">{{ $t('Minimum stock') }} <HelpHint hint="minimum-stock" /></label>
                     <div class="input-group">
                       <input
                           v-model="form.minimum_stock_level"
@@ -139,26 +131,24 @@
                           min="0"
                           class="form-control"
                           :disabled="readOnly"
-                          placeholder="Not configured"
+                          :placeholder="$t('Not configured')"
                       />
                       <span class="input-group-text">{{ selectedUnitName }}</span>
                     </div>
-                    <div class="form-text">The quantity that should remain available in the warehouse.</div>
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Consumption calculation</label>
+                    <label class="form-label">{{ $t('Consumption calculation') }} <HelpHint hint="consumption-mode" /></label>
                     <select
                         v-model="form.consumption_calculation_mode"
                         class="form-select"
                         :disabled="readOnly"
                     >
-                      <option value="automatic">Automatic from shipments</option>
-                      <option value="manual">Manual</option>
+                      <option value="automatic">{{ $t('Automatic from shipments') }}</option>
+                      <option value="manual">{{ $t('Manual') }}</option>
                     </select>
-                    <div class="form-text">Automatic mode uses the history period configured for the company.</div>
                   </div>
                   <div v-if="form.consumption_calculation_mode === 'manual'" class="col-md-4">
-                    <label class="form-label">Average consumption per month</label>
+                    <label class="form-label">{{ $t('Average consumption per month') }} <HelpHint hint="monthly-consumption" /></label>
                     <div class="input-group">
                       <input
                           v-model="form.average_monthly_consumption"
@@ -171,10 +161,9 @@
                       />
                       <span class="input-group-text">{{ selectedUnitName }}</span>
                     </div>
-                    <div class="form-text">Used to forecast the balance by the next delivery.</div>
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Purchase batch</label>
+                    <label class="form-label">{{ $t('Purchase batch') }} <HelpHint hint="purchase-batch" /></label>
                     <div class="input-group">
                       <input
                           v-model="form.purchase_batch_size"
@@ -183,42 +172,35 @@
                           min="0.01"
                           class="form-control"
                           :disabled="readOnly"
-                          placeholder="Not configured"
+                          :placeholder="$t('Not configured')"
                       />
                       <span class="input-group-text">{{ selectedUnitName }}</span>
                     </div>
-                    <div class="form-text">Roll, box, or supplier lot used to round the suggested order.</div>
                   </div>
                 </template>
                 <div v-if="canViewCostPrice" class="col-md-6">
-                  <label class="form-label">{{ $t('Cost price') }}</label>
+                  <label class="form-label">{{ $t('Cost price') }} <HelpHint hint="product-cost" /></label>
                   <div class="form-control-plaintext fw-semibold">
                     {{ saleCurrencySymbol || '' }} {{ form.cost_price || 0 }}
                   </div>
-                  <div v-if="canViewCostBreakdown" class="form-text">{{ $t('Calculated from purchase price, exchange rates, logistics, internal costs and packaging.') }}</div>
-                  <div v-if="canViewCostBreakdown && form.applied_markup_pct !== null && form.applied_markup_pct !== undefined" class="form-text">
-                    {{ $t('Applied markup') }}: {{ formatPercent(form.applied_markup_pct) }}
-                    ({{ form.applied_markup_source === 'category' ? $t('product category') : $t('company settings') }})
-                  </div>
+
                 </div>
                 <div v-if="canViewSalePrice" class="col-md-6">
-                  <label class="form-label">{{ $t('Sale Price') }}</label>
+                  <label class="form-label">{{ $t('Sale Price') }} <HelpHint hint="automatic-price" :detail="canViewCostBreakdown && form.applied_markup_pct != null ? `${$t('Applied markup')}: ${formatPercent(form.applied_markup_pct)} (${$t(form.applied_markup_source === 'category' ? 'product category' : 'company settings')})` : ''" /></label>
                   <div class="input-group sale-price-group">
                     <span class="input-group-text">{{ saleCurrencySymbol || '-' }}</span>
                     <input
                         v-model.number="form.sale_price"
-                        type="number"
+                        type="number" inputmode="decimal"
                         step="0.01"
                         min="0"
-                        class="form-control sale-price-input"
+                        class="money-input form-control sale-price-input"
                         :readonly="readOnly || !canEditSalePrice"
                     />
                   </div>
-                  <div v-if="canEditSalePrice" class="form-text">{{ $t('Clear the price to calculate it automatically.') }}</div>
-                  <div v-else class="form-text">{{ $t('Only a company administrator can change the sale price.') }}</div>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">Image</label>
+                  <label class="form-label">{{ $t('Image') }}</label>
                   <input type="file" class="form-control" :disabled="readOnly" @change="handleImageUpload"/>
                   <div v-if="imagePreview" class="mt-2 text-center">
                     <img :src="imagePreview" class="img-fluid" style="max-height: 200px;"/>
@@ -232,8 +214,8 @@
               <ChatShareButton type="product" :record-id="Number(initialProduct.id)" :title="initialProduct.name" @shared="$emit('close')" />
               <RelatedChatsButton type="product" :record-id="Number(initialProduct.id)" :title="initialProduct.name" @opened="$emit('close')" />
             </div>
-            <button class="btn btn-secondary" @click="$emit('close')">Cancel</button>
-            <button v-if="!readOnly" class="btn btn-primary" @click="save">{{ isEdit ? 'Save' : 'Create' }}</button>
+            <button class="btn btn-secondary" @click="$emit('close')">{{ $t('Cancel') }}</button>
+            <button v-if="!readOnly" class="btn btn-primary" @click="save">{{ isEdit ? $t('Save') : $t('Create') }}</button>
           </div>
         </div>
       </transition>
@@ -251,67 +233,67 @@
       <transition name="modal-fade">
         <div class="modal-content" v-if="supplierModalVisible">
           <div class="modal-header">
-            <h5 class="modal-title">Add Counterparty</h5>
+            <h5 class="modal-title">{{ $t('Add Counterparty') }}</h5>
             <button type="button" class="btn-close" @click="closeSupplierModal"></button>
           </div>
           <div class="modal-body">
             <form @submit.prevent="createSupplier">
               <div class="row gy-3">
                 <div class="col-md-6">
-                  <label class="form-label">Name</label>
+                  <label class="form-label">{{ $t('Name') }}<span class="required-marker" aria-hidden="true">*</span></label>
                   <input v-model.trim="supplierForm.name" type="text" class="form-control" required/>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Region</label>
+                  <label class="form-label">{{ $t('Region') }}</label>
                   <select v-model="supplierForm.type" class="form-select">
-                    <option value="china">Chinese</option>
-                    <option value="local">Local</option>
+                    <option value="china">{{ $t('Chinese') }}</option>
+                    <option value="local">{{ $t('Local') }}</option>
                   </select>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">Roles</label>
+                  <label class="form-label">{{ $t('Roles') }}</label>
                   <div class="d-flex flex-wrap gap-3">
                     <div class="form-check">
                       <input id="quickSupplierIsSupplier" v-model="supplierForm.is_supplier" class="form-check-input" type="checkbox"/>
-                      <label class="form-check-label" for="quickSupplierIsSupplier">Supplier</label>
+                      <label class="form-check-label" for="quickSupplierIsSupplier">{{ $t('Supplier') }}</label>
                     </div>
                     <div class="form-check">
                       <input id="quickSupplierIsCustomer" v-model="supplierForm.is_customer" class="form-check-input" type="checkbox"/>
-                      <label class="form-check-label" for="quickSupplierIsCustomer">Customer</label>
+                      <label class="form-check-label" for="quickSupplierIsCustomer">{{ $t('Customer') }}</label>
                     </div>
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Unique Code</label>
+                  <label class="form-label">{{ $t('Unique Code') }}</label>
                   <input v-model.trim="supplierForm.unique_code" class="form-control"/>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Status</label>
+                  <label class="form-label">{{ $t('Status') }}</label>
                   <select v-model="supplierForm.status_id" class="form-select">
-                    <option value="">No status</option>
+                    <option value="">{{ $t('No status') }}</option>
                     <option v-for="status in counterpartyStatuses" :key="status.id" :value="status.id">
                       {{ status.display_name || status.name }}
                     </option>
                   </select>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Phone</label>
+                  <label class="form-label">{{ $t('Phone') }}</label>
                   <input v-model.trim="supplierForm.phone" class="form-control"/>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Email</label>
+                  <label class="form-label">{{ $t('Email') }}</label>
                   <input v-model.trim="supplierForm.email" type="email" class="form-control"/>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">Address</label>
+                  <label class="form-label">{{ $t('Address') }}</label>
                   <input v-model.trim="supplierForm.address" class="form-control"/>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">Source</label>
+                  <label class="form-label">{{ $t('Source') }}</label>
                   <input v-model.trim="supplierForm.source" class="form-control"/>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">QR Code Image</label>
+                  <label class="form-label">{{ $t('QR Code Image') }}</label>
                   <input type="file" class="form-control" accept="image/*" @change="handleSupplierQrUpload"/>
                   <div v-if="supplierQrPreview" class="supplier-qr-preview-box mt-2">
                     <img :src="supplierQrPreview" class="supplier-qr-preview" alt="QR preview"/>
@@ -321,9 +303,9 @@
             </form>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-secondary" @click="closeSupplierModal">Cancel</button>
+            <button class="btn btn-secondary" @click="closeSupplierModal">{{ $t('Cancel') }}</button>
             <button class="btn btn-primary" :disabled="isCreatingReference" @click="createSupplier">
-              {{ isCreatingReference ? 'Creating...' : 'Create' }}
+              {{ isCreatingReference ? $t('Creating...') : $t('Create') }}
             </button>
           </div>
         </div>
@@ -334,6 +316,7 @@
 </template>
 
 <script>
+import { askAction, showNotice } from '../utils/confirmDelete';
 import axios from '../axios';
 import IconButton from './IconButton.vue';
 import ChatShareButton from './ChatShareButton.vue';
@@ -443,11 +426,11 @@ export default {
     async createSupplier() {
       const name = this.supplierForm.name.trim();
       if (!name) {
-        alert('Please enter counterparty name');
+        showNotice('Please enter counterparty name');
         return;
       }
       if (!this.supplierForm.is_supplier && !this.supplierForm.is_customer) {
-        alert('Select at least one role: supplier or customer.');
+        showNotice('Select at least one role: supplier or customer.');
         return;
       }
       const payload = new FormData();
@@ -470,7 +453,7 @@ export default {
         this.$emit('reference-created', {type, item: data});
         return data;
       } catch (error) {
-        alert(this.formatApiError(error));
+        showNotice(this.formatApiError(error));
         return null;
       } finally {
         this.isCreatingReference = false;
@@ -503,37 +486,37 @@ export default {
         image: null,
       };
     },
-    validateForm() {
+    async validateForm() {
       if (!this.form.name?.trim()) {
-        alert('Please enter a product name');
+        showNotice('Please enter a product name');
         return false;
       }
       if (!this.form.sku?.trim()) {
-        alert('Please enter SKU');
+        showNotice('Please enter SKU');
         return false;
       }
       if (!this.form.supplier_id) {
-        alert('Please select a supplier');
+        showNotice('Please select a supplier');
         return false;
       }
       for (const field of ['minimum_stock_level', 'average_monthly_consumption', 'purchase_batch_size']) {
         const value = this.form[field];
         const minimum = field === 'purchase_batch_size' ? 0.01 : 0;
         if (value !== '' && value !== null && Number(value) < minimum) {
-          alert('Warehouse control quantities must be valid positive values.');
+          showNotice('Warehouse control quantities must be valid positive values.');
           return false;
         }
       }
       const salePriceEmpty = this.form.sale_price === '' || this.form.sale_price === null;
       if (!salePriceEmpty && Number(this.form.sale_price) < 0) {
-        alert(this.$t('Sale price cannot be negative.'));
+        showNotice(this.$t('Sale price cannot be negative.'));
         return false;
       }
       if (
         salePriceEmpty
         && (!this.form.weight_kg || Number(this.form.weight_kg) <= 0)
       ) {
-        return confirm(this.$t('Weight per unit is empty. Cost and automatic sale price will remain zero. Continue?'));
+        return await askAction(this.$t('Weight per unit is empty. Cost and automatic sale price will remain zero. Continue?'));
       }
       return true;
     },
@@ -559,7 +542,7 @@ export default {
           .join('\n');
     },
     async save() {
-      if (!this.validateForm()) return;
+      if (!await this.validateForm()) return;
       const fd = new FormData();
       const salePriceEmpty = this.form.sale_price === '' || this.form.sale_price === null;
       const automaticPrice = Number(this.form.automatic_sale_price || 0);
@@ -596,7 +579,7 @@ export default {
         this.$emit('saved', res.data);
       } catch (e) {
         console.error(e);
-        alert(this.formatApiError(e));
+        showNotice(this.formatApiError(e));
       }
     },
     handleImageUpload(e) {
@@ -710,7 +693,7 @@ export default {
   box-shadow: 0 0 0 0.2rem rgba(241, 196, 93, 0.18);
 }
 .product-switch {
-  min-height: 38px;
+  min-height: 31px;
   display: flex;
   align-items: center;
   gap: 0.45rem;

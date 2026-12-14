@@ -2,6 +2,8 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core import mail
+from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -26,6 +28,144 @@ class InvitationTestSetup:
 
 
 class InvitationLifecycleTests(InvitationTestSetup, APITestCase):
+    @patch('users.serializers.send_invitation_email')
+    def test_reinvite_disabled_employee_requires_sign_in_and_restores_new_role(self, send_email):
+        from users.access import ensure_default_access_structure
+        roles = ensure_default_access_structure(self.company)
+        employee = get_user_model().objects.create_user(
+            username='dismissed', email='dismissed@example.com',
+            password='StrongPass123', is_email_verified=True,
+        )
+        membership = CompanyMembership.objects.create(
+            user=employee, company=self.company, status=CompanyMembership.STATUS_DISABLED,
+            access_role=roles['Company admin'], role='admin',
+            disabled_at=timezone.now(), disabled_by=self.admin, disable_reason='Left',
+        )
+        response = self.client.post('/api/auth/invitations/', {
+            'email': employee.email, 'access_role': roles['Viewer'].pk,
+        })
+        self.assertEqual(response.status_code, 201, response.data)
+        token = send_email.call_args.args[1]
+        membership.refresh_from_db()
+        self.assertEqual(membership.status, CompanyMembership.STATUS_DISABLED)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.post('/api/auth/invitations/accept/', {'token': token}).status_code, 400)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.post('/api/auth/invitations/accept/', {'token': token}).status_code, 400)
+        self.client.force_authenticate(employee)
+        response = self.client.post('/api/auth/invitations/accept/', {'token': token})
+        self.assertEqual(response.status_code, 201, response.data)
+        membership.refresh_from_db()
+        employee.refresh_from_db()
+        self.assertEqual(CompanyMembership.objects.filter(user=employee, company=self.company).count(), 1)
+        self.assertEqual(membership.status, CompanyMembership.STATUS_ACTIVE)
+        self.assertEqual(membership.access_role_id, roles['Viewer'].pk)
+        self.assertEqual(employee.access_role_id, roles['Viewer'].pk)
+        self.assertFalse(employee.is_company_admin)
+        self.assertFalse(membership.is_company_admin)
+        self.assertIsNone(membership.disabled_at)
+        self.assertIsNone(membership.disabled_by_id)
+        self.assertEqual(membership.disable_reason, '')
+
+    @patch('users.serializers.send_invitation_email')
+    def test_reinvite_does_not_allow_admin_grant_by_non_creator(self, send_email):
+        from users.access import ensure_default_access_structure
+        roles = ensure_default_access_structure(self.company)
+        employee = get_user_model().objects.create_user(username='disabled', email='disabled@example.com')
+        CompanyMembership.objects.create(
+            user=employee, company=self.company, status=CompanyMembership.STATUS_DISABLED,
+        )
+        admin = get_user_model().objects.create_user(
+            username='delegate', email='delegate@example.com', company=self.company, is_company_admin=True,
+        )
+        self.client.force_authenticate(admin)
+        response = self.client.post('/api/auth/invitations/', {
+            'email': employee.email, 'access_role': roles['Company admin'].pk,
+        })
+        self.assertEqual(response.status_code, 403, response.data)
+        send_email.assert_not_called()
+
+    @override_settings(FRONTEND_URL='https://erp.example.com/', EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+    def test_response_and_email_use_the_same_configured_invitation_url(self):
+        response = self.client.post('/api/auth/invitations/', {
+            'email': 'new@example.com',
+        }, HTTP_X_FRONTEND_ORIGIN='https://untrusted.example.com')
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertTrue(response.data['accept_url'].startswith('https://erp.example.com/accept-invite?token='))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(response.data['accept_url'], mail.outbox[0].body)
+        self.assertEqual(mail.outbox[0].to, ['new@example.com'])
+
+    def test_accept_creates_verified_employee_with_invited_role(self):
+        from users.access import ensure_default_access_structure
+        role = ensure_default_access_structure(self.company)['Sales manager']
+        invitation = self.invite(access_role=role)
+        token = Invitation.build_token()
+        invitation.set_token(token)
+        invitation.save()
+        self.client.force_authenticate(None)
+        response = self.client.post('/api/auth/invitations/accept/', {
+            'token': token, 'username': 'new-employee',
+            'password': 'StrongPass123', 'password2': 'StrongPass123',
+        })
+        self.assertEqual(response.status_code, 201, response.data)
+        user = get_user_model().objects.get(email=invitation.email)
+        self.assertEqual(user.access_role_id, role.pk)
+        self.assertTrue(user.is_email_verified)
+        self.assertFalse(user.is_company_admin)
+        self.assertEqual(user.company_id, self.company.pk)
+        self.assertEqual(self.client.post('/api/auth/invitations/accept/', {
+            'token': token,
+        }).status_code, 400)
+
+    def test_invalid_or_taken_username_returns_validation_error(self):
+        invitation = self.invite()
+        token = Invitation.build_token()
+        invitation.set_token(token)
+        invitation.save()
+        self.client.force_authenticate(None)
+        for username in (self.admin.username, 'bad username', 'x' * 151):
+            with self.subTest(username=username):
+                response = self.client.post('/api/auth/invitations/accept/', {
+                    'token': token, 'username': username,
+                    'password': 'StrongPass123', 'password2': 'StrongPass123',
+                })
+                self.assertEqual(response.status_code, 400, response.data)
+                self.assertIn('username', response.data)
+                invitation.refresh_from_db()
+                self.assertEqual(invitation.status, Invitation.STATUS_PENDING)
+
+    def test_only_creator_can_demote_another_administrator(self):
+        from users.access import ensure_default_access_structure
+        roles = ensure_default_access_structure(self.company)
+        admins = []
+        for number in (1, 2):
+            user = get_user_model().objects.create_user(
+                username=f'other-admin-{number}', email=f'admin{number}@example.com',
+                company=self.company, is_company_admin=True,
+                access_role=roles['Company admin'],
+            )
+            membership = CompanyMembership.objects.create(
+                user=user, company=self.company, is_company_admin=True,
+                access_role=roles['Company admin'], role='admin',
+            )
+            admins.append((user, membership))
+        target, membership = admins[1]
+        url = f'/api/auth/employees/{membership.pk}/access-role/'
+        self.client.force_authenticate(admins[0][0])
+        response = self.client.patch(url, {'access_role': roles['Viewer'].pk})
+        self.assertEqual(response.status_code, 403, response.data)
+        membership.refresh_from_db()
+        target.refresh_from_db()
+        self.assertTrue(membership.is_company_admin)
+        self.assertTrue(target.is_company_admin)
+        self.client.force_authenticate(self.admin)
+        response = self.client.patch(url, {'access_role': roles['Viewer'].pk})
+        self.assertEqual(response.status_code, 200, response.data)
+        target.refresh_from_db()
+        self.assertFalse(target.is_company_admin)
+        self.assertEqual(target.access_role_id, roles['Viewer'].pk)
+
     def test_list_excludes_expired_and_other_company_invitations(self):
         expired = self.invite(expires_at=timezone.now() - timedelta(seconds=1))
         current = self.invite()

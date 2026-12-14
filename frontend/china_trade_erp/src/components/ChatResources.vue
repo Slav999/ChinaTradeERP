@@ -1,20 +1,20 @@
 <template>
   <div class="chat-resources">
-    <div class="d-flex justify-content-between align-items-center mb-2"><strong>{{ tab === 'pins' ? 'Закреплённые сообщения' : 'Поиск и материалы' }}</strong><button class="btn-close" aria-label="Закрыть материалы" @click="$emit('close')"></button></div>
+    <div class="d-flex justify-content-between align-items-center mb-2"><strong>{{ tab === 'pins' ? $chatT('Закреплённые сообщения') : $chatT('Поиск и материалы') }}</strong><button class="btn-close" :aria-label="$chatT('Закрыть материалы')" @click="$emit('close')"></button></div>
     <div class="resource-tabs"><button v-for="item in tabs" :key="item.id" :class="{ active: tab === item.id }" @click="tab = item.id">{{ item.label }}</button></div>
-    <input v-model="query" class="form-control form-control-sm my-2" :placeholder="tab === 'files' ? 'Название файла' : 'Поиск по переписке'" @input="scheduleSearch">
-    <p v-if="tab === 'references'" class="text-muted small">Отправленные в чат заказы, товары и контрагенты.</p>
+    <input v-model="query" class="form-control form-control-sm my-2" :placeholder="tab === 'files' ? $chatT('Название файла') : $chatT('Поиск по переписке')" @input="scheduleSearch">
+    <p v-if="tab === 'references'" class="text-muted small">{{ $chatT('Отправленные в чат заказы, товары и контрагенты.') }}</p>
     <p v-if="error" class="text-danger small" role="alert">{{ error }}</p>
-    <p v-if="loading && !items.length" class="text-muted small">Загрузка…</p>
-    <p v-else-if="tab === 'search' && !query.trim()" class="text-muted small">Введите текст, номер заказа или имя файла.</p>
-    <p v-else-if="!items.length" class="text-muted small">Ничего не найдено.</p>
+    <p v-if="loading && !items.length" class="text-muted small">{{ $chatT('Загрузка…') }}</p>
+    <p v-else-if="tab === 'search' && !query.trim()" class="text-muted small">{{ $chatT('Введите текст, номер заказа или имя файла.') }}</p>
+    <p v-else-if="!items.length" class="text-muted small">{{ $chatT('Ничего не найдено.') }}</p>
     <div class="resource-results">
       <article v-for="message in items" :key="message.id" class="resource-item">
-        <button class="resource-open" @click="$emit('jump', message.id)"><small data-i18n-skip>{{ message.sender_name }} · {{ date(message.created_at) }}</small><span v-if="message.text" data-i18n-skip>{{ message.text }}</span><span v-else-if="message.reference" data-i18n-skip>{{ chatReferenceTitle(message.reference, languageState.locale) }}</span><span v-else>Вложение</span></button>
+        <button class="resource-open" @click="$emit('jump', message.id)"><small data-i18n-skip>{{ message.sender_name }} · {{ date(message.created_at) }}</small><span v-if="message.text" data-i18n-skip>{{ message.text }}</span><span v-else-if="message.reference" data-i18n-skip>{{ chatReferenceTitle(message.reference, languageState.locale) }}</span><span v-else>{{ $chatT('Вложение') }}</span></button>
         <ChatAttachment v-for="attachment in tab === 'files' ? message.attachments : []" :key="attachment.id" :attachment="attachment" :room-id="roomId" :company-id="companyId" />
         <button v-if="message.reference && tab === 'references'" class="btn btn-sm btn-link px-0" :disabled="message.reference.unavailable" @click="$emit('reference', message.reference)"><span data-i18n-skip>{{ chatReferenceTitle(message.reference, languageState.locale) }}</span> <i class="bi bi-box-arrow-up-right"></i></button>
       </article>
-      <button v-if="hasMore" class="btn btn-sm btn-outline-secondary my-2" :disabled="loading" @click="load(true)">Показать ещё</button>
+      <button v-if="hasMore" class="btn btn-sm btn-outline-secondary my-2" :disabled="loading" @click="load(true)">{{ $chatT('Показать ещё') }}</button>
     </div>
   </div>
 </template>

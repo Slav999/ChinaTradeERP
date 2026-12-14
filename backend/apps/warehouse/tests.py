@@ -1323,7 +1323,18 @@ class StockControlTests(APITestCase):
         remaining = self.client.get('/api/notifications/').data['results']
         self.assertNotIn(alert_item['key'], {item['key'] for item in remaining})
 
-    def test_notification_feed_excludes_items_older_than_thirty_days(self):
+    def test_read_all_does_not_revive_expired_weekly_summary(self):
+        self.create_stock('OLD-WEEKLY', '40', '0', '0', '50', '20', '50')
+        self.client.force_authenticate(self.user)
+        self.client.get('/api/notifications/')
+        snapshots = StockControlSnapshot.objects.filter(company=self.company, source=StockControlSnapshot.SOURCE_SCHEDULED)
+        self.assertTrue(snapshots.exists())
+        snapshots.update(generated_at=timezone.now() - timedelta(days=15))
+        self.assertNotIn('stock_weekly', {item['kind'] for item in self.client.get('/api/notifications/').data['results']})
+        self.assertEqual(self.client.post('/api/notifications/read-all/').status_code, 200)
+        self.assertNotIn('stock_weekly', {item['kind'] for item in self.client.get('/api/notifications/').data['results']})
+
+    def test_active_stock_alert_survives_age_and_reading_but_not_resolution(self):
         product = self.create_stock('OLD-NOTICE', '40', '0', '0', '50', '20', '50')
         sync_critical_stock_alert(WarehouseStock.objects.get(product=product))
         StockAlert.objects.filter(product=product).update(
@@ -1334,7 +1345,13 @@ class StockControlTests(APITestCase):
         response = self.client.get('/api/notifications/')
 
         self.assertEqual(response.status_code, 200)
-        self.assertNotIn('stock_alert', {item['kind'] for item in response.data['results']})
+        self.assertIn('stock_alert', {item['kind'] for item in response.data['results']})
+        alert = StockAlert.objects.get(product=product)
+        self.client.post('/api/notifications/read/', {'kind': 'stock_alert', 'source_id': alert.pk})
+        visible = self.client.get('/api/notifications/').data['results']
+        self.assertTrue(any(item['kind'] == 'stock_alert' and item['is_read'] for item in visible))
+        StockAlert.objects.filter(pk=alert.pk).update(resolved_at=timezone.now())
+        self.assertNotIn('stock_alert', {item['kind'] for item in self.client.get('/api/notifications/').data['results']})
 
     def test_warehouse_list_can_filter_attention_statuses(self):
         self.create_status_examples()

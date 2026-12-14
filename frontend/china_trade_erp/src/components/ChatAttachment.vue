@@ -3,7 +3,7 @@
     <a v-if="preview" data-i18n-skip :href="preview" target="_blank" rel="noopener" :aria-label="attachment.name"><img :src="preview" :alt="attachment.name" @load="$emit('loaded')"></a>
     <button class="attachment-file" type="button" :disabled="loading" @click="download">
       <i :class="`bi bi-${attachment.is_image ? 'image' : 'file-earmark-text'}`"></i>
-      <span><strong data-i18n-skip>{{ attachment.name }}</strong><small>{{ (attachment.size / 1024).toFixed(0) }} КБ</small></span>
+      <span><strong data-i18n-skip>{{ attachment.name }}</strong><small>{{ (attachment.size / 1024).toFixed(0) }} {{ $chatT('КБ') }}</small></span>
       <i class="bi bi-download"></i>
     </button>
     <small v-if="error" class="text-danger">{{ error }}</small>

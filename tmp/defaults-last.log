@@ -1,0 +1,27 @@
+Using existing test database for alias 'default'...
+
+Found 23 test(s).
+System check identified no issues (0 silenced).
+..F....................
+======================================================================
+FAIL: test_form_round_trip_and_automatic_settings (core.test_defaults.DefaultsTests.test_form_round_trip_and_automatic_settings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_defaults.py", line 125, in test_form_round_trip_and_automatic_settings
+    self.save('stock',dict(stock_consumption_history_days=90,stock_delivery_lead_days=30,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           stock_timezone='',stock_weekly_control_enabled='on',stock_notification_weekday=0,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                           stock_notification_time='10:00'))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_defaults.py", line 34, in save
+    self.assertEqual(response.status_code,expected,section)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 != 302 : stock
+
+----------------------------------------------------------------------
+Ran 23 tests in 7.377s
+
+FAILED (failures=1)
+Preserving test database for alias 'default'...
+

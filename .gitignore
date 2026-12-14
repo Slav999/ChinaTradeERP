@@ -13,6 +13,8 @@ backend/.env
 backend/staticfiles/
 backend/media/
 backend/private_chat_files/
+backend/private_supplier_files/
+backend/runtime/
 
 # Node.js (Vue)
 node_modules/

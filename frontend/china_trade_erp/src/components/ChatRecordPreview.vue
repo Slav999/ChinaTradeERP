@@ -1,8 +1,8 @@
 <template>
   <div v-if="recordId" class="card border-primary-subtle mb-3" data-chat-ui>
     <div class="card-body">
-      <button class="btn-close float-end" aria-label="Закрыть карточку" @click="close"></button>
-      <small class="text-primary">Контрагент из переписки</small>
+      <button class="btn-close float-end" :aria-label="$chatT('Закрыть карточку')" @click="close"></button>
+      <small class="text-primary">{{ $chatT('Контрагент из переписки') }}</small>
       <div v-if="record"><strong data-i18n-skip>{{ record.name }}</strong><div class="small text-muted mt-1" data-i18n-skip>{{ [record.phone, record.email, record.address].filter(Boolean).join(' · ') }}</div></div>
       <div v-if="record" class="d-flex flex-wrap gap-2 mt-2">
         <ChatShareButton type="counterparty" :record-id="record.id" :title="record.name" />

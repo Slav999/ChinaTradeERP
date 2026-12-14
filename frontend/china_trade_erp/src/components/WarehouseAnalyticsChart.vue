@@ -11,7 +11,7 @@
           <strong>{{ isLoading ? '…' : `${formatNumber(total.quantity)}${total.unit ? ` ${total.unit}` : ''}` }}</strong>
         </div>
         <div>
-          <span>CNY</span>
+          <span>{{ $t('CNY') }}</span>
           <strong>{{ isLoading ? '…' : `¥ ${formatMoney(totals.total_cny)}` }}</strong>
         </div>
         <div>
@@ -23,7 +23,7 @@
 
     <div v-if="metric === 'quantity' && availableUnits.length > 1" class="analytics-unit-selector">
       <span>{{ $t('Unit') }}</span>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Quantity unit">
+      <div class="btn-group btn-group-sm" role="group" :aria-label="$t('Quantity unit')">
         <button
             v-for="unit in availableUnits"
             :key="unit || 'unspecified'"
@@ -46,7 +46,7 @@
     <div v-else-if="items.length === 1" class="analytics-single-product">
       <span v-if="items[0].sku" class="text-muted">{{ items[0].sku }} — </span>{{ items[0].product_name }}
     </div>
-    <div v-else class="analytics-chart-scroll" tabindex="0" role="region" aria-label="Warehouse product comparison">
+    <div v-else class="analytics-chart-scroll" tabindex="0" role="region" :aria-label="$t('Warehouse product comparison')">
       <div class="analytics-chart-wrap" :style="{ height: `${chartHeight}px` }">
         <Bar :data="chartData" :options="chartOptions" />
       </div>

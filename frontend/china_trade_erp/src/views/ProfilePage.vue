@@ -10,7 +10,7 @@
         </div>
 
         <div class="profile-title">
-          <div class="profile-kicker">Employee profile</div>
+          <div class="profile-kicker">{{ $t('Employee profile') }}</div>
           <h1>{{ displayName }}</h1>
           <div class="profile-subtitle">{{ profile.position || roleLabel }}</div>
           <div class="profile-badges">
@@ -18,7 +18,7 @@
             <span class="badge text-bg-primary">{{ roleLabel }}</span>
           </div>
           <div v-if="companyMemberships.length > 1" class="company-switch mt-3">
-            <label class="form-label mb-1">Active company</label>
+            <label class="form-label mb-1">{{ $t('Active company') }}</label>
             <select
                 class="form-select form-select-sm"
                 :value="profile.company_id"
@@ -37,28 +37,22 @@
               v-if="profile.is_company_admin"
               class="btn btn-outline-primary px-3"
               @click="openInviteModal"
-          >
-            Invite employee
-          </button>
+          > {{ $t('Invite employee') }} </button>
           <button
               v-if="profile.is_company_admin"
               class="btn btn-outline-primary px-3"
               @click="openSettingsModal"
-          >
-            Company settings
-          </button>
-          <button class="btn btn-primary px-3" @click="startEditing">
-            Edit profile
-          </button>
+          > {{ $t('Company settings') }} </button>
+          <button class="btn btn-primary px-3" @click="startEditing"> {{ $t('Edit profile') }} </button>
           <button class="btn btn-outline-danger px-3" :disabled="isLoggingOut" @click="logout">
-            {{ isLoggingOut ? 'Logging out...' : 'Logout' }}
+            {{ isLoggingOut ? $t('Logging out...') : 'Logout' }}
           </button>
         </div>
       </div>
 
       <div class="profile-section">
         <div class="section-title">
-          <h2>Contact information</h2>
+          <h2>{{ $t('Contact information') }}</h2>
         </div>
 
         <div class="profile-fields">
@@ -83,10 +77,10 @@
           <div class="modal-content" v-if="isEditing">
             <div class="modal-header">
               <div>
-                <h5 class="modal-title">Edit profile</h5>
-                <div class="text-muted small">Update your contact information and photo</div>
+                <h5 class="modal-title">{{ $t('Edit profile') }}</h5>
+                <div class="text-muted small">{{ $t('Update your contact information and photo') }}</div>
               </div>
-              <button type="button" class="btn-close" aria-label="Close" @click="cancelEditing"></button>
+              <button type="button" class="btn-close" :aria-label="$t('Close')" @click="cancelEditing"></button>
             </div>
             <form @submit.prevent="saveProfile">
               <div class="modal-body">
@@ -107,72 +101,66 @@
                       <img v-else-if="avatarSrc" :src="avatarSrc" class="profile-avatar" alt="Profile avatar" />
                       <div v-else class="profile-avatar avatar-placeholder">{{ initials }}</div>
                     </div>
-                    <label class="btn btn-sm btn-outline-primary avatar-action">
-                      Change photo
-                      <input type="file" accept="image/*" hidden @change="handleAvatarChange" />
+                    <label class="btn btn-sm btn-outline-primary avatar-action"> {{ $t('Change photo') }} <input type="file" accept="image/*" hidden @change="handleAvatarChange" />
                     </label>
-                    <div v-if="avatarPreview" class="avatar-hint">
-                      Drag photo, use mouse wheel to zoom
-                    </div>
+                    <HelpHint v-if="avatarPreview" :caption="$t('Change photo')" :content="$t('Drag photo, use mouse wheel to zoom')" />
                   </div>
 
                   <div class="row gy-3 profile-form">
                     <div class="col-md-4">
-                      <label class="form-label">First name</label>
+                      <label class="form-label">{{ $t('First name') }}</label>
                       <input v-model.trim="form.first_name" class="form-control" />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Last name</label>
+                      <label class="form-label">{{ $t('Last name') }}</label>
                       <input v-model.trim="form.last_name" class="form-control" />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Middle name</label>
+                      <label class="form-label">{{ $t('Middle name') }}</label>
                       <input v-model.trim="form.middle_name" class="form-control" />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Mobile phone</label>
+                      <label class="form-label">{{ $t('Mobile phone') }}</label>
                       <input v-model.trim="form.phone" class="form-control" />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Work email</label>
+                      <label class="form-label">{{ $t('Work email') }}</label>
                       <input v-model.trim="form.work_email" type="email" class="form-control" />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Personal email</label>
+                      <label class="form-label">{{ $t('Personal email') }}</label>
                       <input v-model.trim="form.personal_email" type="email" class="form-control" />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Department</label>
+                      <label class="form-label">{{ $t('Department') }}</label>
                       <input v-model.trim="form.department" class="form-control" />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Position</label>
+                      <label class="form-label">{{ $t('Position') }}</label>
                       <input v-model.trim="form.position" class="form-control" />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Interface language</label>
+                      <label class="form-label">{{ $t('Interface language') }}</label>
                       <select v-model="form.notification_language" class="form-select">
-                        <option value="ru">Russian</option>
-                        <option value="en">English</option>
+                        <option value="ru">{{ $t('Russian') }}</option>
+                        <option value="en">{{ $t('English') }}</option>
                       </select>
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Birth date</label>
+                      <label class="form-label">{{ $t('Birth date') }}</label>
                       <input v-model="form.birth_date" type="date" class="form-control" />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label">Hire date</label>
+                      <label class="form-label">{{ $t('Hire date') }}</label>
                       <input v-model="form.hire_date" type="date" class="form-control" />
                     </div>
                   </div>
                 </div>
               </div>
               <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" :disabled="isSaving" @click="cancelEditing">
-                  Cancel
-                </button>
+                <button type="button" class="btn btn-outline-secondary" :disabled="isSaving" @click="cancelEditing"> {{ $t('Cancel') }} </button>
                 <button type="submit" class="btn btn-primary px-4" :disabled="isSaving">
-                  {{ isSaving ? 'Saving...' : 'Save profile' }}
+                  {{ isSaving ? $t('Saving...') : $t('Save profile') }}
                 </button>
               </div>
             </form>
@@ -192,10 +180,10 @@
         <div class="modal-content" v-if="showInviteModal">
           <div class="modal-header">
             <div>
-              <h5 class="modal-title">Invite employee</h5>
+              <h5 class="modal-title">{{ $t('Invite employee') }}</h5>
           <div class="text-muted small">{{ $t('Add an employee to') }} {{ profile.company_name || $t('your company') }}</div>
             </div>
-            <button type="button" class="btn-close" aria-label="Close" @click="closeInviteModal"></button>
+            <button type="button" class="btn-close" :aria-label="$t('Close')" @click="closeInviteModal"></button>
           </div>
           <form @submit.prevent="sendInvitation">
             <div class="modal-body">
@@ -204,34 +192,30 @@
                     type="button"
                     :class="['btn btn-sm', inviteModalTab === 'invite' ? 'btn-primary' : 'btn-outline-primary']"
                     @click="inviteModalTab = 'invite'"
-                >
-                  Invite
-                </button>
+                > {{ $t('Invite') }} </button>
                 <button
                     type="button"
                     :class="['btn btn-sm', inviteModalTab === 'employees' ? 'btn-primary' : 'btn-outline-primary']"
                     @click="openEmployeesTab"
-                >
-                  Employees
-                </button>
+                > {{ $t('Employees') }} </button>
               </div>
 
               <div v-if="inviteModalTab === 'invite'">
               <div class="row gy-3">
                 <div class="col-md-3">
-                  <label class="form-label">First name</label>
+                  <label class="form-label">{{ $t('First name') }}</label>
                   <input v-model.trim="invitationForm.first_name" class="form-control" />
                 </div>
                 <div class="col-md-3">
-                  <label class="form-label">Last name</label>
+                  <label class="form-label">{{ $t('Last name') }}</label>
                   <input v-model.trim="invitationForm.last_name" class="form-control" />
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Employee email</label>
+                  <label class="form-label">{{ $t('Employee email') }}<span class="required-marker" aria-hidden="true">*</span></label>
                   <input v-model.trim="invitationForm.email" type="email" class="form-control" required />
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Access role</label>
+                  <label class="form-label">{{ $t('Access role') }} <HelpHint v-if="selectedInvitationRole?.description" :caption="$t('Access role')" :content="$t(selectedInvitationRole.description)" /><span class="required-marker" aria-hidden="true">*</span></label>
                   <select v-model="invitationForm.access_role" class="form-select" required>
                     <option disabled value="">{{ $t('Select role...') }}</option>
                     <option v-for="role in accessRoles" :key="role.id" :value="role.id">
@@ -240,7 +224,7 @@
                   </select>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label">Department</label>
+                  <label class="form-label">{{ $t('Department') }}</label>
                   <select v-model="invitationForm.department" class="form-select" data-i18n-skip>
                     <option :value="null">{{ $t('No department') }}</option>
                     <option v-for="department in departments" :key="department.id" :value="department.id">
@@ -249,7 +233,7 @@
                   </select>
                 </div>
                 <div class="col-12">
-                  <label class="form-label">Position</label>
+                  <label class="form-label">{{ $t('Position') }}</label>
                   <input v-model.trim="invitationForm.position" class="form-control" />
                 </div>
               </div>
@@ -264,12 +248,10 @@
 
               <div v-if="inviteModalTab === 'invite'" class="invitation-list mt-4">
                 <div class="d-flex align-items-center justify-content-between mb-2">
-                  <h6 class="mb-0">Pending invitations</h6>
+                  <h6 class="mb-0">{{ $t('Pending invitations') }}</h6>
                   <span class="text-muted small">{{ invitations.length }}</span>
                 </div>
-                <div v-if="!invitations.length" class="text-muted small">
-                  No pending invitations.
-                </div>
+                <div v-if="!invitations.length" class="text-muted small"> {{ $t('No pending invitations.') }} </div>
                 <div v-for="invitation in invitations" :key="invitation.id" class="invitation-item">
                   <div>
                     <div class="fw-semibold">{{ invitation.email }}</div>
@@ -293,7 +275,7 @@
 
               <div v-if="inviteModalTab === 'employees'" class="employee-list">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                  <h6 class="mb-0">Employees</h6>
+                  <h6 class="mb-0">{{ $t('Employees') }}</h6>
                   <div class="btn-group btn-group-sm">
                     <button
                         type="button"
@@ -312,8 +294,8 @@
                   </div>
                 </div>
 
-                <div v-if="isLoadingEmployees" class="text-muted small">Loading employees...</div>
-                <div v-else-if="!employees.length" class="text-muted small">No employees in this list.</div>
+                <div v-if="isLoadingEmployees" class="text-muted small">{{ $t('Loading employees...') }}</div>
+                <div v-else-if="!employees.length" class="text-muted small">{{ $t('No employees in this list.') }}</div>
                 <div v-for="employee in employees" :key="employee.id" class="employee-entry">
                   <div
                       :class="['employee-item', { selected: selectedEmployee?.id === employee.id }]"
@@ -366,19 +348,19 @@
                     </div>
                     <div class="employee-detail-grid">
                       <div>
-                        <div class="field-label">Phone</div>
+                        <div class="field-label">{{ $t('Phone') }}</div>
                         <div class="field-value">{{ selectedEmployee.phone || $t('not filled') }}</div>
                       </div>
                       <div>
-                        <div class="field-label">Work email</div>
+                        <div class="field-label">{{ $t('Work email') }}</div>
                         <div class="field-value">{{ selectedEmployee.work_email || $t('not filled') }}</div>
                       </div>
                       <div>
-                        <div class="field-label">Personal email</div>
+                        <div class="field-label">{{ $t('Personal email') }}</div>
                         <div class="field-value">{{ selectedEmployee.personal_email || $t('not filled') }}</div>
                       </div>
                       <div class="employee-role-field">
-                        <div class="field-label">Role</div>
+                        <div class="field-label">{{ $t('Role') }}</div>
                         <div v-if="selectedEmployee.status === 'active'" class="d-flex align-items-center gap-2">
                           <select v-model="selectedEmployeeRoleId" class="form-select form-select-sm">
                             <option v-for="role in accessRoles" :key="role.id" :value="role.id">
@@ -397,11 +379,11 @@
                         <div v-else class="field-value">{{ systemRoleName(selectedEmployee.access_role_name || selectedEmployee.role_display || selectedEmployee.role) }}</div>
                       </div>
                       <div>
-                        <div class="field-label">Department</div>
+                        <div class="field-label">{{ $t('Department') }}</div>
                         <div class="field-value">{{ departmentName({ name: selectedEmployee.department_name, translations: selectedEmployee.department_translations }) || $t('not filled') }}</div>
                       </div>
                       <div>
-                        <div class="field-label">Position</div>
+                        <div class="field-label">{{ $t('Position') }}</div>
                         <div class="field-value">{{ selectedEmployee.position || $t('not filled') }}</div>
                       </div>
                       <div v-if="selectedEmployee.status === 'disabled'">
@@ -409,7 +391,7 @@
                         <div class="field-value">{{ formatDate(selectedEmployee.disabled_at) || $t('not filled') }}</div>
                       </div>
                       <div v-if="selectedEmployee.status === 'disabled'">
-                        <div class="field-label">Reason</div>
+                        <div class="field-label">{{ $t('Reason') }}</div>
                         <div class="field-value">{{ selectedEmployee.disable_reason || $t('not filled') }}</div>
                       </div>
                     </div>
@@ -418,13 +400,13 @@
               </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-outline-secondary" @click="closeInviteModal">Cancel</button>
+              <button type="button" class="btn btn-outline-secondary" @click="closeInviteModal">{{ $t('Cancel') }}</button>
               <button
                   v-if="inviteModalTab === 'invite'"
                   class="btn btn-primary px-4"
                   :disabled="isSendingInvitation || Boolean(invitationAction)"
               >
-                {{ isSendingInvitation ? 'Sending...' : 'Send invitation' }}
+                {{ isSendingInvitation ? $t('Sending...') : $t('Send invitation') }}
               </button>
             </div>
           </form>
@@ -444,23 +426,23 @@
           <div class="modal-content" v-if="showSettingsModal">
             <div class="modal-header">
               <div>
-                <h5 class="modal-title">Company settings</h5>
+                <h5 class="modal-title">{{ $t('Company settings') }}</h5>
               <div class="text-muted small">{{ $t('Pricing settings for') }} {{ profile.company_name || $t('your company') }}</div>
               </div>
-              <button type="button" class="btn-close" aria-label="Close" @click="closeSettingsModal"></button>
+              <button type="button" class="btn-close" :aria-label="$t('Close')" @click="closeSettingsModal"></button>
             </div>
             <form @submit.prevent="saveCompanySettings">
               <div class="modal-body">
-                <div v-if="isLoadingSettings" class="text-muted">Loading settings...</div>
+                <div v-if="isLoadingSettings" class="text-muted">{{ $t('Loading settings...') }}</div>
                 <div v-else class="row gy-3">
                   <div class="col-md-6 country-picker">
-                    <label class="form-label">Country of business</label>
+                    <label class="form-label">{{ $t('Country of business') }} <HelpHint :caption="$t('Country of business')" :content="$t('Changing country updates the company currency, exchange rates, and default tax rate.')" /><span class="required-marker" aria-hidden="true">*</span></label>
                     <input
                       v-model="settingsCountrySearch"
                       type="text"
                       class="form-control"
                       required
-                      placeholder="Start typing a country..."
+                      :placeholder="$t('Start typing a country...')"
                       autocomplete="off"
                       @focus="showSettingsCountrySuggestions = true"
                       @input="onSettingsCountrySearchInput"
@@ -486,73 +468,71 @@
                         <span class="text-muted small ms-2">{{ country.code }}</span>
                       </button>
                     </div>
-                    <div class="form-text">Changing country updates the company currency, exchange rates, and default tax rate.</div>
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label">Currency</label>
+                    <label class="form-label">{{ $t('Currency') }}</label>
                     <input :value="settingsForm.company_currency_code || '-'" class="form-control" disabled />
                   </div>
                   <div class="col-md-3">
-                    <label class="form-label">Symbol</label>
+                    <label class="form-label">{{ $t('Symbol') }}</label>
                     <input :value="settingsForm.company_currency_symbol || '-'" class="form-control" disabled />
                   </div>
                   <div class="col-12">
                     <hr class="my-2" />
-                    <h6 class="mb-0">Company details for documents</h6>
+                    <h6 class="mb-0">{{ $t('Company details for documents') }} <HelpHint :caption="$t('Company details for documents')" :content="$t('Logo for order PDFs; China warehouse address for supplier orders.')" /></h6>
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Company language</label>
+                    <label class="form-label">{{ $t('Company language') }}</label>
                     <select v-model="settingsForm.company_language_code" class="form-select">
-                      <option value="ru">Russian</option>
-                      <option value="en">English</option>
+                      <option value="ru">{{ $t('Russian') }}</option>
+                      <option value="en">{{ $t('English') }}</option>
                     </select>
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Company logo</label>
+                    <label class="form-label">{{ $t('Company logo') }}</label>
                     <input type="file" accept="image/*" class="form-control" @change="handleCompanyLogoChange" />
                     <div v-if="companyLogoPreview || settingsForm.company_logo_url" class="company-logo-preview mt-2">
                       <img :src="companyLogoPreview || settingsForm.company_logo_url" alt="Company logo" />
                     </div>
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Work email</label>
+                    <label class="form-label">{{ $t('Work email') }}</label>
                     <input v-model.trim="settingsForm.company_work_email" type="email" class="form-control" />
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Company phone</label>
+                    <label class="form-label">{{ $t('Company phone') }}</label>
                     <input v-model.trim="settingsForm.company_phone" type="text" class="form-control" />
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">Company address</label>
+                    <label class="form-label">{{ $t('Company address') }}</label>
                     <textarea v-model.trim="settingsForm.company_address" class="form-control" rows="2"></textarea>
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">China warehouse address</label>
+                    <label class="form-label">{{ $t('China warehouse address') }} <HelpHint hint="china-address" /></label>
                     <textarea v-model.trim="settingsForm.company_china_warehouse_address" class="form-control" rows="2"></textarea>
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">Bank details</label>
+                    <label class="form-label">{{ $t('Your company bank details') }}</label>
                     <textarea v-model.trim="settingsForm.company_bank_details" class="form-control" rows="2"></textarea>
                   </div>
                   <div class="col-12">
                     <hr class="my-2" />
-                    <h6 class="mb-0">Warehouse stock control</h6>
-                    <div class="form-text">Each warehouse product can use a manual monthly value or an automatic value calculated from actual shipments.</div>
+                    <h6 class="mb-0">{{ $t('Warehouse stock control') }} <HelpHint :caption="$t('Warehouse stock control')" :content="$t('Delivery days and shipment history help forecast stock. Set the minimum and batch size on each product.')" /></h6>
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Average delivery lead, calendar days</label>
+                    <label class="form-label">{{ $t('Average delivery lead, calendar days') }} <HelpHint hint="stock-lead" /><span class="required-marker" aria-hidden="true">*</span></label>
                     <input v-model.number="settingsForm.stock_delivery_lead_days" type="number" min="1" max="365" class="form-control" required />
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Automatic consumption history</label>
+                    <label class="form-label">{{ $t('Automatic consumption history') }} <HelpHint hint="stock-history" /><span class="required-marker" aria-hidden="true">*</span></label>
                     <select v-model.number="settingsForm.stock_consumption_history_days" class="form-select" required>
-                      <option :value="30">30 days — reacts faster</option>
-                      <option :value="90">90 days — recommended</option>
-                      <option :value="180">180 days — more stable</option>
+                      <option :value="30">{{ $t('30 days — reacts faster') }}</option>
+                      <option :value="90">{{ $t('90 days — recommended') }}</option>
+                      <option :value="180">{{ $t('180 days — more stable') }}</option>
                     </select>
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Company time zone</label>
+                    <label class="form-label">{{ $t('Company time zone') }}<span class="required-marker" aria-hidden="true">*</span></label>
                     <select v-model="settingsForm.stock_timezone" class="form-select" required>
                       <option v-for="zone in timezoneOptions" :key="zone" :value="zone">{{ zone }}</option>
                     </select>
@@ -565,65 +545,64 @@
                           class="form-check-input"
                           type="checkbox"
                       />
-                      <label class="form-check-label" for="stock-weekly-control-enabled">Weekly warehouse stock notification</label>
+                      <label class="form-check-label" for="stock-weekly-control-enabled">{{ $t('Weekly warehouse stock notification') }}</label>
                     </div>
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">Notification day</label>
+                    <label class="form-label">{{ $t('Notification day') }}</label>
                     <select v-model.number="settingsForm.stock_notification_weekday" class="form-select" :disabled="!settingsForm.stock_weekly_control_enabled">
-                      <option :value="0">Monday</option>
-                      <option :value="1">Tuesday</option>
-                      <option :value="2">Wednesday</option>
-                      <option :value="3">Thursday</option>
-                      <option :value="4">Friday</option>
-                      <option :value="5">Saturday</option>
-                      <option :value="6">Sunday</option>
+                      <option :value="0">{{ $t('Monday') }}</option>
+                      <option :value="1">{{ $t('Tuesday') }}</option>
+                      <option :value="2">{{ $t('Wednesday') }}</option>
+                      <option :value="3">{{ $t('Thursday') }}</option>
+                      <option :value="4">{{ $t('Friday') }}</option>
+                      <option :value="5">{{ $t('Saturday') }}</option>
+                      <option :value="6">{{ $t('Sunday') }}</option>
                     </select>
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">Notification time</label>
+                    <label class="form-label">{{ $t('Notification time') }}</label>
                     <input v-model="settingsForm.stock_notification_time" type="time" class="form-control" :disabled="!settingsForm.stock_weekly_control_enabled" />
-                    <div class="form-text">The notification is created on the first app activity after this time.</div>
                   </div>
                   <div class="col-12">
                     <hr class="my-2" />
-                    <h6 class="mb-0">Pricing settings</h6>
+                    <h6 class="mb-0">{{ $t('Pricing settings') }} <HelpHint :caption="$t('Pricing settings')" :content="$t('Use your company rates and delivery tariff. These settings update automatic product prices.')" /></h6>
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">CNY to local rate</label>
-                    <input v-model="settingsForm.cny_to_local_rate" type="number" step="0.01" min="0" class="form-control" required />
+                    <label class="form-label">{{ $t('CNY to local rate') }} <HelpHint hint="rate-cny" /><span class="required-marker" aria-hidden="true">*</span></label>
+                    <input v-model="settingsForm.cny_to_local_rate" type="number" inputmode="decimal" step="0.000001" min="0.000001" class="money-input form-control" required />
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">USD to local rate</label>
-                    <input v-model="settingsForm.usd_to_local_rate" type="number" step="0.01" min="0" class="form-control" required />
+                    <label class="form-label">{{ $t('USD to local rate') }} <HelpHint hint="rate-usd" /><span class="required-marker" aria-hidden="true">*</span></label>
+                    <input v-model="settingsForm.usd_to_local_rate" type="number" inputmode="decimal" step="0.000001" min="0.000001" class="money-input form-control" required />
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Logistics USD/kg</label>
-                    <input v-model="settingsForm.logistics_cost_per_kg_usd" type="number" step="0.01" min="0" class="form-control" required />
+                    <label class="form-label">{{ $t('Logistics USD/kg') }} <HelpHint hint="delivery-tariff" /><span class="required-marker" aria-hidden="true">*</span></label>
+                    <input v-model="settingsForm.logistics_cost_per_kg_usd" type="number" inputmode="decimal" step="0.01" min="0" class="money-input form-control" required />
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Internal logistics, %</label>
-                    <input v-model="settingsForm.internal_logistics_pct" type="number" step="0.01" min="0" class="form-control" required />
+                    <label class="form-label">{{ $t('Internal logistics, %') }} <HelpHint hint="internal-logistics" /><span class="required-marker" aria-hidden="true">*</span></label>
+                    <input v-model="settingsForm.internal_logistics_pct" type="number" inputmode="decimal" step="0.01" min="0" class="money-input form-control" required />
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Retail tax, %</label>
-                    <input v-model="settingsForm.retail_tax_pct" type="number" step="0.01" min="0" class="form-control" required />
+                    <label class="form-label">{{ $t('Retail tax, %') }} <HelpHint hint="sale-tax" /><span class="required-marker" aria-hidden="true">*</span></label>
+                    <input v-model="settingsForm.retail_tax_pct" type="number" inputmode="decimal" step="0.01" min="0" class="money-input form-control" required />
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Acquiring fee, %</label>
-                    <input v-model="settingsForm.acquiring_pct" type="number" step="0.01" min="0" class="form-control" required />
+                    <label class="form-label">{{ $t('Acquiring fee, %') }} <HelpHint hint="acquiring" /><span class="required-marker" aria-hidden="true">*</span></label>
+                    <input v-model="settingsForm.acquiring_pct" type="number" inputmode="decimal" step="0.01" min="0" class="money-input form-control" required />
                   </div>
                   <div class="col-md-4">
-                    <label class="form-label">Packaging fee, %</label>
-                    <input v-model="settingsForm.packaging_pct" type="number" step="0.01" min="0" class="form-control" required />
+                    <label class="form-label">{{ $t('Packaging fee, %') }} <HelpHint hint="packaging" /><span class="required-marker" aria-hidden="true">*</span></label>
+                    <input v-model="settingsForm.packaging_pct" type="number" inputmode="decimal" step="0.01" min="0" class="money-input form-control" required />
                   </div>
                   <div class="col-md-6">
-                    <label class="form-label">{{ $t('Markup, %') }}</label>
-                    <input v-model="settingsForm.margin_pct" type="number" step="0.01" min="0" class="form-control" required />
+                    <label class="form-label">{{ $t('Markup, %') }} <HelpHint hint="markup" /><span class="required-marker" aria-hidden="true">*</span></label>
+                    <input v-model="settingsForm.margin_pct" type="number" inputmode="decimal" step="0.01" min="0" class="money-input form-control" required />
                   </div>
                   <div class="col-12">
                     <hr class="my-2" />
-                    <h6 class="mb-0">Directories</h6>
+                    <h6 class="mb-0">{{ $t('Directories') }}</h6>
                   </div>
                   <div
                     v-for="directory in settingsDirectories"
@@ -666,50 +645,40 @@
                       <div class="form-text mb-2">
                         {{ selectedSettingsDirectoryItem(directory.type) ? $t('Editing selected item') : $t('Creating new item') }}
                       </div>
-                      <div class="directory-edit-grid" :class="{ 'directory-edit-grid-status': directory.isStatus || directory.isTranslated }">
+                      <div class="directory-edit-grid" :class="{ 'directory-edit-grid-status': directory.isStatus || directory.isTranslated, 'directory-edit-grid-single-status': directory.isStatus || directory.isTranslated }">
                         <input
                           v-if="!directory.isStatus && !directory.isTranslated"
                           v-model.trim="settingsDirectoryForms[directory.type].name"
                           type="text"
                           class="form-control form-control-sm"
-                          placeholder="Name"
+                          :placeholder="$t('Name')"
                         />
-                        <template v-else>
-                          <div>
-                            <label class="form-label small mb-1">{{ $t('Russian name') }}</label>
-                            <input
-                              v-model.trim="settingsDirectoryForms[directory.type].translations.ru"
-                              type="text"
-                              class="form-control form-control-sm"
-                              :placeholder="$t('Russian name')"
-                            />
-                          </div>
-                          <div>
-                            <label class="form-label small mb-1">{{ $t('English name') }}</label>
-                            <input
-                              v-model.trim="settingsDirectoryForms[directory.type].translations.en"
-                              type="text"
-                              class="form-control form-control-sm"
-                              :placeholder="$t('English name')"
-                            />
-                          </div>
-                        </template>
+                        <div v-else-if="directory.isStatus || directory.isTranslated" class="directory-status-name">
+                          <label class="form-label small mb-1" :for="`status-name-${directory.type}`">{{ $t('Name') }} <HelpHint v-if="directory.isStatus" :status="selectedSettingsDirectoryItem(directory.type)" :kind="{ supplierOrderStatus: 'supplier', customerOrderStatus: 'customer', counterpartyStatus: 'counterparty' }[directory.type]" /></label>
+                          <input :id="`status-name-${directory.type}`" v-model.trim="settingsDirectoryForms[directory.type].translations[directoryLanguage]" type="text" class="form-control form-control-sm" :placeholder="$t('Name')" />
+                          <details :key="`${directory.type}-${directory.selectedId || 'new'}-${directoryLanguage}`" class="directory-translation mt-2">
+                            <summary>{{ $t(settingsDirectoryForms[directory.type].translations[otherDirectoryLanguage] ? 'Edit translation' : 'Add translation') }}</summary>
+                            <label class="form-label small mt-2 mb-1" :for="`status-translation-${directory.type}`">{{ $t(otherDirectoryLanguage === 'en' ? 'English name' : 'Russian name') }}</label>
+                            <input :id="`status-translation-${directory.type}`" v-model.trim="settingsDirectoryForms[directory.type].translations[otherDirectoryLanguage]" type="text" class="form-control form-control-sm" :placeholder="$t('Optional')" />
+                          </details>
+                        </div>
                         <input
                           v-if="directory.hasColor"
                           v-model="settingsDirectoryForms[directory.type].color"
                           type="color"
                           class="form-control form-control-color form-control-sm"
-                          title="Color"
+                          :title="$t('Color')"
                         />
                         <input
                           v-if="directory.hasMargin"
                           v-model="settingsDirectoryForms[directory.type].margin_pct"
-                          type="number"
+                          type="number" inputmode="decimal"
                           step="0.01"
                           min="0"
-                          class="form-control form-control-sm"
+                          class="money-input form-control form-control-sm"
                           :placeholder="$t('Markup, %')"
                         />
+                        <HelpHint v-if="directory.hasMargin" hint="category-markup" />
                       </div>
                       <div class="d-flex mt-2">
                         <button
@@ -743,11 +712,9 @@
                 </div>
               </div>
               <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" :disabled="isSavingSettings" @click="closeSettingsModal">
-                  Cancel
-                </button>
+                <button type="button" class="btn btn-outline-secondary" :disabled="isSavingSettings" @click="closeSettingsModal"> {{ $t('Cancel') }} </button>
                 <button class="btn btn-primary px-4" :disabled="isSavingSettings || isLoadingSettings">
-                  {{ isSavingSettings ? 'Saving...' : 'Save settings' }}
+                  {{ isSavingSettings ? $t('Saving...') : $t('Save settings') }}
                 </button>
               </div>
             </form>
@@ -764,6 +731,8 @@
 </template>
 
 <script>
+import { askReason, showNotice } from '../utils/confirmDelete';
+import { confirmDelete } from '../utils/confirmDelete';
 import axios, { clearClientSession } from '../axios';
 import { clearCacheByPrefix } from '../utils/pageCache';
 import IconButton from '../components/IconButton.vue';
@@ -883,6 +852,8 @@ export default {
     };
   },
   computed: {
+    directoryLanguage() { return languageState.locale === 'en' ? 'en' : 'ru'; },
+    otherDirectoryLanguage() { return this.directoryLanguage === 'ru' ? 'en' : 'ru'; },
     displayName() {
       const fullName = [this.profile.first_name, this.profile.last_name].filter(Boolean).join(' ');
       return fullName || this.profile.username || 'Profile';
@@ -928,6 +899,9 @@ export default {
         && this.selectedEmployeeRoleId
         && Number(this.selectedEmployeeRoleId) !== Number(this.selectedEmployee.access_role)
       );
+    },
+    selectedInvitationRole() {
+      return this.accessRoles.find(role => Number(role.id) === Number(this.invitationForm.access_role));
     },
     timezoneOptions() {
       const fallback = ['UTC', 'Asia/Almaty', 'Asia/Qyzylorda', 'Asia/Shanghai', 'Europe/Moscow', 'America/New_York'];
@@ -1071,7 +1045,7 @@ export default {
           this.selectedEmployeeRoleId = this.selectedEmployee?.access_role || '';
         }
       } catch (error) {
-        alert(this.formatError(error.response?.data) || 'Unable to load employees.');
+        showNotice(this.formatError(error.response?.data) || 'Unable to load employees.');
       } finally {
         this.isLoadingEmployees = false;
       }
@@ -1093,7 +1067,7 @@ export default {
         const index = this.employees.findIndex(employee => employee.id === data.id);
         if (index >= 0) this.employees.splice(index, 1, data);
       } catch (error) {
-        alert(this.formatError(error.response?.data) || this.$t('Unable to update employee role.'));
+        showNotice(this.formatError(error.response?.data) || this.$t('Unable to update employee role.'));
       } finally {
         this.isSavingEmployeeRole = false;
       }
@@ -1101,7 +1075,7 @@ export default {
     async dismissEmployee(employee) {
       const employeeName = this.employeeName(employee);
       const companyName = this.profile.company_name || this.$t('this company');
-      const reason = prompt(
+      const reason = await askReason(
         `${this.$t('Dismiss employee')} ${employeeName} ${this.$t('from company')} ${companyName}?\n\n${this.$t('Reason')}:`,
       );
       if (reason === null) {
@@ -1114,7 +1088,7 @@ export default {
         });
         await this.fetchEmployees();
       } catch (error) {
-        alert(this.formatError(error.response?.data) || this.$t('Unable to dismiss employee.'));
+        showNotice(this.formatError(error.response?.data) || this.$t('Unable to dismiss employee.'));
       } finally {
         this.isDismissingEmployee = null;
       }
@@ -1270,6 +1244,9 @@ export default {
           displayName,
           color: item.color || '#0d6efd',
         };
+        if ((type.endsWith('Status') || type === 'department') && !this.settingsDirectoryForms[type].translations[this.directoryLanguage]) {
+          this.settingsDirectoryForms[type].translations[this.directoryLanguage] = displayName;
+        }
       }
     },
     departmentName(item) {
@@ -1310,6 +1287,7 @@ export default {
     },
     directoryFormHasName(type) {
       const form = this.settingsDirectoryForms[type];
+      if (type.endsWith('Status') || type === 'department') return Boolean(form.translations?.[this.directoryLanguage]?.trim());
       return (type.endsWith('Status') || type === 'department')
         ? Boolean(form.translations?.ru || form.translations?.en)
         : Boolean(form.name);
@@ -1349,7 +1327,7 @@ export default {
     async deleteSettingsReference(type, item) {
       const config = this.directoryConfig(type);
       const label = config.label.toLowerCase();
-      if (!confirm(`Delete ${label} "${item.name}"?`)) return;
+      if (!await confirmDelete(`${this.$t('Delete this record?')}\n«${item.name}»`)) return;
 
       this.isDeletingReference = `${type}-${item.id}`;
       this.settingsSuccess = '';
@@ -1576,7 +1554,7 @@ export default {
         }
         await this.fetchProfile();
       } catch (error) {
-        alert(this.formatError(error.response?.data) || 'Unable to switch company');
+        showNotice(this.formatError(error.response?.data) || 'Unable to switch company');
       } finally {
         this.isSwitchingCompany = false;
       }
@@ -1676,7 +1654,7 @@ export default {
         this.syncProfileForNav(data);
       } catch (error) {
         console.error(error.response?.data || error);
-        alert('Unable to save profile');
+        showNotice('Unable to save profile');
       } finally {
         this.isSaving = false;
       }
@@ -1912,7 +1890,7 @@ export default {
 }
 
 .profile-actions .btn {
-  min-height: 40px;
+  min-height: 31px;
   white-space: normal;
 }
 
@@ -2139,6 +2117,13 @@ export default {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: end;
 }
+
+.directory-edit-grid-single-status { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.directory-edit-grid-single-status > .directory-status-name { grid-column: auto; min-width: 0; }
+.directory-edit-grid-single-status input[type="color"] { margin-top: 1.4rem; }
+.directory-translation summary { color: #6c757d; font-size: .75rem; cursor: pointer; width: fit-content; }
+.directory-translation summary:hover { color: var(--bs-primary); }
+.directory-translation summary:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 3px; }
 
 @media (max-width: 575.98px) {
   .directory-edit-grid-status {

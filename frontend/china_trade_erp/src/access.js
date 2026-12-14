@@ -1,9 +1,11 @@
 import { reactive } from 'vue';
 import axios, { AUTH_SESSION_KEY } from './axios';
+import { setLanguage } from './i18n';
 
 export const PERMISSIONS = Object.freeze({
   SUPPLIER_ORDERS_VIEW: 'orders.supplier.view',
   SUPPLIER_ORDERS_MANAGE: 'orders.supplier.manage',
+  SUPPLIER_ORDERS_RECEIVE: 'orders.supplier.receive',
   CUSTOMER_ORDERS_VIEW: 'orders.customer.view',
   CUSTOMER_ORDERS_MANAGE: 'orders.customer.manage',
   COUNTERPARTIES_VIEW: 'counterparties.view',
@@ -48,6 +50,7 @@ export function setCurrentUser(user) {
   accessState.user = user || null;
   accessState.loaded = true;
   if (user) {
+    setLanguage(user.notification_language || user.company_language_code || 'ru');
     localStorage.setItem('current_user_profile', JSON.stringify(user));
   } else {
     localStorage.removeItem('current_user_profile');

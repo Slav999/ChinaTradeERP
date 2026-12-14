@@ -22,11 +22,16 @@ class ProductViewSet(BaseAuditViewSet, ChangeLogHistoryMixin):
     access_view_permission = 'products.view'
     access_manage_permission = 'products.manage'
 
+    @action(detail=False, methods=['get'])
+    def export(self, request):
+        from core.directory_exports import directory_export
+        return directory_export(request, self.filter_queryset(self.get_queryset()), "products")
+
     def get_queryset(self):
         queryset = Product.objects.filter(
             company=self.request.user.company
         ).select_related('category', 'unit', 'supplier')
-        if self.action == 'list':
+        if self.action in {'list', 'export'}:
             archive_status = self.request.query_params.get('archive_status', 'active')
             if archive_status == 'archived':
                 queryset = queryset.filter(is_archived=True)

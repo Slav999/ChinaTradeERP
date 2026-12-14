@@ -1,14 +1,12 @@
 <template>
   <div class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
     <div class="card invite-card p-4 shadow-sm">
-      <h2 class="text-center mb-2">Accept invitation</h2>
+      <h2 class="text-center mb-2">{{ $t('Accept invitation') }}</h2>
       <p v-if="invitation" class="text-center text-muted mb-4">
-        {{ invitation.company_name }} invited {{ invitation.email }}
+        {{ invitation.company_name }} {{ $t('invited') }} {{ invitation.email }}
       </p>
 
-      <div v-if="isLoading" class="text-center text-muted py-4">
-        Loading invitation...
-      </div>
+      <div v-if="isLoading" class="text-center text-muted py-4"> {{ $t('Loading invitation...') }} </div>
 
       <div v-else-if="loadError" class="alert alert-danger">
         {{ loadError }}
@@ -17,48 +15,43 @@
       <form v-else @submit.prevent="acceptInvitation">
         <div class="invite-summary mb-3">
           <div>
-            <span class="text-muted">Role</span>
+            <span class="text-muted">{{ $t('Role') }}</span>
             <strong>{{ invitation.access_role_display || invitation.role }}</strong>
           </div>
           <div v-if="invitation.department_display">
-            <span class="text-muted">Department</span>
+            <span class="text-muted">{{ $t('Department') }}</span>
             <strong>{{ invitation.department_display }}</strong>
           </div>
           <div v-if="invitation.position">
-            <span class="text-muted">Position</span>
+            <span class="text-muted">{{ $t('Position') }}</span>
             <strong>{{ invitation.position }}</strong>
           </div>
         </div>
 
-        <div v-if="invitation.account_exists && !hasToken" class="alert alert-info">
-          This email already has an account. Sign in first, then open this invitation again.
-          <router-link :to="{ path: '/login', query: { next: $route.fullPath } }">Go to login</router-link>
+        <div v-if="invitation.account_exists && !hasToken" class="alert alert-info"> {{ $t('This email already has an account. Sign in first, then open this invitation again.') }} <router-link :to="{ path: '/login', query: { next: $route.fullPath } }">{{ $t('Go to login') }}</router-link>
         </div>
 
-        <div v-if="invitation.account_exists && hasToken" class="alert alert-success">
-          You can accept this invitation with your existing account.
-        </div>
+        <div v-if="invitation.account_exists && hasToken" class="alert alert-success"> {{ $t('You can accept this invitation with your existing account.') }} </div>
 
         <div v-if="!invitation.account_exists" class="row gy-3">
           <div class="col-md-6">
-            <label class="form-label">First name</label>
+            <label class="form-label">{{ $t('First name') }}</label>
             <input v-model.trim="form.first_name" class="form-control" />
           </div>
           <div class="col-md-6">
-            <label class="form-label">Last name</label>
+            <label class="form-label">{{ $t('Last name') }}</label>
             <input v-model.trim="form.last_name" class="form-control" />
           </div>
           <div class="col-12">
-            <label class="form-label">Username</label>
+            <label class="form-label">{{ $t('Username') }}</label>
             <input v-model.trim="form.username" class="form-control" />
           </div>
           <div class="col-12">
-            <label class="form-label">Password</label>
+            <label class="form-label">{{ $t('Password') }} <HelpHint :caption="$t('Password')" :content="$t('At least 8 characters, one uppercase letter and one number.')" /><span class="required-marker" aria-hidden="true">*</span></label>
             <input v-model="form.password" type="password" class="form-control" required />
-            <div class="form-text">At least 8 characters, one uppercase letter and one number.</div>
           </div>
           <div class="col-12">
-            <label class="form-label">Confirm password</label>
+            <label class="form-label">{{ $t('Confirm password') }}<span class="required-marker" aria-hidden="true">*</span></label>
             <input v-model="form.password2" type="password" class="form-control" required />
           </div>
         </div>

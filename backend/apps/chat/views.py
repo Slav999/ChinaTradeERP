@@ -13,13 +13,14 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from users.models import Company, CompanyMembership
-from .models import Attachment, Conversation, Message, Participant, ReadReceipt
+from .models import Attachment, Conversation, Message, Participant, ReadReceipt, ChatAvailability
 from .serializers import ConversationCreateSerializer, GroupUpdateSerializer, MessageCreateSerializer, MessageSerializer, employee_data
 from .references import reference_queryset, search_references
 from .uploads import validate_uploads
 from .queries import conversation_data, hydrated_messages, integer, list_conversations, membership_rows
 from .history import history_payload
 from .services import owner_id, record_event, record_reads, set_mentions, touch
+from .availability import availability_map, away_data, ensure_recipient_available, get_availability, set_availability
 
 
 class CompanyChanged(APIException):
@@ -97,9 +98,22 @@ class EmployeesView(ChatView):
             users = users.exclude(pk__in=room.participants.values('user_id'))
         search = request.query_params.get('q', '').strip()[:100]
         if search:
-            users = users.filter(Q(first_name__icontains=search) | Q(last_name__icontains=search) | Q(username__icontains=search))
+            for term in search.split():
+                users = users.filter(Q(first_name__icontains=term) | Q(last_name__icontains=term) |
+                    Q(middle_name__icontains=term) | Q(username__icontains=term))
+        if request.query_params.get('available_for_substitution') == '1':
+            users = users.exclude(pk__in=ChatAvailability.objects.filter(company_id=request.user.company_id, on_leave=True).values('user_id'))
         limit = integer(request.query_params, 'limit', default=20, minimum=1, maximum=50)
-        return Response([employee_data(user) for user in users[:limit]])
+        away = availability_map(request.user.company_id)
+        return Response([{**employee_data(user), **(away_data(away[user.pk]) if user.pk in away else {'on_leave':False})} for user in users[:limit]])
+
+
+class AvailabilityView(ChatView):
+    def get(self, request):
+        return Response(get_availability(request.user))
+
+    def patch(self, request):
+        return Response(set_availability(request.user, request.data))
 
 
 class ConversationsView(ChatView):
@@ -119,6 +133,8 @@ class ConversationsView(ChatView):
                                                title=values['title'], created_by=request.user, owner=request.user)
             created = True
         else:
+            Company.objects.select_for_update().get(pk=request.user.company_id)
+            ensure_recipient_available(request.user.company_id, next(pk for pk in ids if pk != request.user.pk))
             room, created = Conversation.objects.get_or_create(
                 company_id=request.user.company_id, direct_key=':'.join(map(str, sorted(ids))),
                 defaults={'created_by': request.user},
@@ -138,11 +154,18 @@ class MessagesView(ChatView):
 
     @transaction.atomic
     def post(self, request, pk):
+        # Direct-contact sends lock company before room; use the same order here.
+        if not self.room(pk).is_group:
+            Company.objects.select_for_update().get(pk=request.user.company_id)
         room = self.room(pk, lock=True)
         client_id = serializers.UUIDField().run_validation(request.data.get('client_id'))
         existing = hydrated_messages(room.messages).filter(sender=request.user, client_id=client_id).first()
         if existing:
             return Response(self.serialize_message(existing))
+        if not room.is_group:
+            Company.objects.select_for_update().get(pk=room.company_id)
+            for recipient_id in room.participants.exclude(user=request.user).values_list('user_id', flat=True):
+                ensure_recipient_available(room.company_id, recipient_id)
         files = validate_uploads(request.FILES.getlist('files'))
         data = MessageCreateSerializer(data=request.data, context={'has_files': bool(files)})
         data.is_valid(raise_exception=True)
@@ -175,6 +198,44 @@ class MessagesView(ChatView):
                 file.delete(save=False)
             raise
         return Response(result, status=201)
+
+
+class DirectContactView(MessagesView):
+    """Opening a colleague is read-only; create a room atomically with the first message."""
+
+    def peer(self, request, user_id):
+        return get_object_or_404(active_users(request.user.company_id).exclude(pk=request.user.pk), pk=user_id)
+
+    def get(self, request, user_id):
+        peer = self.peer(request, user_id)
+        key = ':'.join(map(str, sorted([request.user.pk, peer.pk])))
+        member = membership_rows(request.user).filter(conversation__direct_key=key).prefetch_related('conversation__participants__user').first()
+        if member:
+            return Response(conversation_data(member, request.user))
+        away = availability_map(request.user.company_id)
+        return Response({
+            'id': -peer.pk, 'peer_id': peer.pk, 'is_contact': True, 'is_group': False,
+            'title': employee_data(peer)['name'], 'contact': employee_data(peer),
+            'participants': [employee_data(request.user), employee_data(peer)],
+            'unavailable': away_data(away[peer.pk]) if peer.pk in away else None,
+            'revision': 0, 'history_after_id': 0, 'last_read_id': 0, 'unread_count': 0,
+        })
+
+    @transaction.atomic
+    def post(self, request, user_id):
+        Company.objects.select_for_update().get(pk=request.user.company_id)
+        peer = self.peer(request, user_id)
+        key = ':'.join(map(str, sorted([request.user.pk, peer.pk])))
+        room, created = Conversation.objects.get_or_create(
+            company_id=request.user.company_id, direct_key=key, defaults={'created_by': request.user})
+        if created:
+            Participant.objects.bulk_create([Participant(conversation=room, user=user) for user in (request.user, peer)])
+        # Existing message validation, leave checks, uploads and UUID retries stay in one path.
+        # Any failed send rolls back the new conversation and its participants as well.
+        response = super().post(request, room.pk)
+        Participant.objects.filter(conversation=room, user=request.user).update(is_hidden=False)
+        response.data = {**response.data, 'conversation_id': room.pk}
+        return response
 
 
 class ReadView(ChatView):

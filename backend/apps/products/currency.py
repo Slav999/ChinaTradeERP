@@ -11,7 +11,8 @@ EXCHANGE_RATE_API_URL = 'https://open.er-api.com/v6/latest/{base}'
 
 def decimal_rate(value):
     try:
-        return Decimal(str(value)).quantize(Decimal('0.01'))
+        rate = Decimal(str(value)).quantize(Decimal('0.000001'))
+        return rate if rate.is_finite() and rate > 0 else None
     except (InvalidOperation, TypeError, ValueError):
         return None
 

@@ -1,0 +1,233 @@
+[
+  {
+    "slug": "start",
+    "title": "С чего начать",
+    "title_en": "Getting started",
+    "body": "Импорт и экспорт данных\n«Экспорт заказов», «Экспорт товаров» и «Экспорт контрагентов» сохраняют отфильтрованный список в Excel. Кнопки импорта пока открывают выбор файла; загрузка данных в систему недоступна.\n\nПрофиль → Настройки компании\nЗагрузите логотип — он используется в PDF для поставщиков и покупателей. Укажите реквизиты компании.\n\nСклад в Китае\nУкажите адрес, куда фабрики отправляют ваши грузы. Он автоматически подставляется в новые заказы поставщику. При необходимости измените адрес в самом заказе или задайте новый в настройках. В уже сохранённых заказах адрес останется прежним.\n\nКонтроль остатков\nСрок доставки нужен для прогноза расхода до поступления. Период истории — для расчёта среднего расхода по отгрузкам. День, время и часовой пояс — для еженедельного напоминания о запасах. Минимум и размер партии задаются в карточке товара.\n\nЦенообразование\nПри регистрации курсы CNY и USD запрашиваются из интернета. Если сервис недоступен, остаются начальные значения. Проверьте и измените курсы под свою компанию; укажите свой тариф доставки в USD/кг. Курс CNY переводит закупку в местную валюту; USD — стоимость доставки.\nВнутренняя логистика — процент от закупки с доставкой. Упаковка — процент от суммы после внутренней логистики. Налог и эквайринг — удержания с продажи. Наценка — сколько добавить к себестоимости; наценка категории важнее общей. Сохранение настроек обновит автоматические цены товаров, но не ручные цены и не цены сохранённых заказов.\n\nСправочники\nНастройте единицы измерения, категории товаров и отделы компании. Стандартные статусы можно переименовать и перекрасить, а свои — добавить. Название и цвет системного статуса меняются, его автоматические действия сохраняются.",
+    "body_en": "Data import and export\n“Export orders”, “Export products” and “Export counterparties” save the filtered list to Excel. Import buttons currently open a file picker; importing data into the system is unavailable.\n\n“Profile → Company settings”\nUpload your logo for supplier and customer PDFs. Fill in company details.\n\nWarehouse in China\nEnter the address where factories should send goods. New supplier orders use it automatically. Change it in an individual order or set a new default in settings. Saved orders keep their existing address.\n\nStock control\nDelivery days help forecast use before arrival. The history period sets which shipments are used to calculate average consumption. Day, time and timezone set the weekly stock reminder. Set minimum stock and batch size on each product.\n\nPricing\nAt registration, CNY and USD rates are requested from the internet. If unavailable, initial values remain. Check and adjust rates for your company and enter your USD/kg delivery tariff. CNY converts purchase cost to local currency; USD converts delivery cost.\nInternal logistics is a percentage of purchase plus delivery. Packaging is a percentage after internal logistics. Tax and acquiring fees are deductions from the sale. Markup is added to cost; category markup overrides company markup. Saving updates automatic product prices, but not manual prices or saved order prices.\n\nDirectories\nSet up units, product categories and company departments. Rename or recolor standard statuses and add your own. System statuses keep their automatic actions when renamed or recolored.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "setup"
+  },
+  {
+    "slug": "supplier-create",
+    "title": "Как оформить заказ поставщику",
+    "title_en": "Creating a supplier order",
+    "body": "Выберите поставщика, добавьте товары, проверьте количество и цены. Укажите адрес доставки и при необходимости предоплату, затем сохраните заказ.\n\nЧтобы отправить заказ фабрике, нажмите «Отправить поставщику». Можно передать ссылку фабрике из меню «Ссылки» или работать с документами самостоятельно.\n\nКомментарий поставщику попадёт в документ, внутренний останется для сотрудников. Связанный заказ покупателя можно открыть в связанных документах.",
+    "body_en": "Select a supplier, add products and check quantities and prices. Enter the delivery address and any advance payment, then save.\n\nUse “Send to Supplier” to email the order to the factory. Share a link with the factory from “Links”, or manage the documents yourself.\n\nSupplier comments appear in the document; internal comments stay with your team. Open a linked customer order under related documents.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "suppliers"
+  },
+  {
+    "slug": "supplier",
+    "title": "Статусы заказа поставщику",
+    "title_en": "Supplier order statuses",
+    "body": "Ждём проформу — при первом сохранении заказа. Откройте «Ссылки → Ссылка поставщика» и передайте ссылку фабрике: по ней можно загрузить счёт, а позже — треки.\n\nПроформа от фабрики — счёт загружен фабрикой по ссылке. Либо прикрепите его сами во вкладке «Файлы» и выберите статус вручную.\n\nЗаказ на оплате — выберите после проверки счёта. Скриншот оплаты можно самостоятельно прикрепить во вкладке «Файлы» или не добавлять. Ссылка необязательна, но удобна. В «Ссылки → Платёжная ссылка» возьмите ссылку для себя или того, кто оплачивает: там есть карточка с QR и загрузка скриншотов оплаты прямо к заказу.\n\nВ производстве — после чека предоплаты по платёжной ссылке или полного зачёта предоплаты депозитом. Если прикрепили чек сами во вкладке «Файлы», выберите статус вручную. Без предоплаты этап можно пропустить.\n\nОтправлен на отгрузку — после первого чека полной оплаты или остатка по платёжной ссылке, либо полного зачёта этого этапа депозитом. При самостоятельной загрузке во вкладке «Файлы» статус нужно изменить вручную.\n\nОтгружен — фабрика по своей ссылке указала треки, дату и подтвердила отправку всего заказа. Либо внесите эти данные и статус сами. Частичная отправка сохраняет треки без смены статуса.\n\nВышел из Китая — передайте перевозчику «Ссылки → Логистическая ссылка». В форме есть Excel-шаблон: треки записываются в первый столбец. Логист или вы можете загрузить список по этой ссылке, указав накладную и дату выхода. Система сопоставит треки с заказами; уведомление покажет результат и ненайденные треки. Статус сменится, когда подтверждены все треки и фабрика не ожидает отправки остатка.\n\nПолучен — при приёмке укажите дату, брак при наличии и этот статус, затем сохраните заказ.\n\nСсылки необязательны: файлы можно прикрепить самим, а данные и статусы указать вручную. Обычное вложение файла само по себе статус не меняет. Названия статусов в вашей компании могут отличаться.",
+    "body_en": "Awaiting proforma — when the order is first saved. Open “Links → Supplier link” and share it with the factory to upload its invoice and, later, tracking numbers.\n\nProforma from factory — the factory uploaded its invoice through the link. Or attach it yourself under “Files” and select the status manually.\n\nPayment pending — select after checking the invoice. You can attach a payment screenshot under “Files” yourself, or leave it out. The link is optional but convenient. Use “Links → Payment link” for yourself or the payer: it provides a QR payment card and uploads payment screenshots directly to the order.\n\nIn production — an advance receipt was uploaded through the payment link, or the advance was fully covered by deposit. If you attach it under “Files” yourself, select the status manually. Skip this stage if no advance is used.\n\nAwaiting shipment — the first full or balance receipt was uploaded through the payment link, or that stage was fully covered by deposit. If attached under “Files”, change the status manually.\n\nShipped — the factory used its link to enter tracking, a date and confirmation that all goods were shipped. Or enter the details and status yourself. Partial shipment saves tracking without changing the status.\n\nDeparted from China — share “Links → Logistics link” with the carrier. The form has an Excel template: enter tracking numbers in the first column. The carrier or you can upload it through this link with a waybill and departure date. The system matches tracking to orders; a notification shows results and unmatched tracking numbers. Status changes once all tracking is confirmed and the factory has no remaining goods to ship.\n\nReceived — enter the receipt date, any defects and this status, then save.\n\n“Links” are optional: attach files yourself and enter details and statuses manually. An ordinary file attachment does not change the status by itself. Your company may rename these statuses.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "suppliers"
+  },
+  {
+    "slug": "delivery",
+    "title": "Как принять товар",
+    "title_en": "Receiving goods",
+    "body": "Когда товар пришёл, укажите дату получения и брак (если он есть), выберите «Получен» и сохраните заказ.\n\nДля складских товаров брак учитывается отдельно и не входит в доступный остаток. Чтобы признать его пригодным, откройте «Склад → Операции» у товара и выберите «Вернуть брак в доступный остаток». Для списания выберите «Списать непригодный брак».",
+    "body_en": "When goods arrive, enter the receipt date and defects (if any), select Received and save.\n\nFor warehouse products, defects are tracked separately and excluded from available stock. To make them usable, open “Warehouse → Operations” for the product and choose “Return defect to available stock”. To discard them, choose “Write off unusable defect”.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "suppliers"
+  },
+  {
+    "slug": "links",
+    "title": "Какую ссылку кому отправить",
+    "title_en": "Which link to share",
+    "body": "Ссылка поставщику — для загрузки счёта, суммы, треков и даты отгрузки. Можно самим прикрепить счёт и заполнить данные заказа; ссылка просто упрощает работу с фабрикой.\n\nСсылка плательщику — с карточкой оплаты и загрузкой чеков. Можно самим прикрепить скриншот во вкладке «Файлы» или не добавлять его; ссылка удобна, когда платит другой человек.\n\nСсылка логистам — с Excel-шаблоном треков и загрузкой накладной. Вы можете сами загрузить список по этой ссылке, чтобы система сопоставила треки с заказами, либо указать данные и статус вручную.\n\nРегистрация по ссылкам не нужна.",
+    "body_en": "Supplier link — for invoices, amounts, tracking and shipment dates. You can attach the invoice and enter order details yourself; the link makes working with the factory easier.\n\nPayment link — with the payment card and receipt upload. You can attach a screenshot under “Files” yourself or leave it out; the link is handy when someone else pays.\n\nLogistics link — with an Excel tracking template and waybill upload. Upload the list through this link yourself for automatic order matching, or enter details and status manually.\n\nNo account is needed to use these links.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "suppliers"
+  },
+  {
+    "slug": "customer",
+    "title": "Как оформить заказ покупателя",
+    "title_en": "Creating a customer order",
+    "body": "Выберите покупателя, добавьте товары и проверьте цены. Затем сохраните заказ.\n\nЕсли товар нужно приобрести у фабрики в Китае или местного поставщика, нажмите «Создать заказы поставщикам»: система разделит товары по поставщикам. Откройте закупки в связанных документах, проверьте и отправьте фабрикам — автоматически они не отправляются.\n\nСрок производства и плановая дата получения берутся по самым поздним указанным датам среди связанных закупок. Отменённые заказы не учитываются.\n\nТовар, закупаемый под этот заказ, не проходит через обычный складской резерв и списание. Комментарий покупателю попадёт в документ, внутренний — останется для сотрудников.",
+    "body_en": "Select a customer, add products and check prices. Then save the order.\n\nTo purchase goods from a factory in China or a local supplier, click “Create supplier orders”: products are grouped by supplier. Open the purchases under related documents, review and send them to the factories; they are not sent automatically.\n\nThe production deadline and planned receipt date each use the latest specified date among linked purchases. Cancelled orders are excluded.\n\nGoods purchased for this order skip normal warehouse reservation and shipment movements. Customer comments appear in the document; internal comments stay with your team.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "customers"
+  },
+  {
+    "slug": "order-prices",
+    "title": "Цены и скидки в заказе",
+    "title_en": "Order prices and discounts",
+    "body": "Цена в заказе сохраняется отдельно от цены товара. Изменение цены в карточке товара не меняет уже сохранённые цены заказа.\n\nЕсли у вас есть доступ, измените цену в строке или верните текущую цену товара. Цена в карточке товара от этого не изменится.\n\nВыберите скидку на весь заказ или на отдельные товары. Перед общей скидкой уберите скидки в строках. Скидки будут указаны в PDF для покупателя.",
+    "body_en": "An order keeps its own product prices. Changing the product card price does not change saved order prices.\n\nWith permission, edit a line price or restore the current product price. This does not change the product card price.\n\nUse a whole-order discount or discounts on individual products. Remove line discounts before setting a whole-order discount. Discounts appear in the customer PDF.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "customers"
+  },
+  {
+    "slug": "settlements",
+    "title": "Оплата, возврат и компенсация",
+    "title_en": "Payments, refunds and compensation",
+    "body": "В заказе покупателя нажмите кнопку статуса оплаты — откроется «Оплата заказа». Здесь можно записать оплату или использовать депозит покупателя. Переплату можно оставить на депозите для следующего заказа.\n\nВозврат только возвращает деньги. Компенсация за брак ещё и уменьшает стоимость заказа. Остаток к оплате учитывает компенсации.\n\nОшиблись — отмените операцию: история сохранится. Удаление чека не отменяет оплату. Запись возврата в системе сама по себе не переводит деньги в банке.",
+    "body_en": "In a customer order, click its payment status button to open “Order payment”. Record a payment or use the customer’s deposit here. Keep an overpayment on deposit for the next order.\n\nA refund only returns money. Defect compensation also reduces the order value. The remaining balance includes compensation.\n\nMade a mistake? Reverse the operation; its history stays. Deleting a receipt does not cancel a payment. Recording a refund does not transfer money through the bank.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "customers"
+  },
+  {
+    "slug": "products",
+    "title": "Как заполнить товар",
+    "title_en": "Adding a product",
+    "body": "Укажите название, артикул, поставщика и единицу измерения. Цена закупки в карточке товара — в юанях за единицу; для местной закупки она пересчитывается в валюту заказа. Вес — в килограммах за одну единицу.\n\nДля учёта на складе включите «Складской товар». Это ещё не приход: товар появится после приёмки или ручного ввода остатка.\n\nМинимальный запас и партия закупки помогают рассчитать пополнение. Ненужный товар можно убрать в архив — история останется.\n\n«Экспорт товаров» сохраняет список с текущими фильтрами в Excel. Цены попадут в файл, если у вас есть доступ к ним.",
+    "body_en": "Enter the name, SKU, supplier and unit. The product card purchase price is yuan per unit; local purchases convert it to the order currency. Weight is kilograms per unit.\n\nEnable “Warehouse item” to track stock. This does not receive goods: record a receipt or enter an opening balance.\n\nMinimum stock and purchase batch help plan replenishment. Archive products you no longer use to keep their history.\n\n“Export products” saves the list with current filters to Excel. Prices are included only when you have access to them.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "stock"
+  },
+  {
+    "slug": "pricing",
+    "title": "Откуда берётся цена товара",
+    "title_en": "How product prices are calculated",
+    "body": "Себестоимость — это закупка, доставка и расходы на товар. Цена продажи добавляет наценку и учитывает налог и комиссию за приём оплаты.\n\nРасчёт:\nЗакупка = цена в юанях × курс юаня.\nДоставка = вес единицы × тариф USD/кг × курс доллара.\nСебестоимость = (закупка + доставка) × (1 + внутренняя логистика) × (1 + упаковка).\nЦена продажи = себестоимость × (1 + наценка) ÷ (1 − налог − комиссия).\nВ формуле 10% записывается как 0,10. Наценка берётся из категории, а если там не задана — из настроек компании.\n\nДля автоматического расчёта себестоимости и цены продажи нужен положительный вес. Размер коробки на неё не влияет.\n\nПример: закупка 1 000, доставка 200, внутренняя логистика 5%, упаковка 2% → себестоимость 1 285,20. При наценке 50%, налоге 8% и комиссии 1% цена — 2 118 KZT. Наценка 50% не означает прибыль в 50% от цены продажи.",
+    "body_en": "Cost includes the purchase, delivery and product expenses. The sale price adds markup and allows for tax and payment processing fees.\n\nCalculation:\nPurchase = yuan price × yuan rate.\nDelivery = unit weight × USD/kg tariff × dollar rate.\nCost = (purchase + delivery) × (1 + internal logistics) × (1 + packaging).\nSale price = cost × (1 + markup) ÷ (1 − tax − payment fee).\nWrite 10% as 0.10 in the formula. Use category markup if set; otherwise use company markup.\n\nAutomatic cost and sale price calculations require a positive weight. Box size does not affect this price.\n\nExample: purchase 1,000, delivery 200, internal logistics 5%, packaging 2% → cost 1,285.20. With 50% markup, 8% tax and 1% fee, the price is 2,118 KZT. A 50% markup does not mean 50% profit on the sale price.",
+    "quick": true,
+    "short": "К себестоимости добавляется наценка категории или компании. Результат делится на 1 минус доли налога и эквайринга. Для авторасчёта укажите вес единицы.",
+    "short_en": "Apply the category or company markup to cost, then divide by 1 minus the tax and acquiring rates. Automatic pricing needs unit weight.",
+    "section": "stock"
+  },
+  {
+    "slug": "price-mode",
+    "title": "Считать цену автоматически или задать вручную",
+    "title_en": "Automatic or manual price",
+    "body": "Автоматическая цена считается по настройкам компании. Ручную цену задаёт администратор компании.\n\nПосле сохранения настроек автоматические цены пересчитаются, ручные останутся прежними. Чтобы вернуть автоматический расчёт, очистите цену продажи и сохраните товар — если у вас есть право менять цену. Цены в сохранённых заказах от этого не изменятся.",
+    "body_en": "Automatic prices use company settings. A company administrator sets manual prices.\n\nSaving settings updates automatic prices but leaves manual prices unchanged. To use automatic pricing again, clear the sale price and save the product, if you have permission. Saved order prices stay unchanged.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "stock"
+  },
+  {
+    "slug": "warehouse",
+    "title": "Что означают остатки на складе",
+    "title_en": "What stock quantities mean",
+    "body": "«Доступно» — сколько годного товара осталось после резерва под заказы. Брак сюда не входит.\n\nРезерв — товар для незавершённых заказов покупателей. Закупки под конкретный заказ сюда не входят.\nФизический остаток — весь товар на складе, включая брак.\nОжидается — отдельные складские закупки, которые ещё не получены.\n\nПриход, резерв и списание зависят от статусов заказов. Переименование статуса эту связь не меняет. Ручные операции нужны для исправления остатков, списания и работы с браком.",
+    "body_en": "Available is usable stock left after order reservations. It excludes defects.\n\nReserved means goods for unfinished customer orders, excluding purchases for a specific order.\nPhysical stock includes defective goods.\nExpected means separate warehouse purchases not yet received.\n\nReceipt, reservation and shipment depend on order statuses. Renaming a status keeps this link. Use manual operations to adjust stock, write off goods or handle defects.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "stock"
+  },
+  {
+    "slug": "stock-control",
+    "title": "Сколько товара нужно заказать",
+    "title_en": "How much to reorder",
+    "body": "Система смотрит, сколько товара доступно, сколько ожидается и сколько уйдёт за время доставки. Затем предлагает пополнить запас до минимума.\n\nКоличество округляется вверх до целой партии закупки. Без размера партии рекомендация при нехватке не рассчитывается. Заказ сам не создаётся.\n\nРасход можно задать вручную или считать по отгрузкам: до 30 дней данных мало, 30–89 дней — предварительный расчёт, от 90 — достаточно истории. Для контроля включите складской учёт и задайте минимум. Архивные товары не учитываются.",
+    "body_en": "The system checks available stock, incoming goods and expected use during delivery. It then suggests enough goods to reach the minimum.\n\nThe quantity rounds up to a full purchase batch. A shortage without a batch size has no suggested quantity. No order is created automatically.\n\nEnter consumption manually or use shipments: under 30 days is too little data, 30–89 days is preliminary, and 90+ days gives enough history. Enable warehouse tracking and set a minimum. Archived products are excluded.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "stock"
+  },
+  {
+    "slug": "samples",
+    "title": "Образцы и поездки",
+    "title_en": "Samples and trips",
+    "body": "Здесь собираются заказы образцов. У них свой список и нумерация.\n\nУкажите название поездки или выставки, чтобы потом найти все её заказы. Можно оставить это поле пустым и создать образец без товаров. Оплата, доставка и статусы работают по общим правилам.",
+    "body_en": "Keep sample orders here. They have their own list and numbering.\n\nAdd a trip or exhibition name to find its orders later. This field is optional, and a sample can have no product lines. Payments, delivery and statuses follow the usual rules.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "suppliers"
+  },
+  {
+    "slug": "counterparties",
+    "title": "Покупатели, поставщики и депозит",
+    "title_en": "Customers, suppliers and deposits",
+    "body": "Контрагент — это ваш покупатель или поставщик. Одна компания может быть и тем и другим.\n\nВыберите нужные роли, чтобы контрагент появился в списках заказов. Проверьте email и QR поставщика перед отправкой документов или оплатой.\n\nДепозит — деньги на счёте контрагента для будущих расчётов. Депозиты покупателя и поставщика учитываются отдельно. Для новых закупок у китайского поставщика используется CNY, у местного — валюта компании. Старые заказы сохраняют свою валюту. В карточке можно выбрать валюту депозита.\n\nЕсли контрагент — и покупатель, и поставщик, «Взаимозачёт депозитов» уменьшает оба остатка на одну сумму в одной валюте. Укажите основание; ошибочный взаимозачёт можно отменить с сохранением истории. Деньги в банке не переводятся. Документы и история доступны в карточке.\n\n«Экспорт контрагентов» сохраняет список с текущими фильтрами в Excel: контакты, роли, регион и статус.",
+    "body_en": "A counterparty is a customer or supplier. One company can be both.\n\nSelect the roles you need to show it in order lists. Check the supplier’s email and QR before sending documents or preparing payment.\n\nA deposit holds funds for future payments. Customer and supplier deposits are separate. New purchases use CNY for Chinese suppliers and company currency for local suppliers. Saved orders keep their currency. Select the deposit currency in the card.\n\nFor a counterparty with both roles, “Deposit offset” reduces both balances by the same amount in the same currency. Enter a reason; reverse a mistake while keeping its history. No bank transfer is made. Find documents and history in the card.\n\n“Export counterparties” saves the list with current filters to Excel: contacts, roles, region and status.",
+    "quick": true,
+    "short": "У покупателя и поставщика отдельные балансы. Зачёт в заказе уменьшает сумму к оплате. Взаимозачёт доступен только в одной валюте и уменьшает оба депозита.",
+    "short_en": "Customer and supplier balances are separate. Applying credit reduces the amount due. Offsetting reduces both deposits and requires the same currency.",
+    "section": "team"
+  },
+  {
+    "slug": "access",
+    "title": "Почему не видна цена или кнопка",
+    "title_en": "Why a price or button is missing",
+    "body": "Разделы, цены и кнопки зависят от ваших прав. Просмотр заказа не всегда разрешает менять его или принимать товар.\n\nЕсли нужного действия нет, обратитесь к администратору компании. Он может проверить вашу роль в профиле.",
+    "body_en": "Sections, prices and buttons depend on your permissions. Viewing an order does not always allow editing it or receiving goods.\n\nIf an action is missing, ask your company administrator to check your role in “Profile”.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "setup"
+  },
+  {
+    "slug": "analytics",
+    "title": "Отчёты склада",
+    "title_en": "Warehouse reports",
+    "body": "«Экспорт» на складе — Excel со складскими закупками: какие товары получены и какие ожидаются. Период относится к дате создания заказа поставщику. Учитываются фильтры и применённый выбор товаров.\n\nГрафик показывает эти же закупки по товарам. Над ним выберите «Количество», «Сумма в CNY» или «Сумма в местной валюте», если есть доступ к ценам. Это не график продаж и не текущий доступный остаток.\n\n«Отчёт по списаниям» — отдельный Excel: что, когда, по какой причине и кем списано вручную или как непригодный брак. Период относится к дате списания.\n\n«Контроль остатков» — текущий запас и рекомендация, сколько заказать.",
+    "body_en": "“Export” in Warehouse downloads an Excel file of warehouse purchases: goods received and expected. The period uses supplier order creation dates. Filters and the applied product selection are included.\n\nThe chart shows these purchases by product. Above it, choose “Quantity”, “Total, CNY” or “Total, local” when prices are accessible. It does not show sales or current available stock.\n\n“Write-off report” is a separate Excel file: goods written off manually or as unusable defects, with dates, reasons and employees. Its period uses write-off dates.\n\n“Stock control” shows current stock and reorder recommendations.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "stock"
+  },
+  {
+    "slug": "supplier-reports",
+    "title": "Отчёты по поставщикам",
+    "title_en": "Supplier reports",
+    "body": "В разделе «Заказы поставщикам» нажмите «Аналитика поставщиков». В открывшемся окне выберите поставщика или рейтинг всех поставщиков и скачайте Excel. В файле — суммы закупок, товары, количество и брак. Образцы не учитываются.\n\nПериод задаётся в этом окне, в полях «Дата заказа с» и «По»: отбор идёт по дате создания заказа. Пустые даты — за всё время; отменённые заказы исключаются. Поиск и статусы на странице списка на этот отчёт не влияют.\n\nДля сравнения валют суммы показываются в CNY или эквиваленте CNY и в зафиксированной местной валюте заказа. Это стоимость закупок, а не сумма банковских переводов.\n\n«Экспорт заказов» отдельно выгружает список с текущими фильтрами страницы.",
+    "body_en": "In “Supplier orders”, click “Supplier analytics”. In the window, select a supplier or a ranking of all suppliers and download Excel. The file shows purchase amounts, products, quantities and defects. Samples are excluded.\n\nSet the period in this window using “Order date from” and “To”: orders are selected by creation date. Blank dates mean all time; cancelled orders are excluded. List page search and status filters do not affect this report.\n\nFor comparison across currencies, amounts are shown in CNY or CNY equivalent and in the order’s saved local currency. These are purchase values, not bank transfer totals.\n\n“Export orders” separately exports the list with current page filters.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "suppliers"
+  },
+  {
+    "slug": "customer-reports",
+    "title": "Отчёты по покупателям",
+    "title_en": "Customer reports",
+    "body": "В разделе «Заказы покупателей» нажмите «Аналитика покупателей». В окне «Отчёт по покупателям» выберите покупателя или рейтинг всех покупателей и скачайте Excel.\n\nПериод задаётся здесь же, в полях «Дата заказа с» и «По». Он отбирает заказы по дате создания. Пустые даты — за всё время; отменённые заказы исключаются. Поиск и статус на странице списка на этот отчёт не влияют.\n\nОтчёт показывает стоимость заказов со скидками, товары и количество. Он не показывает поступления денег, возвраты и компенсации. Для этих операций откройте заказ и нажмите кнопку статуса оплаты — откроется «Оплата заказа».\n\n«Экспорт заказов» отдельно выгружает список с текущими фильтрами страницы.",
+    "body_en": "In “Customer orders”, click “Customer analytics”. In “Customer report”, select a customer or a ranking of all customers and download Excel.\n\nSet the period in this window using “Order date from” and “To”. Orders are selected by creation date. Blank dates mean all time; cancelled orders are excluded. List page search and status filters do not affect this report.\n\nThe report shows discounted order values, products and quantities. It does not show money received, refunds or compensation. Open an order and click its payment status button to open “Order payment” for these operations.\n\n“Export orders” separately exports the list with current page filters.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "customers"
+  },
+  {
+    "slug": "chat",
+    "title": "Как пользоваться чатом",
+    "title_en": "Using the team chat",
+    "body": "Откройте нужный заказ, товар или карточку контрагента и нажмите «В чат» (значок отправки — «Отправить в чат»). Выберите диалог и нажмите «Отправить сообщение». Найти переписку можно через связанные обсуждения в карточке.\n\nСсылка в чате не даёт дополнительных прав на запись. Новые участники группы видят её историю; участников меняет администратор группы. Архив убирает диалог из основного списка.\n\nПеред отпуском выберите заместителя: ему будут направляться личные сообщения, а уведомления чата для вас отключатся. С поддержкой системы переписываются отдельно.",
+    "body_en": "Open an order, product or counterparty card and click “Chat” (the send icon, “Share in chat”). Choose a conversation and click “Send message”. Find the conversation through related discussions in its card.\n\nA chat link does not grant extra access to a record. New group members see its history; the group administrator manages membership. Archive removes a chat from the main list.\n\nBefore leave, choose a substitute to receive direct messages while your chat notifications pause. System support is separate.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "team"
+  },
+  {
+    "slug": "notes",
+    "title": "Уведомления и блокнот",
+    "title_en": "Notifications and notebook",
+    "body": "Нажмите уведомление, чтобы открыть заказ или заметку. Скрытие уведомления ничего не отменяет в заказе.\n\nЗаметки и сохранённые тексты блокнота видны только вам в текущей компании. Можно поставить себе напоминание. Оно не меняет заказ и не создаёт задачу другому сотруднику.",
+    "body_en": "Click a notification to open its order or note. Hiding it does not undo anything in the order.\n\nNotebook notes and saved text are private to you in the current company. Set a reminder for yourself; it does not change an order or assign work to someone else.",
+    "quick": false,
+    "short": "",
+    "short_en": "",
+    "section": "team"
+  }
+]

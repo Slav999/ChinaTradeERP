@@ -7,4 +7,48 @@ $danger:    #E74C3C;
 $light:     #ECF0F1;
 $dark:      #1C2833;
 
+// Shared compact controls across pages, dialogs and input groups.
+$input-btn-font-size: .875rem;
+$input-btn-padding-y: .25rem;
+$input-btn-padding-x: .5rem;
+$form-label-font-size: .875rem;
+$form-label-margin-bottom: .25rem;
+
 @import "bootstrap/scss/bootstrap";
+
+// Keep native options and product suggestions as compact as counterparty choices.
+.form-select option,
+.form-select optgroup,
+.product-suggestions-list .product-suggestion {
+  font-size: .8125rem;
+  line-height: 1.35;
+}
+
+// A common compact rhythm for ERP data and history tables.
+.table { font-size: .84rem; --bs-table-cell-padding-y: .3rem; }
+.table > :not(caption) > * > * { padding: .3rem .45rem; }
+.table .btn-sm, .table .form-control-sm, .table .form-select-sm { font-size: .78rem; }
+.required-marker { color: var(--bs-danger); font-size: .8em; margin-inline-start: .18rem; }
+
+// Last opened record: subtle background, preserving badges and readable amounts.
+.table-layout .table > tbody > tr.last-opened-record > td {
+  --bs-table-bg: #e2e5e8;
+  --bs-table-bg-type: #e2e5e8;
+  --bs-table-bg-state: #e2e5e8;
+  background-color: #e2e5e8;
+}
+.table-layout .mobile-record-card.last-opened-record {
+  background-color: #e2e5e8;
+}
+
+// Prices, amounts and financial settings use manual decimal entry.
+input.money-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input.money-input[type="number"]::-webkit-inner-spin-button,
+input.money-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
