@@ -1,0 +1,30 @@
+{% extends "admin/change_form.html" %}{% load platform_stats %}
+ {% block object-tools-items %}{{ block.super }}{% if not original.created_by_id and plan.owner_invitation_id %}
+<li><form method="post" action="{% url 'admin:resend_owner' original.pk %}">{% csrf_token %}
+<button type="submit">{% choose 'Отправить приглашение повторно' 'Resend invitation' %}</button></form></li>{% endif %}{% endblock %}
+{% block form_top %}{{ block.super }}
+{% if original %}<div class="module">
+<style>
+.company-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px;margin:12px 0}
+.company-sections section{border:1px solid var(--hairline-color);border-radius:8px;overflow:hidden}
+.company-sections a{display:block;padding:7px 12px}
+.company-sections a:hover{background:var(--darkened-bg)}
+</style>
+{% if not original.created_by_id and plan.owner_invitation_id %}<p>{% choose 'Ожидаем владельца' 'Awaiting owner' %} · {{ plan.owner_invitation.email }} · {% choose 'Ссылка до' 'Link expires' %} {{ plan.owner_invitation.expires_at|date:'d.m.Y H:i' }}</p>{% endif %}
+<p><strong>{{ original.name }}</strong> · {{ original.business_country }} · {{ original.created_by.email }} · {{ original.base_currency_code }} · {{ original.created_at|date:"d.m.Y" }}
+{% if activity %} · {% choose 'Последний вход участника' 'Latest member login' %} {{ activity.started|date:"d.m.Y H:i" }}{% endif %}</p>
+<p>{% if plan %}{{ plan_state }} {% if plan.access_kind %}· {{ plan.get_access_kind_display }}{% endif %}· {{ plan.plan }} · {{ plan.until|date:'d.m.Y' }}{% else %}{% choose 'Нет подписки' 'No subscription' %}{% endif %}
+· {% choose 'Сотрудники' 'Employees' %} {{ staff_count }}{% if plan.tariff.seats %} / {{ plan.tariff.seats }}{% endif %}
+· {% choose 'Товары' 'Products' %} {{ product_count }}{% if plan.tariff.products %} / {{ plan.tariff.products }}{% endif %}</p>
+<p>{% if dialog %}<a href="{% url 'admin:support_dialog' dialog.pk %}">{% choose 'Открыть переписку' 'Open conversation' %}</a> · {% else %}{% choose 'Обращений нет' 'No requests' %} · {% endif %}
+{% if plan %}<a href="{% url 'admin:core_subscription_change' plan.pk %}">{% choose 'Управление подпиской' 'Manage subscription' %}</a>{% else %}<a href="{% url 'admin:core_subscription_add' %}?company={{ original.pk }}">{% choose 'Добавить подписку' 'Add subscription' %}</a>{% endif %}</p>
+<div class="company-sections">{% for heading,rows in sections %}<section><h2>{{ heading }}</h2>
+{% for href,title in rows %}<a href="{{ href }}">{{ title }}</a>{% endfor %}</section>{% endfor %}</div>
+{% if perms.core.diagnose_company and original.created_by_id %}<p><a class="button" href="{% url 'ask_owner' original.pk %}">{% choose 'Запросить технический доступ' 'Request read access' %}</a></p>{% endif %}
+{% if plan %}<details><summary>{% choose 'Подписка и история' 'Subscription history' %} · {{ plan.plan }}</summary>
+{% for h in history %}<p>{{ h.action_time }} · {{ h.user }} · {{ h.get_change_message }}</p>{% endfor %}
+{% for r in renewals %}<p>{{ r.created }} · {{ r.amount }} {{ r.currency }} · {{ r.until }}</p>{% endfor %}</details>{% endif %}
+{% if access_rows %}<details><summary>{% choose 'История доступа' 'Access history' %}</summary>
+{% for g in access_rows %}<p>{{ g.specialist }} · {{ g.reason }} · {{ g.created }} · {{ g.approved|default:"—" }} · {{ g.ended|default:g.expires }}</p>{% endfor %}</details>{% endif %}
+</div>{% endif %}
+{% endblock %}

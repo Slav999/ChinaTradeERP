@@ -1,0 +1,62 @@
+{% extends "admin/base_site.html" %}{% load platform_stats %}
+{% block extrastyle %}{{ block.super }}
+<style>
+#company-create{max-width:680px}
+#company-create .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+#company-create .entry{min-width:0}
+#company-create label{display:block;font-weight:600;margin-bottom:6px}
+#company-create .entry :is(input,select){box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:38px;margin:0;padding:6px 9px}
+#company-create .note{color:var(--body-quiet-color);margin:8px 0 14px}
+#company-create .actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px}
+#company-create .warning{padding:10px 12px;background:var(--message-warning-bg);border-radius:5px}
+#company-create .access{border-top:1px solid var(--hairline-color);padding-top:15px}
+#company-create .errorlist{margin:4px 0}
+@media(max-width:560px){#company-create .pair{grid-template-columns:1fr;gap:10px}}
+</style>
+{% endblock %}
+{% block content %}
+<form id="company-create" method="post">{% csrf_token %}
+{% if local_invites %}<p class="warning">{% choose 'Ссылка работает только на этом компьютере. Для внешних приглашений настройте FRONTEND_URL.' 'This link is local. Set FRONTEND_URL before inviting external clients.' %}</p>{% endif %}
+{{ form.non_field_errors }}
+<div class="pair">
+{% for field in form %}
+{% if field.name == 'access_kind' %}</div>
+<p class="note">{% choose 'Владелец получит на почту одноразовую ссылку на три дня.' 'The owner will receive a single-use email link valid for three days.' %}</p>
+<div class="pair access">{% endif %}
+<div class="entry" id="row_{{ field.name }}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+{% endfor %}
+</div>
+<div aria-live="polite" class="note">
+<span id="paid-note" hidden>{% choose 'Срок тарифа начинается сегодня. Деньги не спишутся.' 'The plan starts today. No payment will be taken.' %}</span>
+<span id="trial-note">{% choose 'Пробный период начинается сегодня.' 'The trial starts today.' %}</span>
+<span id="custom-note" hidden>{% choose 'Доступ начнётся сегодня и закончится в конце выбранного дня.' 'Access starts today and runs through the selected date.' %}</span>
+<span id="limits-note">{% choose 'Без тарифа количество сотрудников и товаров не ограничено.' 'Without a plan, seats and products are unlimited.' %}</span>
+</div>
+<div class="actions"><input class="default" type="submit" value="{% choose 'Создать и пригласить' 'Create and invite' %}">
+<a href="{% url 'admin:users_company_changelist' %}">{% choose 'Отмена' 'Cancel' %}</a></div>
+</form>
+<script>
+const kind = document.getElementById('id_access_kind');
+const tariff = document.getElementById('id_tariff');
+const emptyLabel = tariff.options[0].text;
+function updateTerms() {
+  for (const [field,mode] of [['days','trial'],['until','custom']]) {
+    const active = kind.value === mode;
+    document.getElementById('row_'+field).hidden = !active;
+    const input = document.getElementById('id_'+field);
+    input.disabled = !active;
+    input.required = active;
+  }
+  for (const mode of ['trial','custom','paid']) {
+    document.getElementById(mode+'-note').hidden = kind.value !== mode;
+  }
+  const paid = kind.value === 'paid';
+  tariff.required = paid;
+  tariff.options[0].text = paid ? "{% choose 'Выберите тариф' 'Select a plan' %}" : emptyLabel;
+  document.getElementById('limits-note').hidden = paid || !!tariff.value;
+}
+kind.addEventListener('change', updateTerms);
+tariff.addEventListener('change', updateTerms);
+updateTerms();
+</script>
+{% endblock %}

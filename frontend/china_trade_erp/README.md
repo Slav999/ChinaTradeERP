@@ -1,24 +1,9 @@
 # china_trade_erp
 
-## Project setup
-```
-npm install
-```
+Run these commands from `frontend/china_trade_erp` with Node.js 22.12+.
 
-### Compiles and hot-reloads for development
-```
-npm run serve
-```
-
-### Compiles and minifies for production
-```
-npm run build
-```
-
-### Lints and fixes files
-```
-npm run lint
-```
-
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+- `npm ci` installs the locked dependencies.
+- `npm run dev` starts the Vite development server.
+- `node --test tests/*.test.mjs src/utils/*.test.mjs` runs frontend tests.
+- `npm run build` creates the production build.
+- `npm run serve` previews the last build locally.

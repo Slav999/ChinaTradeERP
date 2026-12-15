@@ -1,0 +1,10 @@
+{% load platform_stats %}<details open><summary>{{ title }}</summary>
+{% with row=choices.0 %}
+<div style="padding:6px 12px"><a href="{{ row.reset }}">{% choose 'Все' 'All' %}</a>
+{% for href,text,selected in row.links %} · <a href="{{ href }}"{% if selected %} aria-current="page" style="font-weight:bold"{% endif %}>{{ text }}</a>{% endfor %}</div>
+<form method="get" style="padding:6px 12px">
+{% for key,val in row.params %}<input type="hidden" name="{{ key }}" value="{{ val }}">{% endfor %}
+<label>{% choose 'С' 'From' %} <input type="date" name="since" value="{{ spec.used_parameters.since }}"></label><br>
+<label>{% choose 'По' 'To' %} <input type="date" name="through" value="{{ spec.used_parameters.through }}"></label><br>
+<button type="submit">{% choose 'Применить' 'Apply' %}</button></form>
+{% endwith %}</details>

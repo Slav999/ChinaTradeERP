@@ -1,0 +1,961 @@
+TAP version 13
+# (node:1868) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/%D0%9A%D0%BE%D1%87%D0%B5%D1%80%D0%B3%D0%B8%D0%BD%20%D0%92%D1%8F%D1%87%D0%B5%D1%81%D0%BB%D0%B0%D0%B2/Desktop/Slav/Projects/ChinaTradeERP/frontend/china_trade_erp/src/utils/chatDrafts.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to C:\\Users\\Кочергин Вячеслав\\Desktop\\Slav\\Projects\\ChinaTradeERP\\frontend\\china_trade_erp\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: edits and tombstones replace existing rows without losing simultaneous arrivals
+ok 1 - edits and tombstones replace existing rows without losing simultaneous arrivals
+  ---
+  duration_ms: 6.9963
+  type: 'test'
+  ...
+# Subtest: reading a visible late mention never includes earlier off-screen or half-visible messages
+ok 2 - reading a visible late mention never includes earlier off-screen or half-visible messages
+  ---
+  duration_ms: 0.9828
+  type: 'test'
+  ...
+# Subtest: read status counts only current recipients and separates readers from waiting colleagues
+ok 3 - read status counts only current recipients and separates readers from waiting colleagues
+  ---
+  duration_ms: 0.8713
+  type: 'test'
+  ...
+# Subtest: late responses cannot restore edited or deleted message content
+ok 4 - late responses cannot restore edited or deleted message content
+  ---
+  duration_ms: 0.4305
+  type: 'test'
+  ...
+# Subtest: incremental edits outside the loaded window cannot create a gap in history
+ok 5 - incremental edits outside the loaded window cannot create a gap in history
+  ---
+  duration_ms: 0.7192
+  type: 'test'
+  ...
+# Subtest: drafts are scoped, survive reload, expire and are cleared on logout
+ok 6 - drafts are scoped, survive reload, expire and are cleared on logout
+  ---
+  duration_ms: 2.9359
+  type: 'test'
+  ...
+# (node:24404) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/%D0%9A%D0%BE%D1%87%D0%B5%D1%80%D0%B3%D0%B8%D0%BD%20%D0%92%D1%8F%D1%87%D0%B5%D1%81%D0%BB%D0%B0%D0%B2/Desktop/Slav/Projects/ChinaTradeERP/frontend/china_trade_erp/src/utils/chatTranslations.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to C:\\Users\\Кочергин Вячеслав\\Desktop\\Slav\\Projects\\ChinaTradeERP\\frontend\\china_trade_erp\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: chat labels, tooltips and dynamic read counts translate between Russian and English
+ok 7 - chat labels, tooltips and dynamic read counts translate between Russian and English
+  ---
+  duration_ms: 4.5531
+  type: 'test'
+  ...
+# Subtest: record names remain user content; only generated order labels are translated
+ok 8 - record names remain user content; only generated order labels are translated
+  ---
+  duration_ms: 0.6176
+  type: 'test'
+  ...
+# Subtest: static chat text, placeholders and accessibility labels have English translations
+ok 9 - static chat text, placeholders and accessibility labels have English translations
+  ---
+  duration_ms: 613.8685
+  type: 'test'
+  ...
+# (node:18268) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/%D0%9A%D0%BE%D1%87%D0%B5%D1%80%D0%B3%D0%B8%D0%BD%20%D0%92%D1%8F%D1%87%D0%B5%D1%81%D0%BB%D0%B0%D0%B2/Desktop/Slav/Projects/ChinaTradeERP/frontend/china_trade_erp/src/utils/chatUpdates.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to C:\\Users\\Кочергин Вячеслав\\Desktop\\Slav\\Projects\\ChinaTradeERP\\frontend\\china_trade_erp\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: initial unread history is silent, new incoming messages alert only once
+ok 10 - initial unread history is silent, new incoming messages alert only once
+  ---
+  duration_ms: 4.9889
+  type: 'test'
+  ...
+# Subtest: own messages, read receipts, and joining existing history do not cause sounds
+ok 11 - own messages, read receipts, and joining existing history do not cause sounds
+  ---
+  duration_ms: 3.3904
+  type: 'test'
+  ...
+# Subtest: company changes reset the sound baseline
+ok 12 - company changes reset the sound baseline
+  ---
+  duration_ms: 1.281
+  type: 'test'
+  ...
+# Subtest: mention segments preserve emoji, punctuation and untrusted plain text
+ok 13 - mention segments preserve emoji, punctuation and untrusted plain text
+  ---
+  duration_ms: 6.3656
+  type: 'test'
+  ...
+# Subtest: muted and mentions-only conversations sound only for the chosen events
+ok 14 - muted and mentions-only conversations sound only for the chosen events
+  ---
+  duration_ms: 0.839
+  type: 'test'
+  ...
+# (node:2240) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/%D0%9A%D0%BE%D1%87%D0%B5%D1%80%D0%B3%D0%B8%D0%BD%20%D0%92%D1%8F%D1%87%D0%B5%D1%81%D0%BB%D0%B0%D0%B2/Desktop/Slav/Projects/ChinaTradeERP/frontend/china_trade_erp/src/utils/notificationSound.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to C:\\Users\\Кочергин Вячеслав\\Desktop\\Slav\\Projects\\ChinaTradeERP\\frontend\\china_trade_erp\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: sound unlocks on click, waits for async resume, recovers interruptions and deduplicates
+ok 15 - sound unlocks on click, waits for async resume, recovers interruptions and deduplicates
+  ---
+  duration_ms: 30.4467
+  type: 'test'
+  ...
+# Subtest: unsupported audio APIs and browser rejection do not break notifications
+ok 16 - unsupported audio APIs and browser rejection do not break notifications
+  ---
+  duration_ms: 2.0632
+  type: 'test'
+  ...
+# Subtest: deletion waits for explicit approval and clears the request
+ok 17 - deletion waits for explicit approval and clears the request
+  ---
+  duration_ms: 3.9581
+  type: 'test'
+  ...
+# Subtest: cancel and dismissal never approve deletion
+ok 18 - cancel and dismissal never approve deletion
+  ---
+  duration_ms: 1.0529
+  type: 'test'
+  ...
+# Subtest: double click does not enqueue another destructive operation
+ok 19 - double click does not enqueue another destructive operation
+  ---
+  duration_ms: 0.7094
+  type: 'test'
+  ...
+# Subtest: exit requires a specific choice and cancelling text input returns null
+ok 20 - exit requires a specific choice and cancelling text input returns null
+  ---
+  duration_ms: 0.6937
+  type: 'test'
+  ...
+# Subtest: documents remain multipart despite the shared JSON default, one request per file
+ok 21 - documents remain multipart despite the shared JSON default, one request per file
+  ---
+  duration_ms: 13.1604
+  type: 'test'
+  ...
+# Subtest: customer cards load their deposit with sales permissions
+ok 22 - customer cards load their deposit with sales permissions
+  ---
+  duration_ms: 1.4423
+  type: 'test'
+  ...
+# Subtest: missing deposit reason blocks both saving and closing without posting
+ok 23 - missing deposit reason blocks both saving and closing without posting
+  ---
+  duration_ms: 1.2896
+  type: 'test'
+  ...
+# Subtest: saving the card also saves a complete pending deposit and clears its draft
+ok 24 - saving the card also saves a complete pending deposit and clears its draft
+  ---
+  duration_ms: 2.1201
+  type: 'test'
+  ...
+# Subtest: customer settlement waits for successful autosave before posting payment
+ok 25 - customer settlement waits for successful autosave before posting payment
+  ---
+  duration_ms: 60.3005
+  type: 'test'
+  ...
+# Subtest: failed order save prevents any money operation
+ok 26 - failed order save prevents any money operation
+  ---
+  duration_ms: 2.1186
+  type: 'test'
+  ...
+# Subtest: lost response can be retried with the same idempotency key
+ok 27 - lost response can be retried with the same idempotency key
+  ---
+  duration_ms: 1.5377
+  type: 'test'
+  ...
+# Subtest: an old summary request cannot overwrite a newer payment balance
+ok 28 - an old summary request cannot overwrite a newer payment balance
+  ---
+  duration_ms: 0.7728
+  type: 'test'
+  ...
+# Subtest: clicks inside the teleported payment panel keep it open
+ok 29 - clicks inside the teleported payment panel keep it open
+  ---
+  duration_ms: 0.9205
+  type: 'test'
+  ...
+# Subtest: reversal form renders within the selected operation instead of above history
+ok 30 - reversal form renders within the selected operation instead of above history
+  ---
+  duration_ms: 343.0806
+  type: 'test'
+  ...
+# Subtest: declining automatic credit reverses that allocation with an explicit reason
+ok 31 - declining automatic credit reverses that allocation with an explicit reason
+  ---
+  duration_ms: 1.0284
+  type: 'test'
+  ...
+# Subtest: compensation form offers deposit credit and explains the effect on order value
+ok 32 - compensation form offers deposit credit and explains the effect on order value
+  ---
+  duration_ms: 106.2276
+  type: 'test'
+  ...
+# Subtest: fully compensated orders show a distinct settled label
+ok 33 - fully compensated orders show a distinct settled label
+  ---
+  duration_ms: 5.4101
+  type: 'test'
+  ...
+# Subtest: offset shows only currencies available in both deposits and uses the smaller balance
+ok 34 - offset shows only currencies available in both deposits and uses the smaller balance
+  ---
+  duration_ms: 9.8066
+  type: 'test'
+  ...
+# Subtest: declining the review does not submit a deposit offset
+ok 35 - declining the review does not submit a deposit offset
+  ---
+  duration_ms: 2.1529
+  type: 'test'
+  ...
+# Subtest: an uncertain request retries with the same idempotency key
+ok 36 - an uncertain request retries with the same idempotency key
+  ---
+  duration_ms: 1.8071
+  type: 'test'
+  ...
+# Subtest: a pending offset blocks closing until cleared or submitted
+ok 37 - a pending offset blocks closing until cleared or submitted
+  ---
+  duration_ms: 0.5859
+  type: 'test'
+  ...
+# Subtest: payment panel stays inside the viewport for left, right and mobile anchors
+ok 38 - payment panel stays inside the viewport for left, right and mobile anchors
+  ---
+  duration_ms: 2.8944
+  type: 'test'
+  ...
+# Subtest: help hides financial articles from warehouse and sales-only users
+ok 39 - help hides financial articles from warehouse and sales-only users
+  ---
+  duration_ms: 8.2356
+  type: 'test'
+  ...
+# Subtest: getting started is visible only to the owner and company administrators
+ok 40 - getting started is visible only to the owner and company administrators
+  ---
+  duration_ms: 1.6849
+  type: 'test'
+  ...
+# Subtest: field hints explain setup and supplier payment without separate long articles
+ok 41 - field hints explain setup and supplier payment without separate long articles
+  ---
+  duration_ms: 1.0631
+  type: 'test'
+  ...
+# Subtest: every help topic has both languages and navigation resolves details and sample routes
+ok 42 - every help topic has both languages and navigation resolves details and sample routes
+  ---
+  duration_ms: 3.1182
+  type: 'test'
+  ...
+# Subtest: support retries a lost response with the same key and preserves the draft on failure
+ok 43 - support retries a lost response with the same key and preserves the draft on failure
+  ---
+  duration_ms: 19.6222
+  type: 'test'
+  ...
+# Subtest: a late support response cannot leak messages into another company
+ok 44 - a late support response cannot leak messages into another company
+  ---
+  duration_ms: 7.1779
+  type: 'test'
+  ...
+# Subtest: manager support panel never fetches correspondence or posts a message
+ok 45 - manager support panel never fetches correspondence or posts a message
+  ---
+  duration_ms: 2.471
+  type: 'test'
+  ...
+# Subtest: support draft survives component closure and clears when switching identity
+ok 46 - support draft survives component closure and clears when switching identity
+  ---
+  duration_ms: 6.3833
+  type: 'test'
+  ...
+# Subtest: changing permissions rechecks support access without waiting for polling
+ok 47 - changing permissions rechecks support access without waiting for polling
+  ---
+  duration_ms: 14.8849
+  type: 'test'
+  ...
+# Subtest: help reminder waits for a quiet list page and never interrupts editing or an open form
+ok 48 - help reminder waits for a quiet list page and never interrupts editing or an open form
+  ---
+  duration_ms: 5.9717
+  type: 'test'
+  ...
+# Subtest: help has no section navigation or search
+ok 49 - help has no section navigation or search
+  ---
+  duration_ms: 6.4295
+  type: 'test'
+  ...
+# Subtest: reopening from the logo restores the question and scroll; an explicit hint opens its own topic
+ok 50 - reopening from the logo restores the question and scroll; an explicit hint opens its own topic
+  ---
+  duration_ms: 4.6713
+  type: 'test'
+  ...
+# Subtest: help view memory clears when the company changes
+ok 51 - help view memory clears when the company changes
+  ---
+  duration_ms: 0.8812
+  type: 'test'
+  ...
+# Subtest: help accordion opens one answer, closes the previous one and allows closing all
+ok 52 - help accordion opens one answer, closes the previous one and allows closing all
+  ---
+  duration_ms: 3.9215
+  type: 'test'
+  ...
+# Subtest: support link closes help and requests the existing support chat
+ok 53 - support link closes help and requests the existing support chat
+  ---
+  duration_ms: 2.7128
+  type: 'test'
+  ...
+# [Vue warn]: Extraneous non-props attributes (articles) were passed to component but could not be automatically inherited because component renders fragment or text or teleport root nodes. 
+#   at <HelpAnswer articles= [
+#   {
+#     id: 'start',
+#     permission: null,
+#     route: '/profile',
+#     title: 'С чего начать',
+#     titleEn: 'Getting started',
+#     body: 'Импорт и экспорт данных\\n' +
+#       '«Экспорт заказов», «Экспорт товаров» и «Экспорт контрагентов» сохраняют отфильтрованный список в Excel. Для импорта скачайте шаблон XLSX в нужном разделе, заполните его и нажмите «Проверить», затем «Импортировать».\\n' +
+#       '\\n' +
+#       'Профиль → Настройки компании\\n' +
+#       'Загрузите логотип — он используется в PDF для поставщиков и покупателей. Укажите реквизиты компании.\\n' +
+#       '\\n' +
+#       'Склад в Китае\\n' +
+#       'Укажите адрес, куда фабрики отправляют ваши грузы. Он автоматически подставляется в новые заказы поставщику. При необходимости измените адрес в самом заказе или задайте новый в настройках. В уже сохранённых заказах адрес останется прежним.\\n' +
+#       '\\n' +
+#       'Контроль остатков\\n' +
+#       'Срок доставки нужен для прогноза расхода до поступления. Период истории — для расчёта среднего расхода по отгрузкам. День, время и часовой пояс — для еженедельного напоминания о запасах. Минимум и размер партии задаются в карточке товара.\\n' +
+#       '\\n' +
+#       'Ценообразование\\n' +
+#       'При регистрации курсы CNY и USD запрашиваются из интернета. Если сервис недоступен, остаются начальные значения. Проверьте и измените курсы под свою компанию; укажите свой тариф доставки в USD/кг. Курс CNY переводит закупку в местную валюту; USD — стоимость доставки.\\n' +
+#       'Внутренняя логистика — процент от закупки с доставкой. Упаковка — процент от суммы после внутренней логистики. Налог и эквайринг — удержания с продажи. Наценка — сколько добавить к себестоимости; наценка категории важнее общей. Сохранение настроек обновит автоматические цены товаров, но не ручные цены и не цены сохранённых заказов.\\n' +
+#       '\\n' +
+#       'Справочники\\n' +
+#       'Настройте единицы измерения, категории товаров и отделы компании. Стандартные статусы можно переименовать и перекрасить, а свои — добавить. Название и цвет системного статуса меняются, его автоматические действия сохраняются.',
+#     bodyEn: 'Data import and export\\n' +
+#       '“Export orders”, “Export products” and “Export counterparties” save the filtered list to Excel. Download the XLSX template in the section, fill it in, choose “Validate”, then “Import”.\\n' +
+#       '\\n' +
+#       '“Profile → Company settings”\\n' +
+#       'Upload your logo for supplier and customer PDFs. Fill in company details.\\n' +
+#       '\\n' +
+#       'Warehouse in China\\n' +
+#       'Enter the address where factories should send goods. New supplier orders use it automatically. Change it in an individual order or set a new default in settings. Saved orders keep their existing address.\\n' +
+#       '\\n' +
+#       'Stock control\\n' +
+#       'Delivery days help forecast use before arrival. The history period sets which shipments are used to calculate average consumption. Day, time and timezone set the weekly stock reminder. Set minimum stock and batch size on each product.\\n' +
+#       '\\n' +
+#       'Pricing\\n' +
+#       'At registration, CNY and USD rates are requested from the internet. If unavailable, initial values remain. Check and adjust rates for your company and enter your USD/kg delivery tariff. CNY converts purchase cost to local currency; USD converts delivery cost.\\n' +
+#       'Internal logistics is a percentage of purchase plus delivery. Packaging is a percentage after internal logistics. Tax and acquiring fees are deductions from the sale. Markup is added to cost; category markup overrides company markup. Saving updates automatic product prices, but not manual prices or saved order prices.\\n' +
+#       '\\n' +
+#       'Directories\\n' +
+#       'Set up units, product categories and company departments. Rename or recolor standard statuses and add your own. System statuses keep their automatic actions when renamed or recolored.'
+#   },
+#   {
+#     id: 'products',
+#     permission: 'PRODUCTS_VIEW',
+#     route: '/products',
+#     title: 'Как заполнить товар',
+#     titleEn: 'Adding a product',
+#     body: 'Укажите название, артикул, поставщика и единицу измерения. Цена закупки в карточке товара — в юанях за единицу; для местной закупки она пересчитывается в валюту заказа. Вес — в килограммах за одну единицу.\\n' +
+#       '\\n' +
+#       'Для учёта на складе включите «Складской товар». Это ещё не приход: товар появится после приёмки или ручного ввода остатка.\\n' +
+#       '\\n' +
+#       'Минимальный запас и партия закупки помогают рассчитать пополнение. Ненужный товар можно убрать в архив — история останется.\\n' +
+#       '\\n' +
+#       '«Экспорт товаров» сохраняет список с текущими фильтрами в Excel. Цены попадут в файл, если у вас есть доступ к ним.',
+#     bodyEn: 'Enter the name, SKU, supplier and unit. The product card purchase price is yuan per unit; local purchases convert it to the order currency. Weight is kilograms per unit.\\n' +
+#       '\\n' +
+#       'Enable “Warehouse item” to track stock. This does not receive goods: record a receipt or enter an opening balance.\\n' +
+#       '\\n' +
+#       'Minimum stock and purchase batch help plan replenishment. Archive products you no longer use to keep their history.\\n' +
+#       '\\n' +
+#       '“Export products” saves the list with current filters to Excel. Prices are included only when you have access to them.'
+#   },
+#   {
+#     id: 'access',
+#     permission: null,
+#     route: '/profile',
+#     title: 'Почему не видна цена или кнопка',
+#     titleEn: 'Why a price or button is missing',
+#     body: 'Разделы, цены и кнопки зависят от ваших прав. Просмотр заказа не всегда разрешает менять его или принимать товар.\\n' +
+#       '\\n' +
+#       'Если нужного действия нет, обратитесь к администратору компании. Он может проверить вашу роль в профиле.',
+#     bodyEn: 'Sections, prices and buttons depend on your permissions. Viewing an order does not always allow editing it or receiving goods.\\n' +
+#       '\\n' +
+#       'If an action is missing, ask your company administrator to check your role in “Profile”.'
+#   },
+#   {
+#     id: 'chat',
+#     permission: null,
+#     route: '',
+#     title: 'Как пользоваться чатом',
+#     titleEn: 'Using the team chat',
+#     body: 'Откройте нужный заказ, товар или карточку контрагента и нажмите «В чат» (значок отправки — «Отправить в чат»). Выберите диалог и нажмите «Отправить сообщение». Найти переписку можно через связанные обсуждения в карточке.\\n' +
+#       '\\n' +
+#       'Ссылка в чате не даёт дополнительных прав на запись. Новые участники группы видят её историю; участников меняет администратор группы. Архив убирает диалог из основного списка.\\n' +
+#       '\\n' +
+#       'Перед отпуском выберите заместителя: ему будут направляться личные сообщения, а уведомления чата для вас отключатся. С поддержкой системы переписываются отдельно.',
+#     bodyEn: 'Open an order, product or counterparty card and click “Chat” (the send icon, “Share in chat”). Choose a conversation and click “Send message”. Find the conversation through related discussions in its card.\\n' +
+#       '\\n' +
+#       'A chat link does not grant extra access to a record. New group members see its history; the group administrator manages membership. Archive removes a chat from the main list.\\n' +
+#       '\\n' +
+#       'Before leave, choose a substitute to receive direct messages while your chat notifications pause. System support is separate.'
+#   },
+#   {
+#     id: 'notes',
+#     permission: null,
+#     route: '',
+#     title: 'Уведомления и блокнот',
+#     titleEn: 'Notifications and notebook',
+#     body: 'Нажмите уведомление, чтобы открыть заказ или заметку. Скрытие уведомления ничего не отменяет в заказе.\\n' +
+#       '\\n' +
+#       'Заметки и сохранённые тексты блокнота видны только вам в текущей компании. Можно поставить себе напоминание. Оно не меняет заказ и не создаёт задачу другому сотруднику.',
+#     bodyEn: 'Click a notification to open its order or note. Hiding it does not undo anything in the order.\\n' +
+#       '\\n' +
+#       'Notebook notes and saved text are private to you in the current company. Set a reminder for yourself; it does not change an order or assign work to someone else.'
+#   }
+# ] article= {
+#   id: 'products',
+#   permission: 'PRODUCTS_VIEW',
+#   route: '/products',
+#   title: 'Как заполнить товар',
+#   titleEn: 'Adding a product',
+#   body: 'Укажите название, артикул, поставщика и единицу измерения. Цена закупки в карточке товара — в юанях за единицу; для местной закупки она пересчитывается в валюту заказа. Вес — в килограммах за одну единицу.\\n' +
+#     '\\n' +
+#     'Для учёта на складе включите «Складской товар». Это ещё не приход: товар появится после приёмки или ручного ввода остатка.\\n' +
+#     '\\n' +
+#     'Минимальный запас и партия закупки помогают рассчитать пополнение. Ненужный товар можно убрать в архив — история останется.\\n' +
+#     '\\n' +
+#     '«Экспорт товаров» сохраняет список с текущими фильтрами в Excel. Цены попадут в файл, если у вас есть доступ к ним.',
+#   bodyEn: 'Enter the name, SKU, supplier and unit. The product card purchase price is yuan per unit; local purchases convert it to the order currency. Weight is kilograms per unit.\\n' +
+#     '\\n' +
+#     'Enable “Warehouse item” to track stock. This does not receive goods: record a receipt or enter an opening balance.\\n' +
+#     '\\n' +
+#     'Minimum stock and purchase batch help plan replenishment. Archive products you no longer use to keep their history.\\n' +
+#     '\\n' +
+#     '“Export products” saves the list with current filters to Excel. Prices are included only when you have access to them.'
+# } onTopic=fn<jumpToTopic> > 
+#   at <App>
+# Subtest: help renders the answer inside its question, with no support tab or section banner
+ok 54 - help renders the answer inside its question, with no support tab or section banner
+  ---
+  duration_ms: 130.4682
+  type: 'test'
+  ...
+# Subtest: every topic belongs to exactly one group and empty or forbidden groups are hidden
+ok 55 - every topic belongs to exactly one group and empty or forbidden groups are hidden
+  ---
+  duration_ms: 11.2971
+  type: 'test'
+  ...
+# Subtest: outer groups and inner questions collapse independently and group choice survives reopening
+ok 56 - outer groups and inner questions collapse independently and group choice survives reopening
+  ---
+  duration_ms: 11.1594
+  type: 'test'
+  ...
+# Subtest: help labels render in bold and action names get a chip without interpreting HTML
+ok 57 - help labels render in bold and action names get a chip without interpreting HTML
+  ---
+  duration_ms: 13.274
+  type: 'test'
+  ...
+# Subtest: all supplier and customer questions remain visible to an administrator regardless of an old search value
+ok 58 - all supplier and customer questions remain visible to an administrator regardless of an old search value
+  ---
+  duration_ms: 27.4052
+  type: 'test'
+  ...
+# Subtest: getting started owns setup guidance without a duplicate company settings question
+ok 59 - getting started owns setup guidance without a duplicate company settings question
+  ---
+  duration_ms: 10.7701
+  type: 'test'
+  ...
+# Subtest: related links jump across groups and open the requested answer even when it was collapsed
+ok 60 - related links jump across groups and open the requested answer even when it was collapsed
+  ---
+  duration_ms: 7.4309
+  type: 'test'
+  ...
+# Subtest: getting started links to the price formula and hides topics without financial access
+ok 61 - getting started links to the price formula and hides topics without financial access
+  ---
+  duration_ms: 50.0765
+  type: 'test'
+  ...
+# Subtest: supplier creation retains its directly related workflow links
+ok 62 - supplier creation retains its directly related workflow links
+  ---
+  duration_ms: 24.6496
+  type: 'test'
+  ...
+# Subtest: report help belongs to the matching section and respects section access
+ok 63 - report help belongs to the matching section and respects section access
+  ---
+  duration_ms: 0.6832
+  type: 'test'
+  ...
+# Subtest: report help identifies the date fields inside analytics and actual order payment controls
+ok 64 - report help identifies the date fields inside analytics and actual order payment controls
+  ---
+  duration_ms: 1.0258
+  type: 'test'
+  ...
+# Subtest: support saves quick answers and retrieves them after reopening without replacing the draft
+ok 65 - support saves quick answers and retrieves them after reopening without replacing the draft
+  ---
+  duration_ms: 13.5507
+  type: 'test'
+  ...
+# Subtest: manager cannot open support and old help position expires
+ok 66 - manager cannot open support and old help position expires
+  ---
+  duration_ms: 5.2359
+  type: 'test'
+  ...
+# Subtest: hover explains the field and clicking shows the complete short explanation
+ok 67 - hover explains the field and clicking shows the complete short explanation
+  ---
+  duration_ms: 35.4246
+  type: 'test'
+  ...
+# Subtest: field and status hover text follows the selected language and remains concise
+ok 68 - field and status hover text follows the selected language and remains concise
+  ---
+  duration_ms: 3.2074
+  type: 'test'
+  ...
+# Subtest: all visible field hints explain a specific rule rather than the beginning of an article
+ok 69 - all visible field hints explain a specific rule rather than the beginning of an article
+  ---
+  duration_ms: 188.131
+  type: 'test'
+  ...
+# Subtest: inline field explanations retain their selected language and dynamic details
+ok 70 - inline field explanations retain their selected language and dynamic details
+  ---
+  duration_ms: 6.2741
+  type: 'test'
+  ...
+# (node:24760) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/%D0%9A%D0%BE%D1%87%D0%B5%D1%80%D0%B3%D0%B8%D0%BD%20%D0%92%D1%8F%D1%87%D0%B5%D1%81%D0%BB%D0%B0%D0%B2/Desktop/Slav/Projects/ChinaTradeERP/frontend/china_trade_erp/src/i18n.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to C:\\Users\\Кочергин Вячеслав\\Desktop\\Slav\\Projects\\ChinaTradeERP\\frontend\\china_trade_erp\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: profile language is selected before the first render, ahead of stale local preference
+ok 71 - profile language is selected before the first render, ahead of stale local preference
+  ---
+  duration_ms: 49.2119
+  type: 'test'
+  ...
+# Subtest: the same translation function renders English without a DOM translation pass
+ok 72 - the same translation function renders English without a DOM translation pass
+  ---
+  duration_ms: 4.6478
+  type: 'test'
+  ...
+# Subtest: only the last record is marked, independently per list
+ok 73 - only the last record is marked, independently per list
+  ---
+  duration_ms: 8.8679
+  type: 'test'
+  ...
+# Subtest: the marker survives remount and reload within the browser session
+ok 74 - the marker survives remount and reload within the browser session
+  ---
+  duration_ms: 1.8425
+  type: 'test'
+  ...
+# Subtest: companies and users do not inherit each other’s marker
+ok 75 - companies and users do not inherit each other’s marker
+  ---
+  duration_ms: 2.871
+  type: 'test'
+  ...
+# Subtest: dynamic supplier/sample scope changes and new orders are handled safely
+ok 76 - dynamic supplier/sample scope changes and new orders are handled safely
+  ---
+  duration_ms: 1.0481
+  type: 'test'
+  ...
+# Subtest: SupplierOrdersPage mobile slot renders real cards and independent actions without runtime warnings
+ok 77 - SupplierOrdersPage mobile slot renders real cards and independent actions without runtime warnings
+  ---
+  duration_ms: 356.3111
+  type: 'test'
+  ...
+# Subtest: CustomerOrdersPage mobile slot renders real cards and independent actions without runtime warnings
+ok 78 - CustomerOrdersPage mobile slot renders real cards and independent actions without runtime warnings
+  ---
+  duration_ms: 93.0909
+  type: 'test'
+  ...
+# Subtest: ProductsPage mobile slot renders real cards and independent actions without runtime warnings
+ok 79 - ProductsPage mobile slot renders real cards and independent actions without runtime warnings
+  ---
+  duration_ms: 83.5094
+  type: 'test'
+  ...
+# Subtest: CounterpartyPage mobile slot renders real cards and independent actions without runtime warnings
+ok 80 - CounterpartyPage mobile slot renders real cards and independent actions without runtime warnings
+  ---
+  duration_ms: 84.8493
+  type: 'test'
+  ...
+# Subtest: WarehousePage mobile slot renders real cards and independent actions without runtime warnings
+ok 81 - WarehousePage mobile slot renders real cards and independent actions without runtime warnings
+  ---
+  duration_ms: 122.9385
+  type: 'test'
+  ...
+# Subtest: money formatting preserves zero and distinguishes supplier and local customer currencies
+ok 82 - money formatting preserves zero and distinguishes supplier and local customer currencies
+  ---
+  duration_ms: 1.7375
+  type: 'test'
+  ...
+# Subtest: cancelled confirmation sends no delete request; approval deletes exactly once
+ok 83 - cancelled confirmation sends no delete request; approval deletes exactly once
+  ---
+  duration_ms: 10.2539
+  type: 'test'
+  ...
+# Subtest: saving an inline note preserves the independent reusable-text draft and sends its reminder
+ok 84 - saving an inline note preserves the independent reusable-text draft and sends its reminder
+  ---
+  duration_ms: 11.23
+  type: 'test'
+  ...
+# Subtest: a failed save leaves text and reminder settings available for retry
+ok 85 - a failed save leaves text and reminder settings available for retry
+  ---
+  duration_ms: 5.1579
+  type: 'test'
+  ...
+# Subtest: editing an existing card patches that note and preserves new-note drafts
+ok 86 - editing an existing card patches that note and preserves new-note drafts
+  ---
+  duration_ms: 5.7096
+  type: 'test'
+  ...
+# Subtest: choosing a notebook section opens only that section and closes its menu
+ok 87 - choosing a notebook section opens only that section and closes its menu
+  ---
+  duration_ms: 5.5148
+  type: 'test'
+  ...
+# Subtest: opening a reminder reads it and opens its notebook entry without changing ERP route
+ok 88 - opening a reminder reads it and opens its notebook entry without changing ERP route
+  ---
+  duration_ms: 4.392
+  type: 'test'
+  ...
+# Subtest: ordinary ERP notifications keep their existing navigation
+ok 89 - ordinary ERP notifications keep their existing navigation
+  ---
+  duration_ms: 0.6834
+  type: 'test'
+  ...
+# Subtest: older notification pages preserve full unread count and do not make sound or toasts
+ok 90 - older notification pages preserve full unread count and do not make sound or toasts
+  ---
+  duration_ms: 5.6663
+  type: 'test'
+  ...
+# Subtest: unread filter resets pagination and asks the server to filter every page
+ok 91 - unread filter resets pagination and asks the server to filter every page
+  ---
+  duration_ms: 2.3614
+  type: 'test'
+  ...
+# Subtest: teleported notification panel stays open for its own controls and closes outside
+ok 92 - teleported notification panel stays open for its own controls and closes outside
+  ---
+  duration_ms: 0.6615
+  type: 'test'
+  ...
+# Subtest: background polling continues with sound and a single timer, including after tab switches
+ok 93 - background polling continues with sound and a single timer, including after tab switches
+  ---
+  duration_ms: 15.6487
+  type: 'test'
+  ...
+# Subtest: background request finishes normally without starting concurrent requests
+ok 94 - background request finishes normally without starting concurrent requests
+  ---
+  duration_ms: 2.0721
+  type: 'test'
+  ...
+# Subtest: healthy SSE suppresses timer polling and unrelated chat events do not reload notifications
+ok 95 - healthy SSE suppresses timer polling and unrelated chat events do not reload notifications
+  ---
+  duration_ms: 0.7669
+  type: 'test'
+  ...
+# Subtest: system status explanations follow immutable codes, not edited names or colors
+ok 96 - system status explanations follow immutable codes, not edited names or colors
+  ---
+  duration_ms: 4.8408
+  type: 'test'
+  ...
+# Subtest: all standard statuses have bilingual explanations and order types stay distinct
+ok 97 - all standard statuses have bilingual explanations and order types stay distinct
+  ---
+  duration_ms: 1.2912
+  type: 'test'
+  ...
+# [Vue warn]: Property "size" was accessed during render but is not defined on instance. 
+#   at <App>
+# Subtest: import preview accepts Excel names without reading or uploading file contents
+ok 98 - import preview accepts Excel names without reading or uploading file contents
+  ---
+  duration_ms: 7.6544
+  type: 'test'
+  ...
+# Subtest: import preview closes and clears the selected filename on company change
+ok 99 - import preview closes and clears the selected filename on company change
+  ---
+  duration_ms: 4.2741
+  type: 'test'
+  ...
+# Subtest: import has a short generic title and requires validation before enabling import
+ok 100 - import has a short generic title and requires validation before enabling import
+  ---
+  duration_ms: 59.7013
+  type: 'test'
+  ...
+# Subtest: deposit submission waits for autosave, then uses the saved order
+ok 101 - deposit submission waits for autosave, then uses the saved order
+  ---
+  duration_ms: 6.6541
+  type: 'test'
+  ...
+# Subtest: autosave failure prevents any deposit debit
+ok 102 - autosave failure prevents any deposit debit
+  ---
+  duration_ms: 1.7691
+  type: 'test'
+  ...
+# Subtest: one source, event bursts coalesce, reconnect reconciles, and stop releases all timers
+ok 103 - one source, event bursts coalesce, reconnect reconciles, and stop releases all timers
+  ---
+  duration_ms: 17.4447
+  type: 'test'
+  ...
+# Subtest: failed authentication retries with backoff and stale authentication cannot reopen a stopped session
+ok 104 - failed authentication retries with backoff and stale authentication cannot reopen a stopped session
+  ---
+  duration_ms: 3.4305
+  type: 'test'
+  ...
+# Subtest: unsupported or buffered streaming times out to fallback instead of disabling polling
+ok 105 - unsupported or buffered streaming times out to fallback instead of disabling polling
+  ---
+  duration_ms: 3.3036
+  type: 'test'
+  ...
+# Subtest: SupplierOrdersPage: notification date clears unrelated filters and is sent to the server
+ok 106 - SupplierOrdersPage: notification date clears unrelated filters and is sent to the server
+  ---
+  duration_ms: 4.5694
+  type: 'test'
+  ...
+# Subtest: SupplierOrdersPage: clearing the date preserves unrelated URL parameters and query changes refresh an already open list
+ok 107 - SupplierOrdersPage: clearing the date preserves unrelated URL parameters and query changes refresh an already open list
+  ---
+  duration_ms: 3.4264
+  type: 'test'
+  ...
+# Subtest: SupplierOrdersPage: clicking the same receipt notification resets extra filters on an already open date
+ok 108 - SupplierOrdersPage: clicking the same receipt notification resets extra filters on an already open date
+  ---
+  duration_ms: 1.6301
+  type: 'test'
+  ...
+# Subtest: returning from a detail keeps a saved receipt range and page even when the notification URL is still present
+ok 109 - returning from a detail keeps a saved receipt range and page even when the notification URL is still present
+  ---
+  duration_ms: 0.9411
+  type: 'test'
+  ...
+# Subtest: saved table state restores both date boundaries and pagination after opening an order
+ok 110 - saved table state restores both date boundaries and pagination after opening an order
+  ---
+  duration_ms: 1.4032
+  type: 'test'
+  ...
+# Subtest: manual ranges support either boundary and detect reversed dates
+ok 111 - manual ranges support either boundary and detect reversed dates
+  ---
+  duration_ms: 1.0269
+  type: 'test'
+  ...
+# Subtest: CustomerOrdersPage: notification date clears unrelated filters and is sent to the server
+ok 112 - CustomerOrdersPage: notification date clears unrelated filters and is sent to the server
+  ---
+  duration_ms: 2.1955
+  type: 'test'
+  ...
+# Subtest: CustomerOrdersPage: clearing the date preserves unrelated URL parameters and query changes refresh an already open list
+ok 113 - CustomerOrdersPage: clearing the date preserves unrelated URL parameters and query changes refresh an already open list
+  ---
+  duration_ms: 1.1301
+  type: 'test'
+  ...
+# Subtest: CustomerOrdersPage: clicking the same receipt notification resets extra filters on an already open date
+ok 114 - CustomerOrdersPage: clicking the same receipt notification resets extra filters on an already open date
+  ---
+  duration_ms: 1.3568
+  type: 'test'
+  ...
+# Subtest: customer, supplier and samples cards always open at the top, including history navigation
+ok 115 - customer, supplier and samples cards always open at the top, including history navigation
+  ---
+  duration_ms: 4.3731
+  type: 'test'
+  ...
+# Subtest: same-card query changes do not reset reading position
+ok 116 - same-card query changes do not reset reading position
+  ---
+  duration_ms: 2.5727
+  type: 'test'
+  ...
+# Subtest: browser back to a list restores its saved position and other pages start at top
+ok 117 - browser back to a list restores its saved position and other pages start at top
+  ---
+  duration_ms: 2.0373
+  type: 'test'
+  ...
+# Subtest: editing the main status name preserves the hidden translation and system name
+ok 118 - editing the main status name preserves the hidden translation and system name
+  ---
+  duration_ms: 15.6391
+  type: 'test'
+  ...
+# Subtest: a new status needs only its main name and allows an optional translation
+ok 119 - a new status needs only its main name and allows an optional translation
+  ---
+  duration_ms: 2.7469
+  type: 'test'
+  ...
+# Subtest: an existing status without a translation gets its displayed name in the main field
+ok 120 - an existing status without a translation gets its displayed name in the main field
+  ---
+  duration_ms: 0.8327
+  type: 'test'
+  ...
+# Subtest: departments use one primary name and preserve their optional translation
+ok 121 - departments use one primary name and preserve their optional translation
+  ---
+  duration_ms: 1.0854
+  type: 'test'
+  ...
+# Subtest: status editor renders one main name and a collapsed optional translation in either language
+ok 122 - status editor renders one main name and a collapsed optional translation in either language
+  ---
+  duration_ms: 65.2666
+  type: 'test'
+  ...
+# Subtest: default columns stay in their original order and optional columns start hidden
+ok 123 - default columns stay in their original order and optional columns start hidden
+  ---
+  duration_ms: 12.5157
+  type: 'test'
+  ...
+# Subtest: saved order aligns headers and rows and respects permissions
+ok 124 - saved order aligns headers and rows and respects permissions
+  ---
+  duration_ms: 0.8794
+  type: 'test'
+  ...
+# Subtest: new columns and stale saved keys are reconciled safely
+ok 125 - new columns and stale saved keys are reconciled safely
+  ---
+  duration_ms: 3.4439
+  type: 'test'
+  ...
+# Subtest: dragging moves the entire column without mutating the prior layout
+ok 126 - dragging moves the entire column without mutating the prior layout
+  ---
+  duration_ms: 1.1462
+  type: 'test'
+  ...
+# Subtest: at least one authorized column remains visible
+ok 127 - at least one authorized column remains visible
+  ---
+  duration_ms: 0.4223
+  type: 'test'
+  ...
+# Subtest: actions stay visible at the right edge even with an older saved layout
+ok 128 - actions stay visible at the right edge even with an older saved layout
+  ---
+  duration_ms: 0.6485
+  type: 'test'
+  ...
+# Subtest: one arrow click swaps visible neighbors, skips hidden and forbidden columns, and keeps actions last
+ok 129 - one arrow click swaps visible neighbors, skips hidden and forbidden columns, and keeps actions last
+  ---
+  duration_ms: 1.1033
+  type: 'test'
+  ...
+# Subtest: desktop table mounts before preferences load and toolbar mounts only after its destination exists
+ok 130 - desktop table mounts before preferences load and toolbar mounts only after its destination exists
+  ---
+  duration_ms: 38.3754
+  type: 'test'
+  ...
+# Subtest: switching between table pages and leaving them does not break Vue navigation
+ok 131 - switching between table pages and leaving them does not break Vue navigation
+  ---
+  duration_ms: 10.5599
+  type: 'test'
+  ...
+# Subtest: mobile and failed settings requests still render the original table
+ok 132 - mobile and failed settings requests still render the original table
+  ---
+  duration_ms: 7.9607
+  type: 'test'
+  ...
+# Subtest: mobile slot shows cards instead of the table while desktop still shows the table
+ok 133 - mobile slot shows cards instead of the table while desktop still shows the table
+  ---
+  duration_ms: 8.8017
+  type: 'test'
+  ...
+1..133
+# tests 133
+# suites 0
+# pass 133
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3451.8955

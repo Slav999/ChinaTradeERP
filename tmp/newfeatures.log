@@ -1,0 +1,29 @@
+Using existing test database for alias 'default'...
+
+Found 15 test(s).
+System check identified no issues (0 silenced).
+.......FF.......
+======================================================================
+FAIL: test_import_round_trip (core.test_platform.PlatformTests.test_import_round_trip) (kind='customer')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_platform.py", line 271, in test_import_round_trip
+    self.assertEqual(result.status_code,201,result.data)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 400 != 201 : [ErrorDetail(string='��������� ��������� / Check duplicates', code='invalid')]
+
+======================================================================
+FAIL: test_import_round_trip (core.test_platform.PlatformTests.test_import_round_trip) (kind='supplier')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_platform.py", line 271, in test_import_round_trip
+    self.assertEqual(result.status_code,201,result.data)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 400 != 201 : [ErrorDetail(string='��������� ��������� / Check duplicates', code='invalid')]
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.332s
+
+FAILED (failures=2)
+Preserving test database for alias 'default'...
+

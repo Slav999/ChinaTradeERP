@@ -1,10 +1,10 @@
 <template>
   <div class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
     <div class="card p-4 shadow-sm" style="width: 400px;">
-      <h2 class="text-center mb-4">Forgot Password</h2>
+      <h2 class="text-center mb-4">{{ $t('Forgot Password') }}</h2>
       <form @submit.prevent="submitEmail">
         <div class="mb-3">
-          <label for="email" class="form-label">Email</label>
+          <label for="email" class="form-label">{{ $t('Email') }}<span class="required-marker" aria-hidden="true">*</span></label>
           <input
             v-model="email"
             type="email"
@@ -13,7 +13,7 @@
             required
           >
         </div>
-        <button type="submit" class="btn btn-primary w-100">Send Reset Code</button>
+        <button type="submit" class="btn btn-primary w-100">{{ $t('Send Reset Code') }}</button>
       </form>
       <p v-if="message" class="text-success text-center mt-3">{{ message }}</p>
       <p v-if="error" class="text-danger text-center mt-3">{{ error }}</p>
@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import axios from '../axios'
 
 export default {
   name: 'ForgotPasswordPage',
@@ -38,7 +38,7 @@ export default {
       this.message = ''
       this.error = ''
       try {
-        await axios.post('http://localhost:8000/api/auth/forgot-password/', {
+        await axios.post('/api/auth/forgot-password/', {
           email: this.email.toLowerCase()
         })
         this.message = 'Reset code sent to your email.'

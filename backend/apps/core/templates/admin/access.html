@@ -1,0 +1,30 @@
+{% extends "admin/base_site.html" %}{% load platform_stats %}
+{% block content %}
+{% if not grant %}
+<form method="post">{% csrf_token %}
+<p>{% choose "Владелец получит запрос на 30 минут просмотра товаров, остатков и статусов заказов." "The owner will receive a request for 30 minutes of read-only access to products, stock and order statuses." %}</p>
+<input name="reason" required maxlength="240" placeholder="{% choose 'Причина' 'Reason' %}">
+<button class="button">{% choose 'Запросить доступ' 'Request access' %}</button></form>
+{% elif ask %}
+{% if grant.approved %}<a class="button" href="{% url 'diagnostic' grant.pk %}">{% choose 'Открыть' 'Open' %}</a>
+{% else %}<p>{% choose 'Ожидаем подтверждения владельца' 'Waiting for owner approval' %} · <a href="?">{% choose 'Обновить' 'Refresh' %}</a></p>{% endif %}
+{% else %}
+<div style="background:#ffdfad;color:#492912;padding:14px;position:sticky;top:0">{% choose 'Только просмотр' 'Read only' %} · {{ title }} · <strong id="left"></strong>
+<form method="post" style="display:inline">{% csrf_token %}<button class="button">{% choose 'Завершить' 'End access' %}</button></form></div>
+<form><input name="q" value="{{ q }}"><button>{% choose 'Поиск по артикулу, названию или номеру' 'Search by SKU, name or number' %}</button></form>
+<h2>{% choose 'Склад · на складе / резерв / брак' 'Stock · on hand / reserved / defective' %}</h2>
+<table>{% for row in stock %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</table>
+<h2>{% choose 'Заказы покупателей' 'Customer orders' %}</h2>{% for number,status in sales %}<p>{{ number }} · {{ status }}</p>{% endfor %}
+<h2>{% choose 'Заказы поставщикам' 'Supplier orders' %}</h2>{% for number,status in purchases %}<p>{{ number }} · {{ status }}</p>{% endfor %}
+<script>
+const exitView=()=>{document.body.replaceChildren();location.replace("{% url 'admin:index' %}")}
+function tick(){
+ const n=Math.ceil((Number('{{ grant.expires|date:"U" }}')*1000-Date.now())/1000)
+ if(n<=0) return exitView()
+ document.getElementById('left').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+}
+tick(); setInterval(tick,1000)
+async function verify(){try{if((await fetch('?check=1',{cache:'no-store'})).status!==204)exitView()}catch{exitView()}}
+setInterval(verify,5000);window.addEventListener('pageshow',verify)
+</script>
+{% endif %}{% endblock %}

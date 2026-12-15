@@ -1,0 +1,1021 @@
+Using existing test database for alias 'default' ('test_ct_platform_checks')...
+
+Found 259 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: corsheaders, django_countries, messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, chat, contenttypes, core, counterparties, customer_orders, products, sessions, supplier_orders, token_blacklist, users, warehouse
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying users.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying users.0002_customuser_is_email_verified_and_more... OK
+  Applying users.0003_alter_customuser_email... OK
+  Applying users.0004_customuser_reset_code... OK
+  Applying users.0005_customuser_is_company_admin_company_and_more... OK
+  Applying users.0006_customuser_profile_fields... OK
+  Applying users.0007_customuser_code_expiry... OK
+  Applying users.0008_accesspermission_alter_customuser_reset_code_and_more... OK
+  Applying users.0009_companymembership... OK
+  Applying users.0010_companymembership_disable_reason_and_more... OK
+  Applying users.0011_company_base_currency_code_and_more... OK
+  Applying users.0012_company_address_company_bank_details_company_logo_and_more... OK
+  Applying users.0013_company_china_warehouse_address... OK
+  Applying users.0014_company_language_code... OK
+  Applying users.0015_refresh_access_roles... OK
+  Applying users.0016_department_translations_and_archive... OK
+  Applying users.0017_seed_company_departments... OK
+  Applying chat.0001_initial... OK
+  Applying chat.0002_conversation_is_deleted_message_reference_id_and_more... OK
+  Applying chat.0003_conversationevent_reaction_storagepolicy_and_more... OK
+  Applying chat.0004_preserve_mentions_and_group_owners... OK
+  Applying chat.0005_readreceipt... OK
+  Applying chat.0006_participant_marked_unread... OK
+  Applying chat.0007_readreceipt_read_at... OK
+  Applying chat.0008_remove_company_storage_quota... OK
+  Applying chat.0009_participant_is_pinned_chatavailability... OK
+  Applying users.0018_customuser_table_preferences... OK
+  Applying counterparties.0001_initial... OK
+  Applying counterparties.0002_counterpartychangelog... OK
+  Applying counterparties.0003_alter_counterparty_created_by_and_more... OK
+  Applying products.0001_initial... OK
+  Applying products.0002_productchangelog... OK
+  Applying products.0003_globalsettings_product_discount_pct_product_height_m_and_more... OK
+  Applying products.0004_remove_product_discount_pct_and_more... OK
+  Applying products.0005_alter_globalsettings_discount_pct_and_more... OK
+  Applying products.0006_remove_product_price_yuan... OK
+  Applying supplier_orders.0001_initial... OK
+  Applying supplier_orders.0002_supplierorderattachment... OK
+  Applying customer_orders.0001_initial... OK
+  Applying supplier_orders.0003_supplierorder_customer_order... OK
+  Applying counterparties.0004_counterparty_roles... OK
+  Applying counterparties.0005_counterpartystatus_company_and_more... OK
+  Applying customer_orders.0002_customerorder_company_customerorderstatus_company_and_more... OK
+  Applying supplier_orders.0004_shippingaddress_company_supplierorder_company_and_more... OK
+  Applying counterparties.0006_scope_counterparty_data_to_companies... OK
+  Applying customer_orders.0003_scope_customer_order_data_to_companies... OK
+  Applying supplier_orders.0005_scope_supplier_order_data_to_companies... OK
+  Applying supplier_orders.0006_alter_shippingaddress_company_and_more... OK
+  Applying supplier_orders.0007_supplierorder_internal_comment... OK
+  Applying products.0007_product_archive_fields... OK
+  Applying products.0008_globalsettings_company... OK
+  Applying products.0009_alter_globalsettings_cny_to_local_rate_and_more... OK
+  Applying products.0010_rename_globalsettings_companysettings... OK
+  Applying products.0011_companysettings_rates_updated_at_and_more... OK
+  Applying products.0012_alter_companysettings_cny_to_local_rate_and_more... OK
+  Applying products.0013_remove_companysettings_discount_pct... OK
+  Applying products.0014_companysettings_internal_logistics_pct... OK
+  Applying products.0015_product_company_productcategory_company_and_more... OK
+  Applying products.0016_scope_product_data_to_companies... OK
+  Applying products.0017_alter_product_company_alter_productcategory_company_and_more... OK
+  Applying products.0018_product_is_stock_item... OK
+  Applying supplier_orders.0008_supplier_order_financial_snapshots... OK
+  Applying supplier_orders.0009_supplierorder_sent_at... OK
+  Applying supplier_orders.0010_supplierorder_has_defects... OK
+  Applying core.0001_initial... OK
+  Applying supplier_orders.0011_annual_order_numbers... OK
+  Applying supplier_orders.0012_supplierorderitem_defective_quantity... OK
+  Applying supplier_orders.0013_alter_supplierorderitem_unit_price_cny... OK
+  Applying supplier_orders.0014_supplierorderstatus_code_and_more... OK
+  Applying supplier_orders.0015_remove_supplierorderstatus_name_en_and_more... OK
+  Applying supplier_orders.0016_sample_orders_and_trip... OK
+  Applying customer_orders.0004_alter_customerorder_company_and_more... OK
+  Applying customer_orders.0005_customerorder_discount_pct_and_more... OK
+  Applying customer_orders.0006_customerorder_customer_comment_and_more... OK
+  Applying customer_orders.0007_cleanup_legacy_customer_order_statuses... OK
+  Applying customer_orders.0008_customerorder_sent_at... OK
+  Applying customer_orders.0009_annual_order_numbers... OK
+  Applying customer_orders.0010_customerorderitem_unit_sale_price... OK
+  Applying customer_orders.0011_customerorderstatus_code_and_more... OK
+  Applying customer_orders.0012_remove_customerorderstatus_name_en_and_more... OK
+  Applying counterparties.0007_alter_counterparty_company_and_more... OK
+  Applying counterparties.0008_counterpartystatus_code_counterpartystatus_is_system_and_more... OK
+  Applying counterparties.0009_remove_counterpartystatus_name_en_and_more... OK
+  Applying supplier_orders.0017_separate_sample_numbering... OK
+  Applying supplier_orders.0018_supplierorderattachment_original_name_and_more... OK
+  Applying supplier_orders.0019_supplierorderchangelog_external_source... OK
+  Applying supplier_orders.0020_alter_supplierorder_track_number... OK
+  Applying supplier_orders.0021_supplierpaymentrequest_supplierpaymentreceipt_and_more... OK
+  Applying supplier_orders.0022_suppliersubmission_amount_changed_after_payment_and_more... OK
+  Applying supplier_orders.0023_logistics_statuses... OK
+  Applying supplier_orders.0024_supplierpaymentreceipt_amount_cny_and_more... OK
+  Applying supplier_orders.0025_supplierpaymentreceipt_additional_attachments... OK
+  Applying supplier_orders.0026_suppliersubmission_is_fully_shipped_and_more... OK
+  Applying supplier_orders.0027_suppliersubmission_proforma_status_applied... OK
+  Applying supplier_orders.0028_supplier_workflow_statuses... OK
+  Applying supplier_orders.0029_supplierorderitem_receipt_comment_and_more... OK
+  Applying supplier_orders.0030_supplierorder_prepayment_amount_cny_and_more... OK
+  Applying counterparties.0010_counterpartydocument_depositentry... OK
+  Applying counterparties.0011_deposit_currency_and_amount... OK
+  Applying supplier_orders.0031_supplierdepositemail... OK
+  Applying supplier_orders.0032_supplierorder_responsible_and_more... OK
+  Applying customer_orders.0013_customerorder_production_due_date... OK
+  Applying customer_orders.0014_customerorder_responsible... OK
+  Applying core.0002_personalnote_notereminder_and_more... OK
+  Applying core.0003_orderdeadlinenotice... OK
+  Applying core.0004_orderassignmentnotice... OK
+  Applying core.0005_supportmessage_helpprogress... OK
+  Applying core.0006_platform... OK
+  Applying core.0007_articles... OK
+  Applying counterparties.0012_depositentry_customer_order... OK
+  Applying counterparties.0013_depositoffset_depositentry_offset_and_more... OK
+  Applying customer_orders.0015_customerorderattachment_category_and_more... OK
+  Applying customer_orders.0016_customerorderpayment_auto_credit_for... OK
+  Applying customer_orders.0017_customerorderpayment_adjustment_amount_and_more... OK
+  Applying products.0019_companysettings_stock_delivery_lead_days_and_more... OK
+  Applying products.0020_product_purchase_batch_size... OK
+  Applying products.0021_companysettings_stock_consumption_history_days_and_more... OK
+  Applying products.0022_companysettings_customs_duty_pct_and_more... OK
+  Applying products.0023_recalculate_automatic_product_prices... OK
+  Applying products.0024_remove_companysettings_customs_duty_pct... OK
+  Applying products.0025_alter_companysettings_margin_pct_and_more... OK
+  Applying products.0026_companysettings_rate_precision... OK
+  Applying sessions.0001_initial... OK
+  Applying supplier_orders.0033_supplierorder_currency_code_and_more... OK
+  Applying supplier_orders.0034_supplierorder_rate_precision... OK
+  Applying token_blacklist.0001_initial... OK
+  Applying token_blacklist.0002_outstandingtoken_jti_hex... OK
+  Applying token_blacklist.0003_auto_20171017_2007... OK
+  Applying token_blacklist.0004_auto_20171017_2013... OK
+  Applying token_blacklist.0005_remove_outstandingtoken_jti... OK
+  Applying token_blacklist.0006_auto_20171017_2113... OK
+  Applying token_blacklist.0007_auto_20171017_2214... OK
+  Applying token_blacklist.0008_migrate_to_bigautofield... OK
+  Applying token_blacklist.0010_fix_migrate_to_bigautofield... OK
+  Applying token_blacklist.0011_linearizes_history... OK
+  Applying token_blacklist.0012_alter_outstandingtoken_user... OK
+  Applying warehouse.0001_initial... OK
+  Applying warehouse.0002_stockcontrolsnapshot_stockcontroldismissal_and_more... OK
+  Applying warehouse.0003_stockalert_stockalertdismissal_and_more... OK
+  Applying warehouse.0004_notification_dismissal_hidden_at... OK
+  Applying warehouse.0005_warehousestock_quantity_defective_and_more... OK
+System check identified no issues (0 silenced).
+backend.apps.chat.test_availability (unittest.loader._FailedTest.backend.apps.chat.test_availability) ... ERROR
+backend.apps.chat.test_collaboration (unittest.loader._FailedTest.backend.apps.chat.test_collaboration) ... ERROR
+backend.apps.chat.test_contacts (unittest.loader._FailedTest.backend.apps.chat.test_contacts) ... ERROR
+backend.apps.chat.test_features (unittest.loader._FailedTest.backend.apps.chat.test_features) ... ERROR
+backend.apps.chat.tests (unittest.loader._FailedTest.backend.apps.chat.tests) ... ERROR
+backend.apps.core.test_assignment_receipt_groups (unittest.loader._FailedTest.backend.apps.core.test_assignment_receipt_groups) ... ERROR
+backend.apps.core.test_help (unittest.loader._FailedTest.backend.apps.core.test_help) ... ERROR
+backend.apps.core.test_notebook (unittest.loader._FailedTest.backend.apps.core.test_notebook) ... ERROR
+backend.apps.core.test_notification_retention (unittest.loader._FailedTest.backend.apps.core.test_notification_retention) ... ERROR
+backend.apps.core.test_notification_routing (unittest.loader._FailedTest.backend.apps.core.test_notification_routing) ... ERROR
+backend.apps.core.test_platform (unittest.loader._FailedTest.backend.apps.core.test_platform) ... ERROR
+backend.apps.customer_orders.test_attachment_deletion (unittest.loader._FailedTest.backend.apps.customer_orders.test_attachment_deletion) ... ERROR
+backend.apps.customer_orders.test_order15_regression (unittest.loader._FailedTest.backend.apps.customer_orders.test_order15_regression) ... ERROR
+backend.apps.customer_orders.test_payments (unittest.loader._FailedTest.backend.apps.customer_orders.test_payments) ... ERROR
+backend.apps.supplier_orders.test_attachment_deletion (unittest.loader._FailedTest.backend.apps.supplier_orders.test_attachment_deletion) ... ERROR
+backend.apps.supplier_orders.test_deposits (unittest.loader._FailedTest.backend.apps.supplier_orders.test_deposits) ... ERROR
+backend.apps.supplier_orders.test_list_payments (unittest.loader._FailedTest.backend.apps.supplier_orders.test_list_payments) ... ERROR
+backend.apps.supplier_orders.test_logistics_portal (unittest.loader._FailedTest.backend.apps.supplier_orders.test_logistics_portal) ... ERROR
+backend.apps.supplier_orders.test_payment_portal (unittest.loader._FailedTest.backend.apps.supplier_orders.test_payment_portal) ... ERROR
+backend.apps.supplier_orders.test_receiving (unittest.loader._FailedTest.backend.apps.supplier_orders.test_receiving) ... ERROR
+backend.apps.supplier_orders.test_supplier_portal (unittest.loader._FailedTest.backend.apps.supplier_orders.test_supplier_portal) ... ERROR
+backend.apps.supplier_orders.test_supplier_send (unittest.loader._FailedTest.backend.apps.supplier_orders.test_supplier_send) ... ERROR
+backend.apps.supplier_orders.test_workflow (unittest.loader._FailedTest.backend.apps.supplier_orders.test_workflow) ... ERROR
+test_all_history_endpoints_and_card_headers_use_profile_names (backend.apps.core.test_audit_actors.AuditActorApiTests.test_all_history_endpoints_and_card_headers_use_profile_names) ... ok
+test_document_deposit_archive_and_stock_authors_use_the_same_name_format (backend.apps.core.test_audit_actors.AuditActorApiTests.test_document_deposit_archive_and_stock_authors_use_the_same_name_format) ... ok
+test_existing_history_uses_updated_profile_and_null_actor_stays_null (backend.apps.core.test_audit_actors.AuditActorApiTests.test_existing_history_uses_updated_profile_and_null_actor_stays_null) ... ok
+test_counterparty_export_filters_company_and_keeps_formula_text_literal (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_counterparty_export_filters_company_and_keeps_formula_text_literal) ... ok
+test_customer_purchase_creation_converts_local_lines_once (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_customer_purchase_creation_converts_local_lines_once) ... ok
+test_exchange_rate_api_keeps_small_positive_rates_and_rejects_invalid_values (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_exchange_rate_api_keeps_small_positive_rates_and_rejects_invalid_values) ... ok
+test_export_contains_all_matching_records_regardless_of_page (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_export_contains_all_matching_records_regardless_of_page) ... ok
+test_full_local_deposit_settles_in_local_currency_and_keeps_cny_balance (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_full_local_deposit_settles_in_local_currency_and_keeps_cny_balance) ... ok
+test_legacy_order_currency_is_not_changed_when_saved (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_legacy_order_currency_is_not_changed_when_saved) ... ok
+test_local_default_deposit_and_legacy_cny_selector (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_local_default_deposit_and_legacy_cny_selector) ... ok
+test_local_deposit_uses_only_order_currency_and_refunds_it (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_local_deposit_uses_only_order_currency_and_refunds_it) ... ok
+test_local_order_line_defaults_convert_product_cny_once (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_local_order_line_defaults_convert_product_cny_once) ... ok
+test_local_purchase_cannot_be_created_with_an_invalid_legacy_rate (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_local_purchase_cannot_be_created_with_an_invalid_legacy_rate) ... ok
+test_local_purchase_report_converts_to_cny_equivalent_without_double_conversion (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_local_purchase_report_converts_to_cny_equivalent_without_double_conversion) ... ok
+test_new_local_and_chinese_orders_freeze_currency_and_rate (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_new_local_and_chinese_orders_freeze_currency_and_rate) ... ok
+test_offset_cannot_be_relabelled_as_a_manual_adjustment (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_offset_cannot_be_relabelled_as_a_manual_adjustment) ... ok
+test_offset_history_prevents_removing_role_until_reversed (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_offset_history_prevents_removing_role_until_reversed) ... ok
+test_offset_reduces_both_balances_and_is_idempotent (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_offset_reduces_both_balances_and_is_idempotent) ... ok
+test_offset_rejects_other_company (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_offset_rejects_other_company) ... ok
+test_offset_requires_both_roles_and_both_financial_permissions (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_offset_requires_both_roles_and_both_financial_permissions) ... ok
+test_offset_requires_positive_amount_reason_and_same_currency_balances (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_offset_requires_positive_amount_reason_and_same_currency_balances) ... ok
+test_offset_reversal_restores_both_balances_once_and_keeps_history (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_offset_reversal_restores_both_balances_once_and_keeps_history) ... ok
+test_procurement_can_load_purchase_defaults_without_company_settings_access (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_procurement_can_load_purchase_defaults_without_company_settings_access) ... ok
+test_product_export_honours_archive_and_price_permissions (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_product_export_honours_archive_and_price_permissions) ... ok
+test_saved_rate_preserves_six_decimal_places (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_saved_rate_preserves_six_decimal_places) ... ok
+test_settings_reject_zero_and_negative_exchange_rates (backend.apps.core.test_currency_offsets_exports.CurrencyOffsetExportTests.test_settings_reject_zero_and_negative_exchange_rates) ... ok
+test_default_archive_filter_is_explicit_and_unknown_query_keys_are_not_exported (backend.apps.core.test_directory_export_language.DirectoryExportLanguageTests.test_default_archive_filter_is_explicit_and_unknown_query_keys_are_not_exported) ... ok
+test_english_counterparty_export_translates_status_and_enum_values (backend.apps.core.test_directory_export_language.DirectoryExportLanguageTests.test_english_counterparty_export_translates_status_and_enum_values) ... ok
+test_english_product_export_uses_user_language_even_in_russian_company (backend.apps.core.test_directory_export_language.DirectoryExportLanguageTests.test_english_product_export_uses_user_language_even_in_russian_company) ... ok
+test_russian_counterparty_export_translates_enum_values_and_status (backend.apps.core.test_directory_export_language.DirectoryExportLanguageTests.test_russian_counterparty_export_translates_enum_values_and_status) ... ok
+test_russian_product_export_translates_headers_filters_and_filename (backend.apps.core.test_directory_export_language.DirectoryExportLanguageTests.test_russian_product_export_translates_headers_filters_and_filename) ... ok
+test_assignment_is_scoped_and_audited_and_new_orders_default_to_author (backend.apps.core.test_order_deadlines.OrderDeadlineTests.test_assignment_is_scoped_and_audited_and_new_orders_default_to_author) ... ok
+test_inactive_member_is_not_a_recipient_and_same_owner_receives_one_notice (backend.apps.core.test_order_deadlines.OrderDeadlineTests.test_inactive_member_is_not_a_recipient_and_same_owner_receives_one_notice) ... ok
+test_late_production_notifies_buyer_and_linked_sales_owner_on_second_day (backend.apps.core.test_order_deadlines.OrderDeadlineTests.test_late_production_notifies_buyer_and_linked_sales_owner_on_second_day) ... ok
+test_proforma_age_survives_comment_edits_and_resets_on_reentry (backend.apps.core.test_order_deadlines.OrderDeadlineTests.test_proforma_age_survives_comment_edits_and_resets_on_reentry) ... ok
+test_read_hide_read_all_and_company_isolation (backend.apps.core.test_order_deadlines.OrderDeadlineTests.test_read_hide_read_all_and_company_isolation) ... ok
+test_receipt_warning_and_two_day_grace_period (backend.apps.core.test_order_deadlines.OrderDeadlineTests.test_receipt_warning_and_two_day_grace_period) ... ok
+test_reschedule_completion_and_no_link_cancel_stale_notices (backend.apps.core.test_order_deadlines.OrderDeadlineTests.test_reschedule_completion_and_no_link_cancel_stale_notices) ... ok
+test_two_days_one_day_and_due_day_are_separate_once_only_events (backend.apps.core.test_order_deadlines.OrderDeadlineTests.test_two_days_one_day_and_due_day_are_separate_once_only_events) ... ok
+test_worker_and_feed_work_without_warehouse_access (backend.apps.core.test_order_deadlines.OrderDeadlineTests.test_worker_and_feed_work_without_warehouse_access) ... ok
+test_annual_reset_separate_types_and_no_reuse_after_delete (backend.apps.core.test_order_numbering.AnnualOrderNumberTests.test_annual_reset_separate_types_and_no_reuse_after_delete) ... ok
+test_country_boundary_and_independent_company (backend.apps.core.test_order_numbering.AnnualOrderNumberTests.test_country_boundary_and_independent_company) ... ok
+test_analytics_ranking_limits (backend.apps.core.test_order_reports.OrderReportTests.test_analytics_ranking_limits) ... ok
+test_customer_analytics_ranking_discounts_and_top_five (backend.apps.core.test_order_reports.OrderReportTests.test_customer_analytics_ranking_discounts_and_top_five) ... ok
+test_customer_filters_discounts_and_all_pages (backend.apps.core.test_order_reports.OrderReportTests.test_customer_filters_discounts_and_all_pages) ... ok
+test_defective_quantity_can_be_saved_and_is_validated (backend.apps.core.test_order_reports.OrderReportTests.test_defective_quantity_can_be_saved_and_is_validated) ... ok
+test_export_uses_company_language (backend.apps.core.test_order_reports.OrderReportTests.test_export_uses_company_language) ... ok
+test_russian_analytics_charts_reference_localized_sheet (backend.apps.core.test_order_reports.OrderReportTests.test_russian_analytics_charts_reference_localized_sheet) ... ok
+test_sku_search_exports_only_matching_lines_and_totals_on_one_sheet (backend.apps.core.test_order_reports.OrderReportTests.test_sku_search_exports_only_matching_lines_and_totals_on_one_sheet) ... ok
+test_supplier_analytics_scope_period_and_defects (backend.apps.core.test_order_reports.OrderReportTests.test_supplier_analytics_scope_period_and_defects) ... ok
+test_supplier_filters_details_defects_and_company_scope (backend.apps.core.test_order_reports.OrderReportTests.test_supplier_filters_details_defects_and_company_scope) ... ok
+test_supplier_ranking_uses_name_only_when_cny_totals_match (backend.apps.core.test_order_reports.OrderReportTests.test_supplier_ranking_uses_name_only_when_cny_totals_match) ... ok
+test_supplier_ranking_uses_total_cny (backend.apps.core.test_order_reports.OrderReportTests.test_supplier_ranking_uses_total_cny) ... ok
+test_functional_roles_cannot_open_unrelated_order_section (backend.apps.core.test_report_access.FinancialReportAccessTests.test_functional_roles_cannot_open_unrelated_order_section) ... ok
+test_history_hides_prices_without_the_corresponding_permission (backend.apps.core.test_report_access.FinancialReportAccessTests.test_history_hides_prices_without_the_corresponding_permission) ... ok
+test_order_exports_keep_operational_columns_but_redact_prices (backend.apps.core.test_report_access.FinancialReportAccessTests.test_order_exports_keep_operational_columns_but_redact_prices) ... ok
+test_owner_analytics_requires_financial_report_permission (backend.apps.core.test_report_access.FinancialReportAccessTests.test_owner_analytics_requires_financial_report_permission) ... ok
+test_product_prices_and_settings_follow_functional_role (backend.apps.core.test_report_access.FinancialReportAccessTests.test_product_prices_and_settings_follow_functional_role) ... ok
+test_related_document_cards_do_not_leak_unavailable_amounts (backend.apps.core.test_report_access.FinancialReportAccessTests.test_related_document_cards_do_not_leak_unavailable_amounts) ... ok
+test_warehouse_reports_redact_financial_metrics_without_price_access (backend.apps.core.test_report_access.FinancialReportAccessTests.test_warehouse_reports_redact_financial_metrics_without_price_access) ... ok
+test_all_standard_statuses_use_the_selected_language_in_api (backend.apps.core.test_setup_explanations.SetupExplanationTests.test_all_standard_statuses_use_the_selected_language_in_api) ... ok
+test_new_default_address_does_not_rewrite_shipped_or_received_orders (backend.apps.core.test_setup_explanations.SetupExplanationTests.test_new_default_address_does_not_rewrite_shipped_or_received_orders) ... ok
+test_zero_packaging_and_category_markup_are_valid (backend.apps.core.test_setup_explanations.SetupExplanationTests.test_zero_packaging_and_category_markup_are_valid) ... ok
+test_unique_code_is_generated_when_omitted (backend.apps.counterparties.tests.CounterpartyCreateTests.test_unique_code_is_generated_when_omitted) ... ok
+test_can_delete_counterparty_used_only_by_archived_products (backend.apps.counterparties.tests.CounterpartyDeleteTests.test_can_delete_counterparty_used_only_by_archived_products) ... ok
+test_cannot_delete_counterparty_used_by_active_products (backend.apps.counterparties.tests.CounterpartyDeleteTests.test_cannot_delete_counterparty_used_by_active_products) ... ok
+test_cannot_delete_counterparty_used_by_customer_orders (backend.apps.counterparties.tests.CounterpartyDeleteTests.test_cannot_delete_counterparty_used_by_customer_orders) ... ok
+test_newest_counterparties_are_listed_first (backend.apps.counterparties.tests.CounterpartyOrderingTests.test_newest_counterparties_are_listed_first) ... ok
+test_status_display_name_uses_employee_language (backend.apps.counterparties.tests.CounterpartyStatusLanguageTests.test_status_display_name_uses_employee_language) ... ok
+test_list_hides_total_without_sale_price_permission (backend.apps.customer_orders.test_mobile_summary.CustomerOrderMobileSummaryTests.test_list_hides_total_without_sale_price_permission) ... ok
+test_list_total_matches_detail_total_with_line_or_order_discount (backend.apps.customer_orders.test_mobile_summary.CustomerOrderMobileSummaryTests.test_list_total_matches_detail_total_with_line_or_order_discount) ... ok
+test_missing_price_uses_existing_product_sale_price_and_empty_order_is_zero (backend.apps.customer_orders.test_mobile_summary.CustomerOrderMobileSummaryTests.test_missing_price_uses_existing_product_sale_price_and_empty_order_is_zero) ... ok
+test_prefetch_avoids_per_order_total_queries (backend.apps.customer_orders.test_mobile_summary.CustomerOrderMobileSummaryTests.test_prefetch_avoids_per_order_total_queries) ... ok
+test_cancellation_and_deletion_recalculate_date (backend.apps.customer_orders.test_planned_receipt.PlannedReceiptTests.test_cancellation_and_deletion_recalculate_date) ... ok
+test_customer_cannot_overwrite_supplier_production_deadline (backend.apps.customer_orders.test_planned_receipt.PlannedReceiptTests.test_customer_cannot_overwrite_supplier_production_deadline) ... ok
+test_customer_edit_cannot_override_supplier_date (backend.apps.customer_orders.test_planned_receipt.PlannedReceiptTests.test_customer_edit_cannot_override_supplier_date) ... ok
+test_existing_linked_dates_are_backfilled_without_duplicate_history (backend.apps.customer_orders.test_planned_receipt.PlannedReceiptTests.test_existing_linked_dates_are_backfilled_without_duplicate_history) ... ok
+test_latest_date_and_clearing_are_synchronized (backend.apps.customer_orders.test_planned_receipt.PlannedReceiptTests.test_latest_date_and_clearing_are_synchronized) ... ok
+test_production_deadline_uses_latest_active_date_and_clears (backend.apps.customer_orders.test_planned_receipt.PlannedReceiptTests.test_production_deadline_uses_latest_active_date_and_clears) ... ok
+test_supplier_date_syncs_and_is_visible_without_supplier_access (backend.apps.customer_orders.test_planned_receipt.PlannedReceiptTests.test_supplier_date_syncs_and_is_visible_without_supplier_access) ... ok
+test_sync_cannot_write_into_another_company (backend.apps.customer_orders.test_planned_receipt.PlannedReceiptTests.test_sync_cannot_write_into_another_company) ... ok
+test_unlinked_customer_order_date_remains_editable (backend.apps.customer_orders.test_planned_receipt.PlannedReceiptTests.test_unlinked_customer_order_date_remains_editable) ... ok
+test_company_scope_blocks_other_company_user (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_company_scope_blocks_other_company_user) ... ok
+test_create_supplier_orders_creates_new_supplier_order_for_new_supplier (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_create_supplier_orders_creates_new_supplier_order_for_new_supplier) ... ok
+test_create_supplier_orders_groups_items_by_supplier (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_create_supplier_orders_groups_items_by_supplier) ... ok
+test_create_supplier_orders_updates_existing_supplier_order (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_create_supplier_orders_updates_existing_supplier_order) ... ok
+test_customer_order_detail_returns_discount_totals (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_customer_order_detail_returns_discount_totals) ... ok
+test_item_sale_price_can_be_changed_and_is_logged (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_item_sale_price_can_be_changed_and_is_logged) ... ok
+test_item_sale_price_cannot_be_negative (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_item_sale_price_cannot_be_negative) ... ok
+test_item_sale_price_is_snapshotted_and_used_after_product_price_changes (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_item_sale_price_is_snapshotted_and_used_after_product_price_changes) ... ok
+test_line_discount_can_be_saved_after_order_discount_is_cleared (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_line_discount_can_be_saved_after_order_discount_is_cleared) ... ok
+test_order_discount_can_be_saved_after_line_discount_is_cleared (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_order_discount_can_be_saved_after_line_discount_is_cleared) ... ok
+test_order_discount_is_blocked_when_line_discount_exists (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_order_discount_is_blocked_when_line_discount_exists) ... ok
+test_related_documents_returns_root_and_children (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_related_documents_returns_root_and_children) ... ok
+test_supplier_order_related_documents_returns_sibling_supplier_orders (backend.apps.customer_orders.tests.CreateSupplierOrdersTests.test_supplier_order_related_documents_returns_sibling_supplier_orders) ... ok
+test_admin_can_save_china_warehouse_address_in_company_settings (backend.apps.products.tests.CompanySettingsCompanyScopeTests.test_admin_can_save_china_warehouse_address_in_company_settings) ... ok
+test_admin_can_save_company_language (backend.apps.products.tests.CompanySettingsCompanyScopeTests.test_admin_can_save_company_language) ... ok
+test_admin_can_save_stock_control_settings (backend.apps.products.tests.CompanySettingsCompanyScopeTests.test_admin_can_save_stock_control_settings) ... ok
+test_country_change_fails_when_exchange_rates_are_unavailable (backend.apps.products.tests.CompanySettingsCompanyScopeTests.test_country_change_fails_when_exchange_rates_are_unavailable) ... ok
+test_country_change_updates_currency_and_exchange_rates (backend.apps.products.tests.CompanySettingsCompanyScopeTests.test_country_change_updates_currency_and_exchange_rates) ... ok
+test_invalid_stock_timezone_is_rejected (backend.apps.products.tests.CompanySettingsCompanyScopeTests.test_invalid_stock_timezone_is_rejected) ... ok
+test_non_admin_can_read_but_cannot_update_settings (backend.apps.products.tests.CompanySettingsCompanyScopeTests.test_non_admin_can_read_but_cannot_update_settings) ... ok
+test_settings_are_created_per_company (backend.apps.products.tests.CompanySettingsCompanyScopeTests.test_settings_are_created_per_company) ... ok
+test_settings_update_does_not_affect_another_company (backend.apps.products.tests.CompanySettingsCompanyScopeTests.test_settings_update_does_not_affect_another_company) ... ok
+test_admin_can_delete_unit_used_only_by_archived_product (backend.apps.products.tests.ProductSalePriceCalculationTests.test_admin_can_delete_unit_used_only_by_archived_product) ... ok
+test_admin_can_set_manual_sale_price_and_settings_changes_preserve_it (backend.apps.products.tests.ProductSalePriceCalculationTests.test_admin_can_set_manual_sale_price_and_settings_changes_preserve_it) ... ok
+test_admin_cannot_delete_unit_used_by_product (backend.apps.products.tests.ProductSalePriceCalculationTests.test_admin_cannot_delete_unit_used_by_product) ... ok
+test_archived_filter_and_restore_product (backend.apps.products.tests.ProductSalePriceCalculationTests.test_archived_filter_and_restore_product) ... ok
+test_archived_product_cannot_be_added_to_customer_order_item (backend.apps.products.tests.ProductSalePriceCalculationTests.test_archived_product_cannot_be_added_to_customer_order_item) ... ok
+test_archived_product_cannot_be_added_to_supplier_order_item (backend.apps.products.tests.ProductSalePriceCalculationTests.test_archived_product_cannot_be_added_to_supplier_order_item) ... ok
+test_category_margin_update_recalculates_existing_products (backend.apps.products.tests.ProductSalePriceCalculationTests.test_category_margin_update_recalculates_existing_products) ... ok
+test_delete_unused_product_removes_it_permanently (backend.apps.products.tests.ProductSalePriceCalculationTests.test_delete_unused_product_removes_it_permanently) ... ok
+test_delete_used_product_archives_it (backend.apps.products.tests.ProductSalePriceCalculationTests.test_delete_used_product_archives_it) ... ok
+test_non_admin_cannot_delete_product_category (backend.apps.products.tests.ProductSalePriceCalculationTests.test_non_admin_cannot_delete_product_category) ... ok
+test_non_admin_cannot_permanently_delete_product (backend.apps.products.tests.ProductSalePriceCalculationTests.test_non_admin_cannot_permanently_delete_product) ... ok
+test_non_kzt_and_non_rub_prices_keep_two_decimal_places (backend.apps.products.tests.ProductSalePriceCalculationTests.test_non_kzt_and_non_rub_prices_keep_two_decimal_places) ... ok
+test_product_api_ignores_submitted_sale_price_and_uses_backend_formula (backend.apps.products.tests.ProductSalePriceCalculationTests.test_product_api_ignores_submitted_sale_price_and_uses_backend_formula) ... ok
+test_product_api_keeps_automatic_prices_zero_when_weight_is_missing (backend.apps.products.tests.ProductSalePriceCalculationTests.test_product_api_keeps_automatic_prices_zero_when_weight_is_missing) ... ok
+test_regular_user_cannot_set_manual_sale_price (backend.apps.products.tests.ProductSalePriceCalculationTests.test_regular_user_cannot_set_manual_sale_price) ... ok
+test_sale_price_compensates_revenue_deductions_and_rounds_kzt (backend.apps.products.tests.ProductSalePriceCalculationTests.test_sale_price_compensates_revenue_deductions_and_rounds_kzt) ... ok
+test_sale_price_includes_internal_logistics (backend.apps.products.tests.ProductSalePriceCalculationTests.test_sale_price_includes_internal_logistics) ... ok
+test_sale_price_is_calculated_on_backend_without_discount (backend.apps.products.tests.ProductSalePriceCalculationTests.test_sale_price_is_calculated_on_backend_without_discount) ... ok
+test_unused_product_can_be_archived_without_deleting_it (backend.apps.products.tests.ProductSalePriceCalculationTests.test_unused_product_can_be_archived_without_deleting_it) ... ok
+test_empty_orders_cannot_send_or_generate_documents (backend.apps.supplier_orders.test_samples.SampleOrderTests.test_empty_orders_cannot_send_or_generate_documents) ... ok
+test_existing_samples_are_renumbered_without_changing_regular_orders (backend.apps.supplier_orders.test_samples.SampleOrderTests.test_existing_samples_are_renumbered_without_changing_regular_orders) ... ok
+test_independent_sample_numbering_and_no_reuse (backend.apps.supplier_orders.test_samples.SampleOrderTests.test_independent_sample_numbering_and_no_reuse) ... ok
+test_minimal_sample_and_optional_trip (backend.apps.supplier_orders.test_samples.SampleOrderTests.test_minimal_sample_and_optional_trip) ... ok
+test_order_type_cannot_change_after_creation (backend.apps.supplier_orders.test_samples.SampleOrderTests.test_order_type_cannot_change_after_creation) ... ok
+test_other_company_supplier_rejected (backend.apps.supplier_orders.test_samples.SampleOrderTests.test_other_company_supplier_rejected) ... ok
+test_separate_lists_search_and_company_isolation (backend.apps.supplier_orders.test_samples.SampleOrderTests.test_separate_lists_search_and_company_isolation) ... ok
+test_change_history_uses_project_local_time (backend.apps.supplier_orders.tests.SupplierOrderRepresentationTests.test_change_history_uses_project_local_time) ... ok
+test_detail_falls_back_to_line_total_and_supplier_qr (backend.apps.supplier_orders.tests.SupplierOrderRepresentationTests.test_detail_falls_back_to_line_total_and_supplier_qr) ... ok
+test_item_purchase_price_can_be_changed_and_is_logged (backend.apps.supplier_orders.tests.SupplierOrderRepresentationTests.test_item_purchase_price_can_be_changed_and_is_logged) ... ok
+test_item_purchase_price_cannot_be_negative (backend.apps.supplier_orders.tests.SupplierOrderRepresentationTests.test_item_purchase_price_cannot_be_negative) ... ok
+test_item_purchase_price_is_snapshotted_and_not_changed_with_product (backend.apps.supplier_orders.tests.SupplierOrderRepresentationTests.test_item_purchase_price_is_snapshotted_and_not_changed_with_product) ... ok
+test_list_falls_back_to_line_total_and_supplier_qr (backend.apps.supplier_orders.tests.SupplierOrderRepresentationTests.test_list_falls_back_to_line_total_and_supplier_qr) ... ok
+test_new_supplier_order_ignores_legacy_shipping_address_when_company_address_is_empty (backend.apps.supplier_orders.tests.SupplierOrderRepresentationTests.test_new_supplier_order_ignores_legacy_shipping_address_when_company_address_is_empty) ... ok
+test_new_supplier_order_uses_company_china_warehouse_address (backend.apps.supplier_orders.tests.SupplierOrderRepresentationTests.test_new_supplier_order_uses_company_china_warehouse_address) ... ok
+test_shipping_address_can_be_cleared_on_existing_order (backend.apps.supplier_orders.tests.SupplierOrderRepresentationTests.test_shipping_address_can_be_cleared_on_existing_order) ... ok
+test_defaults_preserve_existing_department_and_archive (backend.apps.users.test_invitations.CompanyDepartmentTests.test_defaults_preserve_existing_department_and_archive) ... ok
+test_department_duplicates_and_invalid_translations_are_rejected (backend.apps.users.test_invitations.CompanyDepartmentTests.test_department_duplicates_and_invalid_translations_are_rejected) ... ok
+test_department_permissions_and_company_isolation (backend.apps.users.test_invitations.CompanyDepartmentTests.test_department_permissions_and_company_isolation) ... ok
+test_invitation_cannot_create_department_from_free_text (backend.apps.users.test_invitations.CompanyDepartmentTests.test_invitation_cannot_create_department_from_free_text) ... ok
+test_manage_bilingual_department_and_keep_membership_on_archive (backend.apps.users.test_invitations.CompanyDepartmentTests.test_manage_bilingual_department_and_keep_membership_on_archive) ... ok
+test_merge_legacy_wed_keeps_employee_and_invitation_links (backend.apps.users.test_invitations.CompanyDepartmentTests.test_merge_legacy_wed_keeps_employee_and_invitation_links) ... ok
+test_seed_recognises_legacy_wed (backend.apps.users.test_invitations.CompanyDepartmentTests.test_seed_recognises_legacy_wed) ... ok
+test_accept_creates_verified_employee_with_invited_role (backend.apps.users.test_invitations.InvitationLifecycleTests.test_accept_creates_verified_employee_with_invited_role) ... ok
+test_expired_invitation_cannot_be_resent (backend.apps.users.test_invitations.InvitationLifecycleTests.test_expired_invitation_cannot_be_resent) ... ok
+test_expired_link_cannot_be_previewed_or_accepted (backend.apps.users.test_invitations.InvitationLifecycleTests.test_expired_link_cannot_be_previewed_or_accepted) ... ok
+test_failed_resend_keeps_original_invitation_valid (backend.apps.users.test_invitations.InvitationLifecycleTests.test_failed_resend_keeps_original_invitation_valid) ... ok
+test_invalid_or_taken_username_returns_validation_error (backend.apps.users.test_invitations.InvitationLifecycleTests.test_invalid_or_taken_username_returns_validation_error) ... ok
+test_list_excludes_expired_and_other_company_invitations (backend.apps.users.test_invitations.InvitationLifecycleTests.test_list_excludes_expired_and_other_company_invitations) ... ok
+test_new_invitation_lasts_three_days_and_resend_revokes_previous (backend.apps.users.test_invitations.InvitationLifecycleTests.test_new_invitation_lasts_three_days_and_resend_revokes_previous) ... ok
+test_non_admin_cannot_invite_or_read_pending_invitations (backend.apps.users.test_invitations.InvitationLifecycleTests.test_non_admin_cannot_invite_or_read_pending_invitations) ... ok
+test_non_admin_cannot_manage_invitation_actions (backend.apps.users.test_invitations.InvitationLifecycleTests.test_non_admin_cannot_manage_invitation_actions) ... ok
+test_only_creator_can_demote_another_administrator (backend.apps.users.test_invitations.InvitationLifecycleTests.test_only_creator_can_demote_another_administrator) ... ok
+test_reinvite_disabled_employee_requires_sign_in_and_restores_new_role (backend.apps.users.test_invitations.InvitationLifecycleTests.test_reinvite_disabled_employee_requires_sign_in_and_restores_new_role) ... ok
+test_reinvite_does_not_allow_admin_grant_by_non_creator (backend.apps.users.test_invitations.InvitationLifecycleTests.test_reinvite_does_not_allow_admin_grant_by_non_creator) ... ok
+test_resend_replaces_token_and_preserves_invitation_fields (backend.apps.users.test_invitations.InvitationLifecycleTests.test_resend_replaces_token_and_preserves_invitation_fields) ... ok
+test_response_and_email_use_the_same_configured_invitation_url (backend.apps.users.test_invitations.InvitationLifecycleTests.test_response_and_email_use_the_same_configured_invitation_url) ... ok
+test_revoke_disables_acceptance_and_is_company_scoped (backend.apps.users.test_invitations.InvitationLifecycleTests.test_revoke_disables_acceptance_and_is_company_scoped) ... ok
+test_authentication_required_and_unknown_tables_rejected (backend.apps.users.test_table_preferences.TablePreferencesTests.test_authentication_required_and_unknown_tables_rejected) ... ok
+test_invalid_or_oversized_layout_is_rejected_without_changing_saved_value (backend.apps.users.test_table_preferences.TablePreferencesTests.test_invalid_or_oversized_layout_is_rejected_without_changing_saved_value) ... ok
+test_layout_is_private_and_survives_a_new_session (backend.apps.users.test_table_preferences.TablePreferencesTests.test_layout_is_private_and_survives_a_new_session) ... ok
+test_layout_round_trip_and_independent_tables (backend.apps.users.test_table_preferences.TablePreferencesTests.test_layout_round_trip_and_independent_tables) ... ok
+test_cookie_access_token_authenticates_me_endpoint (backend.apps.users.tests.CookieAuthenticationTests.test_cookie_access_token_authenticates_me_endpoint) ... ok
+test_cookie_authenticated_write_requires_csrf_header (backend.apps.users.tests.CookieAuthenticationTests.test_cookie_authenticated_write_requires_csrf_header) ... ok
+test_login_sets_http_only_cookies_without_token_body (backend.apps.users.tests.CookieAuthenticationTests.test_login_sets_http_only_cookies_without_token_body) ... ok
+test_logout_clears_auth_cookies (backend.apps.users.tests.CookieAuthenticationTests.test_logout_clears_auth_cookies) ... ok
+test_refresh_uses_cookie_and_sets_new_access_cookie (backend.apps.users.tests.CookieAuthenticationTests.test_refresh_uses_cookie_and_sets_new_access_cookie) ... ok
+test_company_admin_can_dismiss_employee_without_deleting_account (backend.apps.users.tests.EmployeeMembershipAdminTests.test_company_admin_can_dismiss_employee_without_deleting_account) ... ok
+test_company_admin_can_list_employees (backend.apps.users.tests.EmployeeMembershipAdminTests.test_company_admin_can_list_employees) ... ok
+test_company_admin_cannot_dismiss_self (backend.apps.users.tests.EmployeeMembershipAdminTests.test_company_admin_cannot_dismiss_self) ... ok
+test_company_creator_can_dismiss_another_admin (backend.apps.users.tests.EmployeeMembershipAdminTests.test_company_creator_can_dismiss_another_admin) ... ok
+test_disabled_active_company_blocks_authenticated_access (backend.apps.users.tests.EmployeeMembershipAdminTests.test_disabled_active_company_blocks_authenticated_access) ... ok
+test_non_creator_admin_cannot_dismiss_another_admin (backend.apps.users.tests.EmployeeMembershipAdminTests.test_non_creator_admin_cannot_dismiss_another_admin) ... ok
+test_register_sets_business_country_currency_and_example_tax (backend.apps.users.tests.RegistrationCompanyDefaultsTests.test_register_sets_business_country_currency_and_example_tax) ... ok
+test_command_creates_repeatable_dated_demo_history (backend.apps.warehouse.tests.StockControlDemoCommandTests.test_command_creates_repeatable_dated_demo_history) ... ok
+test_active_stock_alert_survives_age_and_reading_but_not_resolution (backend.apps.warehouse.tests.StockControlTests.test_active_stock_alert_survives_age_and_reading_but_not_resolution) ... ok
+test_automatic_consumption_uses_shipped_history_and_reports_confidence (backend.apps.warehouse.tests.StockControlTests.test_automatic_consumption_uses_shipped_history_and_reports_confidence) ... ok
+test_automatic_consumption_waits_for_thirty_days_of_history (backend.apps.warehouse.tests.StockControlTests.test_automatic_consumption_waits_for_thirty_days_of_history) ... ok
+test_calculation_assigns_all_statuses_and_recommendation (backend.apps.warehouse.tests.StockControlTests.test_calculation_assigns_all_statuses_and_recommendation) ... ok
+test_due_snapshot_is_created_once_for_the_week (backend.apps.warehouse.tests.StockControlTests.test_due_snapshot_is_created_once_for_the_week) ... ok
+test_live_stock_control_and_export_do_not_require_manual_snapshot (backend.apps.warehouse.tests.StockControlTests.test_live_stock_control_and_export_do_not_require_manual_snapshot) ... ok
+test_manual_generate_dismiss_and_export (backend.apps.warehouse.tests.StockControlTests.test_manual_generate_dismiss_and_export) ... ok
+test_missing_consumption_does_not_report_false_normal_forecast (backend.apps.warehouse.tests.StockControlTests.test_missing_consumption_does_not_report_false_normal_forecast) ... ok
+test_notification_feed_combines_urgent_and_weekly_stock_events (backend.apps.warehouse.tests.StockControlTests.test_notification_feed_combines_urgent_and_weekly_stock_events) ... ok
+test_read_all_does_not_revive_expired_weekly_summary (backend.apps.warehouse.tests.StockControlTests.test_read_all_does_not_revive_expired_weekly_summary) ... ok
+test_recommendation_rounds_shortage_up_to_purchase_batch (backend.apps.warehouse.tests.StockControlTests.test_recommendation_rounds_shortage_up_to_purchase_batch) ... ok
+test_reserved_quantity_reduces_available_and_forecast (backend.apps.warehouse.tests.StockControlTests.test_reserved_quantity_reduces_available_and_forecast) ... ok
+test_snapshot_export_is_company_scoped (backend.apps.warehouse.tests.StockControlTests.test_snapshot_export_is_company_scoped) ... ok
+test_warehouse_list_can_filter_attention_statuses (backend.apps.warehouse.tests.StockControlTests.test_warehouse_list_can_filter_attention_statuses) ... ok
+test_available_stock_never_goes_below_zero_when_reserved_before_receipt (backend.apps.warehouse.tests.WarehouseSyncTests.test_available_stock_never_goes_below_zero_when_reserved_before_receipt) ... ok
+test_available_stock_write_off_records_reason (backend.apps.warehouse.tests.WarehouseSyncTests.test_available_stock_write_off_records_reason) ... ok
+test_critical_alert_is_created_once_and_resolved_after_recovery (backend.apps.warehouse.tests.WarehouseSyncTests.test_critical_alert_is_created_once_and_resolved_after_recovery) ... ok
+test_customer_cancelled_status_removes_reserved_stock (backend.apps.warehouse.tests.WarehouseSyncTests.test_customer_cancelled_status_removes_reserved_stock) ... ok
+test_customer_completed_status_ships_stock (backend.apps.warehouse.tests.WarehouseSyncTests.test_customer_completed_status_ships_stock) ... ok
+test_customer_order_reserves_then_ships_stock (backend.apps.warehouse.tests.WarehouseSyncTests.test_customer_order_reserves_then_ships_stock) ... ok
+test_customer_order_with_linked_supplier_order_does_not_affect_stock (backend.apps.warehouse.tests.WarehouseSyncTests.test_customer_order_with_linked_supplier_order_does_not_affect_stock) ... ok
+test_defect_can_be_released_and_written_off (backend.apps.warehouse.tests.WarehouseSyncTests.test_defect_can_be_released_and_written_off) ... ok
+test_summary_breakdown_tracks_receipt_without_double_counting (backend.apps.warehouse.tests.WarehouseSyncTests.test_summary_breakdown_tracks_receipt_without_double_counting) ... ok
+test_supplier_cancelled_status_removes_expected_stock (backend.apps.warehouse.tests.WarehouseSyncTests.test_supplier_cancelled_status_removes_expected_stock) ... ok
+test_supplier_defect_is_kept_separate_from_available_stock (backend.apps.warehouse.tests.WarehouseSyncTests.test_supplier_defect_is_kept_separate_from_available_stock) ... ok
+test_supplier_delivered_status_stays_expected (backend.apps.warehouse.tests.WarehouseSyncTests.test_supplier_delivered_status_stays_expected) ... ok
+test_supplier_order_captures_rate_currency_and_item_price (backend.apps.warehouse.tests.WarehouseSyncTests.test_supplier_order_captures_rate_currency_and_item_price) ... ok
+test_supplier_order_creates_expected_stock_for_stock_items_only (backend.apps.warehouse.tests.WarehouseSyncTests.test_supplier_order_creates_expected_stock_for_stock_items_only) ... ok
+test_supplier_received_status_moves_quantity_to_on_hand (backend.apps.warehouse.tests.WarehouseSyncTests.test_supplier_received_status_moves_quantity_to_on_hand) ... ok
+test_supplier_received_status_uses_stable_code_after_renaming (backend.apps.warehouse.tests.WarehouseSyncTests.test_supplier_received_status_uses_stable_code_after_renaming) ... ok
+test_sync_is_idempotent_for_same_order (backend.apps.warehouse.tests.WarehouseSyncTests.test_sync_is_idempotent_for_same_order) ... ok
+test_sync_preserves_movement_date_when_status_does_not_change (backend.apps.warehouse.tests.WarehouseSyncTests.test_sync_preserves_movement_date_when_status_does_not_change) ... ok
+test_warehouse_api_can_filter_by_supplier (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_api_can_filter_by_supplier) ... ok
+test_warehouse_api_can_filter_by_supplier_and_category_text (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_api_can_filter_by_supplier_and_category_text) ... ok
+test_warehouse_api_can_filter_by_supplier_order_period (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_api_can_filter_by_supplier_order_period) ... ok
+test_warehouse_api_is_company_scoped (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_api_is_company_scoped) ... ok
+test_warehouse_report_can_export_only_available_items (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_report_can_export_only_available_items) ... ok
+test_warehouse_report_can_export_selected_products (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_report_can_export_selected_products) ... ok
+test_warehouse_report_exports_filtered_supplier_items (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_report_exports_filtered_supplier_items) ... ok
+test_warehouse_report_rejects_reversed_period (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_report_rejects_reversed_period) ... ok
+test_warehouse_report_summary_groups_selected_products (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_report_summary_groups_selected_products) ... ok
+test_warehouse_report_summary_rejects_more_than_twenty_products (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_report_summary_rejects_more_than_twenty_products) ... ok
+test_warehouse_summary_and_export_keep_units_separate (backend.apps.warehouse.tests.WarehouseSyncTests.test_warehouse_summary_and_export_keep_units_separate) ... ok
+test_profile_name_order_whitespace_and_legacy_fallback (backend.apps.core.test_audit_actors.AuditActorFieldTests.test_profile_name_order_whitespace_and_legacy_fallback) ... ok
+test_concurrent_offsets_cannot_overdraw_either_deposit (backend.apps.core.test_currency_offsets_exports.OffsetConcurrencyTests.test_concurrent_offsets_cannot_overdraw_either_deposit) ... ok
+test_concurrent_retries_record_only_one_pair (backend.apps.core.test_currency_offsets_exports.OffsetConcurrencyTests.test_concurrent_retries_record_only_one_pair) ... ok
+test_both_documents_embed_product_photo (backend.apps.core.test_order_document_photos.OrderDocumentPhotoTests.test_both_documents_embed_product_photo) ... ok
+test_missing_or_corrupt_photo_does_not_block_documents (backend.apps.core.test_order_document_photos.OrderDocumentPhotoTests.test_missing_or_corrupt_photo_does_not_block_documents) ... ok
+test_recipient_comments_are_in_generated_pdfs_as_plain_text (backend.apps.core.test_order_document_photos.OrderDocumentPhotoTests.test_recipient_comments_are_in_generated_pdfs_as_plain_text) ... ok
+test_supplier_pdf_has_clickable_copyable_form_url (backend.apps.core.test_order_document_photos.OrderDocumentPhotoTests.test_supplier_pdf_has_clickable_copyable_form_url) ... ok
+test_thumbnail_is_small_square (backend.apps.core.test_order_document_photos.OrderDocumentPhotoTests.test_thumbnail_is_small_square) ... ok
+test_auth_origin_reconnect_and_disconnect_cleanup (backend.apps.core.test_realtime.RealtimeTests.test_auth_origin_reconnect_and_disconnect_cleanup) ... ERROR
+test_bulk_notification_operation_invalidates_only_the_current_user (backend.apps.core.test_realtime.RealtimeTests.test_bulk_notification_operation_invalidates_only_the_current_user) ... ok
+test_cookie_expiry_rejects_stream (backend.apps.core.test_realtime.RealtimeTests.test_cookie_expiry_rejects_stream) ... ok
+test_postgres_delivery_is_cross_connection_and_only_after_commit (backend.apps.core.test_realtime.RealtimeTests.test_postgres_delivery_is_cross_connection_and_only_after_commit) ... ok
+test_revoked_membership_cannot_open_stream (backend.apps.core.test_realtime.RealtimeTests.test_revoked_membership_cannot_open_stream) ... ok
+test_stream_limit_prevents_unbounded_connections_per_user (backend.apps.core.test_realtime.RealtimeTests.test_stream_limit_prevents_unbounded_connections_per_user) ... ok
+test_user_targeting_and_bounded_queue_merge_both_topics (backend.apps.core.test_realtime.RealtimeTests.test_user_targeting_and_bounded_queue_merge_both_topics) ... ok
+
+======================================================================
+ERROR: backend.apps.chat.test_availability (unittest.loader._FailedTest.backend.apps.chat.test_availability)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.test_availability
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\test_availability.py", line 3, in <module>
+    from . import tests as chat_tests
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\tests.py", line 9, in <module>
+    from .models import Conversation, Message, Participant
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.chat.test_collaboration (unittest.loader._FailedTest.backend.apps.chat.test_collaboration)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.test_collaboration
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\test_collaboration.py", line 17, in <module>
+    from .models import Attachment, Conversation, Message, Participant, ReadReceipt, StoragePolicy
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.chat.test_contacts (unittest.loader._FailedTest.backend.apps.chat.test_contacts)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.test_contacts
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\test_contacts.py", line 5, in <module>
+    from .models import ChatAvailability, Conversation, Message, Participant
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.chat.test_features (unittest.loader._FailedTest.backend.apps.chat.test_features)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.test_features
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\test_features.py", line 16, in <module>
+    from .models import Attachment, Conversation, Participant
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.chat.tests (unittest.loader._FailedTest.backend.apps.chat.tests)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.tests
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\tests.py", line 9, in <module>
+    from .models import Conversation, Message, Participant
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_assignment_receipt_groups (unittest.loader._FailedTest.backend.apps.core.test_assignment_receipt_groups)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_assignment_receipt_groups
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_assignment_receipt_groups.py", line 8, in <module>
+    from .models import OrderAssignmentNotice, OrderDeadlineNotice
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_help (unittest.loader._FailedTest.backend.apps.core.test_help)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_help
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_help.py", line 12, in <module>
+    from .admin import SupportMessageAdmin
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\admin.py", line 3, in <module>
+    from .models import SupportMessage
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_notebook (unittest.loader._FailedTest.backend.apps.core.test_notebook)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_notebook
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_notebook.py", line 8, in <module>
+    from .models import PersonalNote, NoteReminder
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_notification_retention (unittest.loader._FailedTest.backend.apps.core.test_notification_retention)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_notification_retention
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_notification_retention.py", line 8, in <module>
+    from .models import OrderAssignmentNotice
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_notification_routing (unittest.loader._FailedTest.backend.apps.core.test_notification_routing)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_notification_routing
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_notification_routing.py", line 15, in <module>
+    from .models import OrderAssignmentNotice
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_platform (unittest.loader._FailedTest.backend.apps.core.test_platform)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_platform
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_platform.py", line 8, in <module>
+    from .models import AppSession, SupportMessage, SupportThread, KnowledgeArticle, Subscription
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.customer_orders.test_attachment_deletion (unittest.loader._FailedTest.backend.apps.customer_orders.test_attachment_deletion)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.customer_orders.test_attachment_deletion
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_attachment_deletion.py", line 8, in <module>
+    from . import test_payments as fixtures
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_payments.py", line 19, in <module>
+    from .models import CustomerOrder, CustomerOrderStatus, CustomerOrderItem, CustomerOrderPayment, CustomerOrderAttachment
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\models.py", line 22, in <module>
+    class CustomerOrderStatus(models.Model):
+    ...<25 lines>...
+            return self.name
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.customer_orders.models.CustomerOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.customer_orders.test_order15_regression (unittest.loader._FailedTest.backend.apps.customer_orders.test_order15_regression)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.customer_orders.test_order15_regression
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_order15_regression.py", line 10, in <module>
+    from . import test_payments as payment_fixtures
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_payments.py", line 19, in <module>
+    from .models import CustomerOrder, CustomerOrderStatus, CustomerOrderItem, CustomerOrderPayment, CustomerOrderAttachment
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\models.py", line 22, in <module>
+    class CustomerOrderStatus(models.Model):
+    ...<25 lines>...
+            return self.name
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.customer_orders.models.CustomerOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.customer_orders.test_payments (unittest.loader._FailedTest.backend.apps.customer_orders.test_payments)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.customer_orders.test_payments
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_payments.py", line 19, in <module>
+    from .models import CustomerOrder, CustomerOrderStatus, CustomerOrderItem, CustomerOrderPayment, CustomerOrderAttachment
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\models.py", line 22, in <module>
+    class CustomerOrderStatus(models.Model):
+    ...<25 lines>...
+            return self.name
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.customer_orders.models.CustomerOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_attachment_deletion (unittest.loader._FailedTest.backend.apps.supplier_orders.test_attachment_deletion)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_attachment_deletion
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_attachment_deletion.py", line 4, in <module>
+    from . import test_supplier_portal as fixtures
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_supplier_portal.py", line 18, in <module>
+    from .models import (SupplierOrder, SupplierOrderAttachment, SupplierOrderLink, SupplierOrderStatus,
+                         SupplierSubmission, SupplierSubmissionNotice)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_deposits (unittest.loader._FailedTest.backend.apps.supplier_orders.test_deposits)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_deposits
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_deposits.py", line 14, in <module>
+    from .models import SupplierOrder, SupplierPaymentRequest, SupplierOrderStatus
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_list_payments (unittest.loader._FailedTest.backend.apps.supplier_orders.test_list_payments)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_list_payments
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_list_payments.py", line 8, in <module>
+    from .models import SupplierOrder, SupplierOrderStatus, SupplierPaymentRequest, SupplierPaymentReceipt, SupplierOrderItem
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_logistics_portal (unittest.loader._FailedTest.backend.apps.supplier_orders.test_logistics_portal)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_logistics_portal
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_logistics_portal.py", line 16, in <module>
+    from .models import (SupplierOrder, SupplierOrderStatus, LogisticsLink, LogisticsBatch,
+                         LogisticsFile, LogisticsNotice)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_payment_portal (unittest.loader._FailedTest.backend.apps.supplier_orders.test_payment_portal)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_payment_portal
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_payment_portal.py", line 22, in <module>
+    from .models import (SupplierOrder, SupplierOrderAttachment, SupplierOrderStatus, SupplierPaymentRequest,
+                         SupplierPaymentReceipt, SupplierPaymentNotice)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_receiving (unittest.loader._FailedTest.backend.apps.supplier_orders.test_receiving)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_receiving
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_receiving.py", line 17, in <module>
+    from .models import SupplierOrder, SupplierOrderItem, SupplierOrderStatus, SupplierOrderChangeLog
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_supplier_portal (unittest.loader._FailedTest.backend.apps.supplier_orders.test_supplier_portal)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_supplier_portal
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_supplier_portal.py", line 18, in <module>
+    from .models import (SupplierOrder, SupplierOrderAttachment, SupplierOrderLink, SupplierOrderStatus,
+                         SupplierSubmission, SupplierSubmissionNotice)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_supplier_send (unittest.loader._FailedTest.backend.apps.supplier_orders.test_supplier_send)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_supplier_send
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_supplier_send.py", line 9, in <module>
+    from .models import SupplierOrder, SupplierOrderItem, SupplierOrderLink, SupplierOrderStatus
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_workflow (unittest.loader._FailedTest.backend.apps.supplier_orders.test_workflow)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_workflow
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_workflow.py", line 8, in <module>
+    from .models import SupplierOrderStatus
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: test_auth_origin_reconnect_and_disconnect_cleanup (backend.apps.core.test_realtime.RealtimeTests.test_auth_origin_reconnect_and_disconnect_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\testing.py", line 80, in receive_output
+    return await self.output_queue.get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\asyncio\queues.py", line 186, in get
+    await getter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_realtime.py", line 50, in test_auth_origin_reconnect_and_disconnect_cleanup
+    async_to_sync(run)()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\sync.py", line 254, in __call__
+    return call_result.result()
+           ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\sync.py", line 331, in main_wrap
+    result = await self.awaitable(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_realtime.py", line 47, in run
+    self.assertIn(b'event: refresh',(await comm.receive_output())['body'])
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\testing.py", line 91, in receive_output
+    raise e
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\testing.py", line 79, in receive_output
+    async with async_timeout(timeout):
+               ~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\timeout.py", line 71, in __aexit__
+    self._do_exit(exc_type)
+    ~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\timeout.py", line 108, in _do_exit
+    raise asyncio.TimeoutError
+TimeoutError
+
+----------------------------------------------------------------------
+Ran 259 tests in 41.657s
+
+FAILED (errors=24)
+Preserving test database for alias 'default' ('test_ct_platform_checks')...
+

@@ -1,10 +1,10 @@
 <template>
   <div class="d-flex justify-content-center align-items-center min-vh-100 bg-light">
     <div class="card p-4 shadow-sm" style="width: 400px;">
-      <h2 class="text-center mb-4">Reset Password</h2>
+      <h2 class="text-center mb-4">{{ $t('Reset Password') }}</h2>
       <form @submit.prevent="resetPassword">
         <div class="mb-3">
-          <label for="code" class="form-label">Reset Code</label>
+          <label for="code" class="form-label">{{ $t('Reset Code') }}<span class="required-marker" aria-hidden="true">*</span></label>
           <input
               v-model="form.code"
               type="text"
@@ -14,7 +14,7 @@
           >
         </div>
         <div class="mb-3">
-          <label for="new_password" class="form-label">New Password</label>
+          <label for="new_password" class="form-label">{{ $t('New Password') }}<span class="required-marker" aria-hidden="true">*</span></label>
           <div class="input-group">
             <input
                 v-model="form.new_password"
@@ -29,7 +29,7 @@
     </span>
           </div>
         </div>
-        <button type="submit" class="btn btn-primary w-100">Reset</button>
+        <button type="submit" class="btn btn-primary w-100">{{ $t('Reset') }}</button>
       </form>
       <p v-if="message" class="text-success text-center mt-3">{{ message }}</p>
       <p v-if="error" class="text-danger text-center mt-3">{{ error }}</p>
@@ -38,7 +38,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import axios from '../axios'
 
 export default {
   name: 'ResetPasswordPage',
@@ -77,7 +77,7 @@ export default {
 
 
       try {
-        await axios.post('http://localhost:8000/api/auth/reset-password/', this.form)
+        await axios.post('/api/auth/reset-password/', this.form)
         this.message = 'Password updated successfully.'
         setTimeout(() => {
           this.$router.push('/login')

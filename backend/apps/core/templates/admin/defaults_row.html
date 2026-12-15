@@ -1,0 +1,10 @@
+{% load platform_stats %}
+<div class="default-row">
+{% if row.system_code %}<code>{{ row.system_code }}</code>{% endif %}
+{% for field in row.visible_fields %}
+<label {% if field.name == 'DELETE' or field.name == 'color' %}class="small"{% endif %}>
+<span>{% if field.name == 'DELETE' %}{% choose 'Убрать' 'Remove' %}{% else %}{{ field.label }}{% endif %}</span>
+{{ field }}{{ field.errors }}</label>
+{% endfor %}
+{{ row.non_field_errors }}
+</div>

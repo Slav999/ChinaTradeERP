@@ -1,0 +1,40 @@
+{% load platform_stats %}
+<div style="margin-bottom:12px">
+<button type="button" id="support-notify" class="button">{% choose "Включить звук" "Enable sound" %}</button>
+<a hidden id="support-incoming" role="status" href="{% url 'admin:core_supportthread_changelist' %}">{% choose "Новое сообщение · открыть очередь" "New message · open queue" %}</a>
+</div>
+<script>
+(() => {
+  const sound = document.getElementById('support-notify')
+  let audio, last
+  sound.onclick = async () => {
+    if (!audio) audio = new AudioContext()
+    if (audio.state === 'running' && sound.getAttribute('aria-pressed') === 'true') {
+      await audio.suspend()
+    } else await audio.resume()
+    sound.setAttribute('aria-pressed', String(audio.state === 'running'))
+    sound.textContent = audio.state === 'running' ? '{% choose "Выключить звук" "Mute" %}' : '{% choose "Включить звук" "Enable sound" %}'
+  }
+  async function update() {
+    try {
+      const response = await fetch("{% url 'admin:support_latest' %}", {cache:'no-store'})
+      if (response.redirected || response.status === 403) return
+      const {latest} = await response.json()
+      if (last !== undefined && latest > last) {
+        document.title = '● ' + document.title.replace(/^● /, '')
+        document.getElementById('support-incoming').hidden = false
+        if (audio?.state === 'running') {
+          const tone = audio.createOscillator(), gain = audio.createGain()
+          gain.gain.value = 0.05
+          tone.connect(gain).connect(audio.destination)
+          tone.start()
+          tone.stop(audio.currentTime + 0.18)
+        }
+      }
+      last = latest
+    } catch { /* Retry transient connectivity errors. */ }
+    setTimeout(update, 20000)
+  }
+  update()
+})()
+</script>

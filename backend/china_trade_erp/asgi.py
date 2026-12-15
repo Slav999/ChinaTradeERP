@@ -14,3 +14,6 @@ from django.core.asgi import get_asgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'china_trade_erp.settings')
 
 application = get_asgi_application()
+
+from core.event_stream import EventStreamApplication
+application = EventStreamApplication(application)

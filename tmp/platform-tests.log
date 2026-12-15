@@ -1,0 +1,597 @@
+Using existing test database for alias 'default'...
+
+Found 259 test(s).
+System check identified no issues (0 silenced).
+EEEEEEEEEEEEEEEEEEEEEEE.....................................................................................................................................................................................................................................E......
+======================================================================
+ERROR: backend.apps.chat.test_availability (unittest.loader._FailedTest.backend.apps.chat.test_availability)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.test_availability
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\test_availability.py", line 3, in <module>
+    from . import tests as chat_tests
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\tests.py", line 9, in <module>
+    from .models import Conversation, Message, Participant
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.chat.test_collaboration (unittest.loader._FailedTest.backend.apps.chat.test_collaboration)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.test_collaboration
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\test_collaboration.py", line 17, in <module>
+    from .models import Attachment, Conversation, Message, Participant, ReadReceipt, StoragePolicy
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.chat.test_contacts (unittest.loader._FailedTest.backend.apps.chat.test_contacts)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.test_contacts
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\test_contacts.py", line 5, in <module>
+    from .models import ChatAvailability, Conversation, Message, Participant
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.chat.test_features (unittest.loader._FailedTest.backend.apps.chat.test_features)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.test_features
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\test_features.py", line 16, in <module>
+    from .models import Attachment, Conversation, Participant
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.chat.tests (unittest.loader._FailedTest.backend.apps.chat.tests)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.chat.tests
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\tests.py", line 9, in <module>
+    from .models import Conversation, Message, Participant
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\chat\models.py", line 6, in <module>
+    class Conversation(models.Model):
+    ...<14 lines>...
+            constraints = [models.UniqueConstraint(fields=['company', 'direct_key'], name='chat_unique_direct_company')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.chat.models.Conversation doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_assignment_receipt_groups (unittest.loader._FailedTest.backend.apps.core.test_assignment_receipt_groups)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_assignment_receipt_groups
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_assignment_receipt_groups.py", line 8, in <module>
+    from .models import OrderAssignmentNotice, OrderDeadlineNotice
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_help (unittest.loader._FailedTest.backend.apps.core.test_help)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_help
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_help.py", line 12, in <module>
+    from .admin import SupportMessageAdmin
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\admin.py", line 3, in <module>
+    from .models import SupportMessage
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_notebook (unittest.loader._FailedTest.backend.apps.core.test_notebook)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_notebook
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_notebook.py", line 8, in <module>
+    from .models import PersonalNote, NoteReminder
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_notification_retention (unittest.loader._FailedTest.backend.apps.core.test_notification_retention)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_notification_retention
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_notification_retention.py", line 8, in <module>
+    from .models import OrderAssignmentNotice
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_notification_routing (unittest.loader._FailedTest.backend.apps.core.test_notification_routing)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_notification_routing
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_notification_routing.py", line 15, in <module>
+    from .models import OrderAssignmentNotice
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.core.test_platform (unittest.loader._FailedTest.backend.apps.core.test_platform)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.core.test_platform
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_platform.py", line 8, in <module>
+    from .models import AppSession, SupportMessage, SupportThread, KnowledgeArticle, Subscription
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\models.py", line 28, in <module>
+    class OrderAssignmentNotice(models.Model):
+    ...<11 lines>...
+                models.Q(supplier_order__isnull=True, customer_order__isnull=False)), name='assignment_notice_one_order')]
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.core.models.OrderAssignmentNotice doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.customer_orders.test_attachment_deletion (unittest.loader._FailedTest.backend.apps.customer_orders.test_attachment_deletion)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.customer_orders.test_attachment_deletion
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_attachment_deletion.py", line 8, in <module>
+    from . import test_payments as fixtures
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_payments.py", line 19, in <module>
+    from .models import CustomerOrder, CustomerOrderStatus, CustomerOrderItem, CustomerOrderPayment, CustomerOrderAttachment
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\models.py", line 22, in <module>
+    class CustomerOrderStatus(models.Model):
+    ...<25 lines>...
+            return self.name
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.customer_orders.models.CustomerOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.customer_orders.test_order15_regression (unittest.loader._FailedTest.backend.apps.customer_orders.test_order15_regression)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.customer_orders.test_order15_regression
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_order15_regression.py", line 10, in <module>
+    from . import test_payments as payment_fixtures
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_payments.py", line 19, in <module>
+    from .models import CustomerOrder, CustomerOrderStatus, CustomerOrderItem, CustomerOrderPayment, CustomerOrderAttachment
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\models.py", line 22, in <module>
+    class CustomerOrderStatus(models.Model):
+    ...<25 lines>...
+            return self.name
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.customer_orders.models.CustomerOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.customer_orders.test_payments (unittest.loader._FailedTest.backend.apps.customer_orders.test_payments)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.customer_orders.test_payments
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\test_payments.py", line 19, in <module>
+    from .models import CustomerOrder, CustomerOrderStatus, CustomerOrderItem, CustomerOrderPayment, CustomerOrderAttachment
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\customer_orders\models.py", line 22, in <module>
+    class CustomerOrderStatus(models.Model):
+    ...<25 lines>...
+            return self.name
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.customer_orders.models.CustomerOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_attachment_deletion (unittest.loader._FailedTest.backend.apps.supplier_orders.test_attachment_deletion)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_attachment_deletion
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_attachment_deletion.py", line 4, in <module>
+    from . import test_supplier_portal as fixtures
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_supplier_portal.py", line 18, in <module>
+    from .models import (SupplierOrder, SupplierOrderAttachment, SupplierOrderLink, SupplierOrderStatus,
+                         SupplierSubmission, SupplierSubmissionNotice)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_deposits (unittest.loader._FailedTest.backend.apps.supplier_orders.test_deposits)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_deposits
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_deposits.py", line 14, in <module>
+    from .models import SupplierOrder, SupplierPaymentRequest, SupplierOrderStatus
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_list_payments (unittest.loader._FailedTest.backend.apps.supplier_orders.test_list_payments)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_list_payments
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_list_payments.py", line 8, in <module>
+    from .models import SupplierOrder, SupplierOrderStatus, SupplierPaymentRequest, SupplierPaymentReceipt, SupplierOrderItem
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_logistics_portal (unittest.loader._FailedTest.backend.apps.supplier_orders.test_logistics_portal)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_logistics_portal
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_logistics_portal.py", line 16, in <module>
+    from .models import (SupplierOrder, SupplierOrderStatus, LogisticsLink, LogisticsBatch,
+                         LogisticsFile, LogisticsNotice)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_payment_portal (unittest.loader._FailedTest.backend.apps.supplier_orders.test_payment_portal)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_payment_portal
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_payment_portal.py", line 22, in <module>
+    from .models import (SupplierOrder, SupplierOrderAttachment, SupplierOrderStatus, SupplierPaymentRequest,
+                         SupplierPaymentReceipt, SupplierPaymentNotice)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_receiving (unittest.loader._FailedTest.backend.apps.supplier_orders.test_receiving)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_receiving
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_receiving.py", line 17, in <module>
+    from .models import SupplierOrder, SupplierOrderItem, SupplierOrderStatus, SupplierOrderChangeLog
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_supplier_portal (unittest.loader._FailedTest.backend.apps.supplier_orders.test_supplier_portal)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_supplier_portal
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_supplier_portal.py", line 18, in <module>
+    from .models import (SupplierOrder, SupplierOrderAttachment, SupplierOrderLink, SupplierOrderStatus,
+                         SupplierSubmission, SupplierSubmissionNotice)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_supplier_send (unittest.loader._FailedTest.backend.apps.supplier_orders.test_supplier_send)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_supplier_send
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_supplier_send.py", line 9, in <module>
+    from .models import SupplierOrder, SupplierOrderItem, SupplierOrderLink, SupplierOrderStatus
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: backend.apps.supplier_orders.test_workflow (unittest.loader._FailedTest.backend.apps.supplier_orders.test_workflow)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: backend.apps.supplier_orders.test_workflow
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\test_workflow.py", line 8, in <module>
+    from .models import SupplierOrderStatus
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\supplier_orders\models.py", line 20, in <module>
+    class SupplierOrderStatus(models.Model):
+    ...<27 lines>...
+            return status_display_name(self, language)
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\django\db\models\base.py", line 134, in __new__
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Model class backend.apps.supplier_orders.models.SupplierOrderStatus doesn't declare an explicit app_label and isn't in an application in INSTALLED_APPS.
+
+
+======================================================================
+ERROR: test_auth_origin_reconnect_and_disconnect_cleanup (backend.apps.core.test_realtime.RealtimeTests.test_auth_origin_reconnect_and_disconnect_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\testing.py", line 80, in receive_output
+    return await self.output_queue.get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\asyncio\queues.py", line 186, in get
+    await getter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_realtime.py", line 50, in test_auth_origin_reconnect_and_disconnect_cleanup
+    async_to_sync(run)()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\sync.py", line 254, in __call__
+    return call_result.result()
+           ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\�������� ��������\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\sync.py", line 331, in main_wrap
+    result = await self.awaitable(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\backend\apps\core\test_realtime.py", line 47, in run
+    self.assertIn(b'event: refresh',(await comm.receive_output())['body'])
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\testing.py", line 91, in receive_output
+    raise e
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\testing.py", line 79, in receive_output
+    async with async_timeout(timeout):
+               ~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\timeout.py", line 71, in __aexit__
+    self._do_exit(exc_type)
+    ~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\�������� ��������\Desktop\Slav\Projects\ChinaTradeERP\venv\Lib\site-packages\asgiref\timeout.py", line 108, in _do_exit
+    raise asyncio.TimeoutError
+TimeoutError
+
+----------------------------------------------------------------------
+Ran 259 tests in 239.250s
+
+FAILED (errors=24)
+Preserving test database for alias 'default'...
+

@@ -1,0 +1,16 @@
+{% extends "admin/index.html" %}
+{% load platform_stats %}
+{% block content %}
+<div style="margin-bottom:20px">{% attention user as alerts %}
+{% if alerts %}<h2>{% choose 'Требует внимания' 'Needs attention' %}</h2>{% endif %}
+{% for title,count,url in alerts %}<a style="display:inline-block;border:1px solid var(--hairline-color);border-radius:8px;margin:3px;padding:10px" href="{{ url }}">{{ title }} · <strong>{{ count }}</strong></a>{% endfor %}</div>
+{% platform_stats user as stats %}
+{% if user.is_superuser %}<h2>{% choose 'Использование платформы' 'Platform usage' %}</h2>
+<p>{% choose 'Активность компаний считаем по созданным заказам. Сводка обновляется в течение минуты.' 'Company activity is based on orders created. Metrics refresh within a minute.' %}</p>{% endif %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:18px">
+{% for key,value in stats.items %}<div style="background:var(--darkened-bg);padding:14px;border-radius:10px">
+<small>{{ key }}</small><br><strong style="font-size:1.3rem">{{ value }}</strong></div>{% endfor %}
+</div>
+{% if perms.core.answer_support %}<p><a class="button" href="{% url 'admin:core_supportthread_changelist' %}">{% choose 'Открыть поддержку' 'Support inbox' %}</a></p>{% endif %}
+{{ block.super }}
+{% endblock %}

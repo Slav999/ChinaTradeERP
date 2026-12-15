@@ -1,0 +1,9 @@
+{% extends "admin/change_form.html" %}{% load platform_stats %}
+{% block breadcrumbs %}{% if tenant %}<div class="breadcrumbs">
+<a href="{% url 'admin:users_company_changelist' %}">{% choose 'Компании' 'Companies' %}</a> ›
+<a href="{{ tenant_card }}">{{ tenant.name }}</a> › <a href="{{ tenant_list }}">{{ opts.verbose_name_plural|capfirst }}</a>
+</div>{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block content_title %}{% if tenant %}<h1><a href="{{ tenant_card }}">{{ tenant.name }}</a> · {{ opts.verbose_name_plural|capfirst }}</h1>{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block submit_buttons_bottom %}
+{% if tenant %}<div class="submit-row"><a class="closelink" href="{{ tenant_list }}">{% choose 'Вернуться к списку' 'Back to list' %}</a></div>{% else %}{{ block.super }}{% endif %}
+{% endblock %}
